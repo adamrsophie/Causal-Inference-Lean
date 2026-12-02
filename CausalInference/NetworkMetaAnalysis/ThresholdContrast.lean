@@ -57,7 +57,7 @@ study threshold is the contrast threshold divided by `ω_m`.
 
 ## References
 
-* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, K. Taske, R. Naidoo and N. J. Welton,
+* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, N. Taske, B. Naidoo and N. J. Welton,
   *A threshold analysis assessed the credibility of conclusions from network meta-analysis*,
   Journal of Clinical Epidemiology 80 (2016).
 * A. M. Glenny, D. G. Altman, F. Song, C. Sakarovitch, J. J. Deeks, R. D'Amico, M. Bradburn and

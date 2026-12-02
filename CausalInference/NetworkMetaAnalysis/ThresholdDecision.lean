@@ -70,7 +70,7 @@ For each other treatment `a` the gap `g_a = d_k - d_a` becomes `g_a + β s_a` wi
 
 ## References
 
-* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, K. Taske, R. Naidoo and N. J. Welton,
+* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, N. Taske, B. Naidoo and N. J. Welton,
   *A threshold analysis assessed the credibility of conclusions from network meta-analysis*,
   Journal of Clinical Epidemiology 80 (2016).
 * D. M. Phillippo, S. Dias, A. E. Ades, V. Didelez and N. J. Welton, *Sensitivity of treatment

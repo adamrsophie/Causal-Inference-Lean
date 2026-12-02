@@ -51,7 +51,7 @@ invariant interval, do not depend on the reference treatment of a connected netw
 * D. M. Phillippo, S. Dias, A. E. Ades, V. Didelez and N. J. Welton, *Sensitivity of treatment
   recommendations to bias in network meta-analysis*, Journal of the Royal Statistical Society
   Series A 181 (2018).
-* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, K. Taske, R. Naidoo and N. J. Welton,
+* D. M. Caldwell, A. E. Ades, S. Dias, S. Watkins, T. Li, N. Taske, B. Naidoo and N. J. Welton,
   *A threshold analysis assessed the credibility of conclusions from network meta-analysis*,
   Journal of Clinical Epidemiology 80 (2016).
 -/
