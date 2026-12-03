@@ -236,36 +236,11 @@ theorem anchoredBalancedEstimate_isConsistent_identity_trial_of_isMinOn {Ω₂ �
         sampleBalancedArmMean φ (G n (W ω)) O true n ω) - dBC n ω)
       (S.target.marginalEffect id S.a S.b) P := by
   have hYo := measurable_obsOutcome_bool hA hYt hYf
-  have : IsProbabilityMeasure S.target.covLaw :=
-    S.target.isProbabilityMeasure_covLaw hS.measurable_target
-  have h1 := sampleBalancedArmMean_isConsistent_trial_of_isMinOn hX hA hYo true hYt hrt hO hOm
-    hlaw hφ hint hmin hexp hκ hW hWO hG htm hqt hmA hrA hvA hafA
-  have h2 := sampleBalancedArmMean_isConsistent_trial_of_isMinOn hX hA hYo false hYf hrf hO hOm
-    hlaw hφ hint hmin hexp hκ hW hWO hG htm hqf hmC hrC hvC hafC
-  have hEA : ∫ x, m₁ S.a x ∂S.target.covLaw = a0 + b ⬝ᵥ t := by
-    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
-    exact integral_affine_features_of_integrable hQφ ht a0 b
-  have hEC : ∫ x, m₁ S.c x ∂S.target.covLaw = c0 + d ⬝ᵥ t := by
-    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
-    exact integral_affine_features_of_integrable hQφ ht c0 d
-  have hiA : Integrable (m₁ S.a) S.target.covLaw := by
-    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
-    exact (integrable_const a0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (b k))
-  have hiC : Integrable (m₁ S.c) S.target.covLaw := by
-    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
-    exact (integrable_const c0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (d k))
-  have hest : anchoredEstimand S.target.covLaw (linkContrast id (m₁ S.a) (m₁ S.c))
-      (linkContrast id (m₂ S.b) (m₂ S.c)) = (c0 + d ⬝ᵥ t - (a0 + b ⬝ᵥ t)) -
-        ∫ x, linkContrast id (m₂ S.b) (m₂ S.c) x ∂S.target.covLaw := by
-    rw [anchoredEstimand]
-    congr 1
-    simp only [linkContrast, id]
-    rw [integral_sub hiC hiA, hEA, hEC]
-  have heff := (hS.anchoredEstimand_eq_marginalEffect measurable_id MeasurableSet.univ
-    (Or.inl linkDirectlyCollapsible_id)).2
-  rw [hest] at heff
-  rw [IsConsistent, ← heff]
-  exact (h2.sub h1).sub hd
+  exact isConsistent_anchoredIdentity_of_arms hS hafA hafC hQφ ht
+    (sampleBalancedArmMean_isConsistent_trial_of_isMinOn hX hA hYo true hYt hrt hO hOm hlaw hφ
+      hint hmin hexp hκ hW hWO hG htm hqt hmA hrA hvA hafA)
+    (sampleBalancedArmMean_isConsistent_trial_of_isMinOn hX hA hYo false hYf hrf hO hOm hlaw hφ
+      hint hmin hexp hκ hW hWO hG htm hqf hmC hrC hvC hafC) hd
 
 end Trial
 

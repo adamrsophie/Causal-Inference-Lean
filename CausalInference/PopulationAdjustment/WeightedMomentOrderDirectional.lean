@@ -39,6 +39,9 @@ while the directional one holds, and the weighted arm mean of the coin trial is 
 ## Main results
 
 * `sum_sq_entropyWeights_mul_le_of_bounds`, `exp_add_le_exp_add_exp`.
+* `balancingDispersionVanishes_of_tendstoInMeasure_dualMinimizer`: the dispersion vanishes once
+  the sample dual minimizer converges, under a norm moment of some order `s > 0` and the
+  directional moment.
 * `balancingDispersionVanishes_of_isMinOn_directional`,
   `sampleBalancedArmMean_isConsistent_of_isMinOn_directional`,
   `sampleBalancedArmMean_isConsistent_trial_of_isMinOn_directional`.
@@ -119,28 +122,26 @@ section Dispersion
 variable {Ω 𝒪 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒪] {P : Measure Ω}
   [IsProbabilityMeasure P] {O : ℕ → Ω → 𝒪} {p : ℕ}
 
-/-- **The weights disperse under a norm moment of order `p ‖β*‖` and a directional moment.**
-Under the margin condition at `t`, reported targets `tₙ → t` in probability, a minimizer `β*` of
-the population dual objective, `E[exp(κ ‖f - t‖)] < ∞` for some `κ > p ‖β*‖`, and
-`E[exp(2 (1 + ε) β*ᵀ(f - t))] < ∞` for some `ε > 0`, the dispersion
+/-- **The weights disperse once the sample dual minimizer converges.** Under the margin
+condition at `t` and reported targets `tₙ → t` in probability, let the sample dual minimizer at
+`tₙ` converge in probability to `β*`, and let `E[exp(s ‖f - t‖)] < ∞` for some `s > 0` and
+`E[exp(2 (1 + ε) β*ᵀ(f - t))] < ∞` for some `ε > 0`. Then the dispersion
 `∑ᵢ cₙᵢ² (1 + ‖f(Oᵢ) - t‖²)` of the entropy balancing weights at `tₙ` tends to zero in
 probability. -/
-theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P)
+theorem balancingDispersionVanishes_of_tendstoInMeasure_dualMinimizer (hO : IsIIDSample O P)
     (hOm : ∀ i, Measurable (O i)) {f : 𝒪 → Fin p → ℝ} (hf : Measurable f) {t : Fin p → ℝ}
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
-    {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
-    {κ : ℝ} (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) (P.map (O 0)))
-    (hκ : p * ‖βs‖ < κ) {ε : ℝ} (hε : 0 < ε)
+    {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t)) {βs : Fin p → ℝ}
+    (hconv : TendstoInMeasure P (fun n ω => dualMinimizer fun i : Fin n => f (O i ω) - tm n ω)
+      atTop (fun _ => βs))
+    {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun z => Real.exp (s * ‖f z - t‖)) (P.map (O 0)))
+    {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
     BalancingDispersionVanishes P f t O tm := by
-  have hpb : 0 ≤ (p : ℝ) * ‖βs‖ := by positivity
-  have hκ0 : 0 < κ := lt_of_le_of_lt hpb hκ
-  obtain ⟨-, hconv⟩ := tendstoInMeasure_dualMinimizer_of_isMinOn hO hf hδ hmargin htm hmin hexp hκ
-  set r : ℝ := ε * κ / ((1 + ε) * (2 * p + 1)) with hr
+  set r : ℝ := ε * s / ((1 + ε) * (2 * p + 1)) with hr
   have hr0 : 0 < r := by positivity
-  have hrκ : (1 + ε) / ε * ((2 * p + 1) * r) = κ := by rw [hr]; field_simp
+  have hrs : (1 + ε) / ε * ((2 * p + 1) * r) = s := by rw [hr]; field_simp
   set S : ℝ := ‖βs‖ + r with hS
   have hS0 : 0 < S := by positivity
   set c0 : ℝ := p * S * r with hc0
@@ -162,8 +163,8 @@ theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     have hy := exp_add_le_exp_add_exp (a := 2 * (βs ⬝ᵥ (f z - t))) (b := (2 * p + 1) * r * g z) hε
     have e1 : (1 + ε) * (2 * (βs ⬝ᵥ (f z - t))) = 2 * (1 + ε) * (βs ⬝ᵥ (f z - t)) := by ring
-    have e2 : (1 + ε) / ε * ((2 * p + 1) * r * g z) = κ * ‖f z - t‖ := by
-      rw [← hrκ]; simp only [hg]; ring
+    have e2 : (1 + ε) / ε * ((2 * p + 1) * r * g z) = s * ‖f z - t‖ := by
+      rw [← hrs]; simp only [hg]; ring
     rw [e1, e2] at hy
     calc Real.exp (2 * (βs ⬝ᵥ (f z - t)) + 2 * p * r * g z) * (1 + g z ^ 2)
         ≤ Real.exp (2 * (βs ⬝ᵥ (f z - t)) + 2 * p * r * g z) *
@@ -172,7 +173,7 @@ theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P
       _ = (1 + 2 / r ^ 2) * Real.exp (2 * (βs ⬝ᵥ (f z - t)) + (2 * p + 1) * r * g z) := by
           rw [mul_left_comm, ← Real.exp_add]; ring_nf
       _ ≤ (1 + 2 / r ^ 2) * (Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t))) +
-            Real.exp (κ * ‖f z - t‖)) := by gcongr
+            Real.exp (s * ‖f z - t‖)) := by gcongr
   have hBi : Integrable B (P.map (O 0)) :=
     (integrable_const (1 : ℝ)).mono' hBm.aestronglyMeasurable (ae_of_all _ fun z => by
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff, neg_nonpos]
@@ -258,6 +259,26 @@ theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P
     rw [← Real.exp_nat_mul, ← Real.exp_sub]; push_cast; ring_nf
   rw [he']
   field_simp
+
+/-- **The weights disperse under a norm moment of order `p ‖β*‖` and a directional moment.**
+Under the margin condition at `t`, reported targets `tₙ → t` in probability, a minimizer `β*` of
+the population dual objective, `E[exp(κ ‖f - t‖)] < ∞` for some `κ > p ‖β*‖`, and
+`E[exp(2 (1 + ε) β*ᵀ(f - t))] < ∞` for some `ε > 0`, the dispersion
+`∑ᵢ cₙᵢ² (1 + ‖f(Oᵢ) - t‖²)` of the entropy balancing weights at `tₙ` tends to zero in
+probability. -/
+theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P)
+    (hOm : ∀ i, Measurable (O i)) {f : 𝒪 → Fin p → ℝ} (hf : Measurable f) {t : Fin p → ℝ}
+    {δ : ℝ} (hδ : 0 < δ)
+    (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
+    {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {κ : ℝ} (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) (P.map (O 0)))
+    (hκ : p * ‖βs‖ < κ) {ε : ℝ} (hε : 0 < ε)
+    (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
+    BalancingDispersionVanishes P f t O tm :=
+  balancingDispersionVanishes_of_tendstoInMeasure_dualMinimizer hO hOm hf hδ hmargin htm
+    (tendstoInMeasure_dualMinimizer_of_isMinOn hO hf hδ hmargin htm hmin hexp hκ).2
+    (lt_of_le_of_lt (by positivity) hκ) hexp hε hdir
 
 /-- **The norm condition gives the directional one.** If `E[exp(κ ‖f - t‖)] < ∞` with
 `κ > 2 p ‖β*‖`, then `κ > p ‖β*‖` and `E[exp(2 (1 + ε) β*ᵀ(f - t))] < ∞` for some `ε > 0`. -/
@@ -367,44 +388,13 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_directional (hX : Me
       ≤ᵐ[T.μ] fun _ => σ2)
     {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, m x = a0 + b ⬝ᵥ φ x) :
     IsConsistent (fun n ω => sampleBalancedArmMean φ (G n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
-  have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
-  have : IsProbabilityMeasure (P.map (O 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
-  obtain ⟨hind, hres2', hreg', hvar'⟩ :=
-    ipdLaw_arm_hypotheses hX hA hYo a hYa hrand hm hres2 hvar
-  have hmapφ : (T.ipdLaw.map fun z : 𝒳 × Bool × ℝ => φ z.1) = T.covLaw.map φ := by
-    rw [Trial.ipdLaw, Population.covLaw,
-      Measure.map_map (g := fun z : 𝒳 × Bool × ℝ => φ z.1) (hφ.comp measurable_fst) hf,
-      Measure.map_map hφ hX]
-    rfl
-  have hint' : t ∈ interior (closedConvexHull ℝ
-      ((P.map (O 0)).map fun z : 𝒳 × Bool × ℝ => φ z.1).support) := by
-    rw [hlaw, hmapφ]; exact hint
-  have hlift : ∀ F : 𝒳 → ℝ, Measurable F → Integrable F T.covLaw →
-      Integrable (fun z : 𝒳 × Bool × ℝ => F z.1) (P.map (O 0)) := fun F hF h1 => by
-    rw [Population.covLaw, integrable_map_measure hF.aestronglyMeasurable hX.aemeasurable]
-      at h1
-    have hm2 : Measurable fun z : 𝒳 × Bool × ℝ => F z.1 := hF.comp measurable_fst
-    rw [hlaw, Trial.ipdLaw, integrable_map_measure hm2.aestronglyMeasurable hf.aemeasurable]
-    exact h1
-  have hexp' := hlift _ (Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm))
-    hexp
-  have hdir' := hlift _ (Real.measurable_exp.comp (measurable_const.mul
-    ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir
-  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
-  have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
-    rw [Trial.ipdLaw, map_measureReal_apply hf
-      (measurableSet_eq_fun measurable_snd.fst measurable_const)]
-    exact hq
-  rw [← hlaw] at hind hres2' hreg' hvar' hq'
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map (hφ.comp measurable_fst) hint'
+  obtain ⟨⟨δ, hδ, hmargin⟩, hmin', hlift, hind, hq', hres2', hreg', hvar'⟩ :=
+    ipdLaw_hypotheses_of_isMinOn hX hA hYo a hYa hrand hO hlaw hφ hint hmin hq hm hres2 hvar
   exact sampleBalancedArmMean_isConsistent_of_isMinOn_directional hO hOm hφ hδ hmargin hmin'
-    hexp' hκ hε hdir' hW hWO hG htm hind a hq' hres2' hreg' hvar' haff
+    (hlift _ (Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm)) hexp) hκ hε
+    (hlift _ (Real.measurable_exp.comp (measurable_const.mul
+      ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir)
+    hW hWO hG htm hind a hq' hres2' hreg' hvar' haff
 
 end Trial
 

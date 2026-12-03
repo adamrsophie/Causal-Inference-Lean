@@ -342,129 +342,10 @@ theorem balancingDispersionVanishes_of_isMinOn_oneSided (hO : IsIIDSample O P)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun z => Real.exp (s * ‖f z - t‖)) (P.map (O 0)))
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
-    BalancingDispersionVanishes P f t O tm := by
-  obtain ⟨-, hconv⟩ :=
-    tendstoInMeasure_dualMinimizer_of_isMinOn_oneSided hO hf hδ hmargin htm hmin hs hexp hε hdir
-  set r : ℝ := ε * s / ((1 + ε) * (2 * p + 1)) with hr
-  have hr0 : 0 < r := by positivity
-  have hrs : (1 + ε) / ε * ((2 * p + 1) * r) = s := by rw [hr]; field_simp
-  set S : ℝ := ‖βs‖ + r with hS
-  have hS0 : 0 < S := by positivity
-  set c0 : ℝ := p * S * r with hc0
-  set g : 𝒪 → ℝ := fun z => ‖f z - t‖ with hg
-  have hgm : Measurable g := (hf.sub_const t).norm
-  have hdm : Measurable fun z => βs ⬝ᵥ (f z - t) :=
-    (continuous_const.dotProduct continuous_id).measurable.comp (hf.sub_const t)
-  set A : 𝒪 → ℝ := fun z => Real.exp (2 * (βs ⬝ᵥ (f z - t)) + 2 * p * r * g z) * (1 + g z ^ 2)
-    with hA
-  set B : 𝒪 → ℝ := fun z => Real.exp (-(p * S * g z)) with hB
-  have hAm : Measurable A :=
-    (Real.measurable_exp.comp ((measurable_const.mul hdm).add (measurable_const.mul hgm))).mul
-      (measurable_const.add (hgm.pow_const 2))
-  have hBm : Measurable B := Real.measurable_exp.comp (measurable_const.mul hgm).neg
-  have hAi : Integrable A (P.map (O 0)) := by
-    refine ((hdir.add hexp).const_mul (1 + 2 / r ^ 2)).mono' hAm.aestronglyMeasurable
-      (ae_of_all _ fun z => ?_)
-    have hg0 : 0 ≤ g z := norm_nonneg _
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    have hy := exp_add_le_exp_add_exp (a := 2 * (βs ⬝ᵥ (f z - t))) (b := (2 * p + 1) * r * g z) hε
-    have e1 : (1 + ε) * (2 * (βs ⬝ᵥ (f z - t))) = 2 * (1 + ε) * (βs ⬝ᵥ (f z - t)) := by ring
-    have e2 : (1 + ε) / ε * ((2 * p + 1) * r * g z) = s * ‖f z - t‖ := by
-      rw [← hrs]; simp only [hg]; ring
-    rw [e1, e2] at hy
-    calc Real.exp (2 * (βs ⬝ᵥ (f z - t)) + 2 * p * r * g z) * (1 + g z ^ 2)
-        ≤ Real.exp (2 * (βs ⬝ᵥ (f z - t)) + 2 * p * r * g z) *
-            ((1 + 2 / r ^ 2) * Real.exp (r * g z)) := by
-          gcongr; exact one_add_sq_le_mul_exp hg0 hr0
-      _ = (1 + 2 / r ^ 2) * Real.exp (2 * (βs ⬝ᵥ (f z - t)) + (2 * p + 1) * r * g z) := by
-          rw [mul_left_comm, ← Real.exp_add]; ring_nf
-      _ ≤ (1 + 2 / r ^ 2) * (Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t))) +
-            Real.exp (s * ‖f z - t‖)) := by gcongr
-  have hBi : Integrable B (P.map (O 0)) :=
-    (integrable_const (1 : ℝ)).mono' hBm.aestronglyMeasurable (ae_of_all _ fun z => by
-      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff, neg_nonpos]
-      exact mul_nonneg (by positivity) (norm_nonneg _))
-  have hAP := integrable_comp_of_isIIDSample hO hOm hAi 0
-  have hBP := integrable_comp_of_isIIDSample hO hOm hBi 0
-  have hEB : 0 < ∫ ω, B (O 0 ω) ∂P := by
-    rw [integral_pos_iff_support_of_nonneg (fun ω => (Real.exp_pos _).le) hBP]
-    have : Function.support (fun ω => B (O 0 ω)) = Set.univ :=
-      Set.eq_univ_of_forall fun ω => (Real.exp_pos _).ne'
-    rw [this, measure_univ]; exact one_pos
-  have hAc := sampleMean_isConsistent hO hAm hAP
-  have hBc := sampleMean_isConsistent hO hBm hBP
-  set G : ℝ × ℝ → ℝ := fun u => u.1 / u.2 ^ 2 with hG
-  have hGc : ContinuousAt G ((∫ ω, A (O 0 ω) ∂P), (∫ ω, B (O 0 ω) ∂P)) :=
-    ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 2 hEB.ne')
-  have hY := ((tendstoInMeasure_inv_natCast_mul_zero
-    ((hAc.prodMk hBc).comp_continuousAt hGc)).const_mul (Real.exp (4 * c0)))
-  simp only [mul_zero] at hY
-  refine tendstoInMeasure_zero_of_abs_le_of_tendstoInMeasure
-    (((withProbTendingToOne_balancingFeasible hO hf hδ hmargin htm).inter
-      (hconv.withProbTendingToOne_dist_lt hr0)).inter
-        (htm.withProbTendingToOne_dist_lt hr0)) hY fun n ω hω => ?_
-  obtain ⟨⟨⟨hn, -⟩, hβ⟩, he⟩ := hω
-  simp only [Set.mem_ofPred_eq, dist_eq_norm] at hβ he
-  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  set Δ : Fin n → Fin p → ℝ := fun j => f (O j ω) - tm n ω with hΔ
-  set β := dualMinimizer Δ with hβdef
-  have hβS : ‖β‖ ≤ S := by
-    calc ‖β‖ = ‖(β - βs) + βs‖ := by rw [sub_add_cancel]
-      _ ≤ ‖β - βs‖ + ‖βs‖ := norm_add_le _ _
-      _ ≤ S := by rw [hS]; linarith
-  have hsplit : ∀ j : Fin n, Δ j = (f (O j ω) - t) - (tm n ω - t) := fun j => by simp [hΔ]
-  have hup : ∀ i : Fin n, β ⬝ᵥ Δ i ≤
-      βs ⬝ᵥ (f (O i ω) - t) + p * r * g (O i ω) + c0 := fun i => by
-    have h1 : β ⬝ᵥ Δ i = βs ⬝ᵥ (f (O i ω) - t) + (β - βs) ⬝ᵥ (f (O i ω) - t) -
-        β ⬝ᵥ (tm n ω - t) := by
-      rw [hsplit i, dotProduct_sub, sub_dotProduct]; ring
-    have h2 : (β - βs) ⬝ᵥ (f (O i ω) - t) ≤ p * r * g (O i ω) := by
-      refine (le_abs_self _).trans ((abs_dotProduct_le_mul_norm _ _).trans ?_)
-      calc (p : ℝ) * (‖β - βs‖ * ‖f (O i ω) - t‖) ≤ p * (r * ‖f (O i ω) - t‖) := by gcongr
-        _ = p * r * g (O i ω) := by simp only [hg]; ring
-    have h3 : -(β ⬝ᵥ (tm n ω - t)) ≤ c0 := by
-      refine (neg_le_abs _).trans ((abs_dotProduct_le_mul_norm _ _).trans ?_)
-      calc (p : ℝ) * (‖β‖ * ‖tm n ω - t‖) ≤ p * (S * r) := by gcongr
-        _ = c0 := by rw [hc0]; ring
-    linarith
-  have hlow : ∀ j : Fin n, -(p * S * g (O j ω) + c0) ≤ β ⬝ᵥ Δ j := fun j => by
-    refine neg_le_of_abs_le ((abs_dotProduct_le_mul_norm β (Δ j)).trans ?_)
-    have h1 : ‖Δ j‖ ≤ g (O j ω) + ‖tm n ω - t‖ := by rw [hsplit j]; exact norm_sub_le _ _
-    calc (p : ℝ) * (‖β‖ * ‖Δ j‖) ≤ p * (S * (g (O j ω) + r)) := by
-          gcongr; exact h1.trans (by linarith)
-      _ = p * S * g (O j ω) + c0 := by rw [hc0]; ring
-  have hsum := sum_sq_entropyWeights_mul_le_of_bounds hup hlow
-    (w := fun i => 1 + g (O i ω) ^ 2) (fun i => by positivity)
-  have hnonneg : 0 ≤ ∑ i : Fin n, balancingWeights Δ i ^ 2 * (1 + g (O i ω) ^ 2) :=
-    Finset.sum_nonneg fun i _ => by positivity
-  change |∑ i : Fin n, balancingWeights Δ i ^ 2 * (1 + g (O i ω) ^ 2)| ≤ _
-  rw [abs_of_nonneg hnonneg]
-  refine hsum.trans (le_of_eq ?_)
-  have hmean : ∀ F : 𝒪 → ℝ, (n : ℝ) * sampleMean F O n ω = ∑ i : Fin n, F (O i ω) := by
-    intro F
-    rw [sampleMean, ← Fin.sum_univ_eq_sum_range (fun i => F (O i ω)) n, ← mul_assoc,
-      mul_inv_cancel₀ hn'.ne', one_mul]
-  have hAs : ∑ i : Fin n, Real.exp (2 * (βs ⬝ᵥ (f (O i ω) - t) + p * r * g (O i ω) + c0)) *
-      (1 + g (O i ω) ^ 2) = Real.exp (2 * c0) * (n * sampleMean A O n ω) := by
-    rw [hmean A, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hA]; simp only; rw [← mul_assoc, ← Real.exp_add]; ring_nf
-  have hBs : ∑ j : Fin n, Real.exp (-(p * S * g (O j ω) + c0)) =
-      Real.exp (-c0) * (n * sampleMean B O n ω) := by
-    rw [hmean B, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hB]; simp only; rw [← Real.exp_add]; ring_nf
-  rw [hAs, hBs, hG]
-  have hBpos : 0 < sampleMean B O n ω := by
-    rw [sampleMean]
-    exact mul_pos (inv_pos.2 hn') (Finset.sum_pos (fun i _ => Real.exp_pos _)
-      (Finset.nonempty_range_iff.2 hn.ne'))
-  simp only
-  have he' : Real.exp (4 * c0) = Real.exp (2 * c0) / Real.exp (-c0) ^ 2 := by
-    rw [← Real.exp_nat_mul, ← Real.exp_sub]; push_cast; ring_nf
-  rw [he']
-  field_simp
+    BalancingDispersionVanishes P f t O tm :=
+  balancingDispersionVanishes_of_tendstoInMeasure_dualMinimizer hO hOm hf hδ hmargin htm
+    (tendstoInMeasure_dualMinimizer_of_isMinOn_oneSided hO hf hδ hmargin htm hmin hs hexp hε
+      hdir).2 hs hexp hε hdir
 
 end Dispersion
 
@@ -548,44 +429,13 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_oneSided (hX : Measu
       ≤ᵐ[T.μ] fun _ => σ2)
     {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, m x = a0 + b ⬝ᵥ φ x) :
     IsConsistent (fun n ω => sampleBalancedArmMean φ (G n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
-  have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
-  have : IsProbabilityMeasure (P.map (O 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
-  obtain ⟨hind, hres2', hreg', hvar'⟩ :=
-    ipdLaw_arm_hypotheses hX hA hYo a hYa hrand hm hres2 hvar
-  have hmapφ : (T.ipdLaw.map fun z : 𝒳 × Bool × ℝ => φ z.1) = T.covLaw.map φ := by
-    rw [Trial.ipdLaw, Population.covLaw,
-      Measure.map_map (g := fun z : 𝒳 × Bool × ℝ => φ z.1) (hφ.comp measurable_fst) hf,
-      Measure.map_map hφ hX]
-    rfl
-  have hint' : t ∈ interior (closedConvexHull ℝ
-      ((P.map (O 0)).map fun z : 𝒳 × Bool × ℝ => φ z.1).support) := by
-    rw [hlaw, hmapφ]; exact hint
-  have hlift : ∀ F : 𝒳 → ℝ, Measurable F → Integrable F T.covLaw →
-      Integrable (fun z : 𝒳 × Bool × ℝ => F z.1) (P.map (O 0)) := fun F hF h1 => by
-    rw [Population.covLaw, integrable_map_measure hF.aestronglyMeasurable hX.aemeasurable]
-      at h1
-    have hm2 : Measurable fun z : 𝒳 × Bool × ℝ => F z.1 := hF.comp measurable_fst
-    rw [hlaw, Trial.ipdLaw, integrable_map_measure hm2.aestronglyMeasurable hf.aemeasurable]
-    exact h1
-  have hexp' := hlift _ (Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm))
-    hexp
-  have hdir' := hlift _ (Real.measurable_exp.comp (measurable_const.mul
-    ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir
-  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
-  have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
-    rw [Trial.ipdLaw, map_measureReal_apply hf
-      (measurableSet_eq_fun measurable_snd.fst measurable_const)]
-    exact hq
-  rw [← hlaw] at hind hres2' hreg' hvar' hq'
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map (hφ.comp measurable_fst) hint'
-  exact sampleBalancedArmMean_isConsistent_of_isMinOn_oneSided hO hOm hφ hδ hmargin hmin'
-    hs hexp' hε hdir' hW hWO hG htm hind a hq' hres2' hreg' hvar' haff
+  obtain ⟨⟨δ, hδ, hmargin⟩, hmin', hlift, hind, hq', hres2', hreg', hvar'⟩ :=
+    ipdLaw_hypotheses_of_isMinOn hX hA hYo a hYa hrand hO hlaw hφ hint hmin hq hm hres2 hvar
+  exact sampleBalancedArmMean_isConsistent_of_isMinOn_oneSided hO hOm hφ hδ hmargin hmin' hs
+    (hlift _ (Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm)) hexp) hε
+    (hlift _ (Real.measurable_exp.comp (measurable_const.mul
+      ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir)
+    hW hWO hG htm hind a hq' hres2' hreg' hvar' haff
 
 end Trial
 

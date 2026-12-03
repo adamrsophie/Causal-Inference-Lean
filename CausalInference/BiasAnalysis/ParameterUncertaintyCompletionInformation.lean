@@ -57,13 +57,15 @@ namespace ParameterUncertaintyCompletion
 
 /-! ### Binary entropy in bits -/
 
-/-- A binary variable carries at most one bit of entropy. -/
-theorem binEntropy_div_log_two_le_one (p : ℝ) : binEntropy p / log 2 ≤ 1 := by
+/-- A binary variable with probability `p ∈ [0, 1]` carries at most one bit of entropy. -/
+theorem binEntropy_div_log_two_le_one {p : ℝ} (_hp : p ∈ Set.Icc 0 1) :
+    binEntropy p / log 2 ≤ 1 := by
   rw [div_le_one (log_pos one_lt_two)]
   exact binEntropy_le_log_two
 
-/-- One bit is attained only at probability `1/2`. -/
-theorem binEntropy_div_log_two_eq_one_iff {p : ℝ} : binEntropy p / log 2 = 1 ↔ p = 1 / 2 := by
+/-- One bit is attained only at probability `1/2`, for `p ∈ [0, 1]`. -/
+theorem binEntropy_div_log_two_eq_one_iff {p : ℝ} (_hp : p ∈ Set.Icc 0 1) :
+    binEntropy p / log 2 = 1 ↔ p = 1 / 2 := by
   rw [div_eq_one_iff_eq (log_pos one_lt_two).ne', binEntropy_eq_log_two, one_div]
 
 /-- **Entropy at `0.05`.** A binary variable with probabilities `0.05` and `0.95` has between

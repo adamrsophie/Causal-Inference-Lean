@@ -22,14 +22,13 @@ critical value `z > 0` in place of `1.96`.
 * `logitNormalFit_root`: if `0 < |q| < z` and `B < q |M / q|`, the root
   `μ = (B - E √(B² - M² + E² M²)) / (1 - E²)`, `E = z / q`, of the quadratic, with
   `s = (μ - B) / z`, solves both unsquared equations and has `s > 0`.
-* `logitNormalFit_exists_iff`: for `|q| < z` (including `q = 0`), a solution with `s > 0`
-  exists iff `B < q |M / q|`.
+* `logitNormalFit_exists_iff`: for `0 < |q| < z`, a solution with `s > 0` exists iff
+  `B < q |M / q|`.
 * `mul_abs_div_of_mul_nonneg`: when `q ≠ 0` and `M q ≥ 0` the bound `q |M / q|` is `M`, so the
   condition reads `B < M`, that is `logit b < logit m`.
 * `logitNormalFit_root_example`: for `q = 1`, `M = 0`, `B = -0.96` the root is `(μ, s) = (1, 1)`.
-* `logitNormalFit_not_exists_example`: for the mean `m = 1/2` (`q = M = 0`) a bound `b = 1/2`
-  (`B = 0`) has no solution with `s > 0`, while a bound `B = -1` has one; with `q = 1`, `M = 0`
-  the bound `B = 0` has none and `B = -0.96` has one.
+* `logitNormalFit_not_exists_example`: with `q = 1`, `M = 0` the bound `B = 0` has no solution
+  with `s > 0` and `B = -0.96` has one.
 
 ## References
 
@@ -155,10 +154,10 @@ theorem logitNormalFit_root {z q B M : ℝ} (hz : 0 < z) (hq0 : q ≠ 0) (hq : |
     rw [abs_of_nonneg hμ0, abs_of_pos hpos]
     field_simp
 
-/-- **Existence of the logistic normal fit.** For `|q| < z` (the case `q = 0` included), the
+/-- **Existence of the logistic normal fit.** For `0 < |q| < z`, the
 equations `μ - z s = B` and `μ = q √(s² + (M / q)²)` have a solution with `s > 0` iff
 `B < q |M / q|`. With `z = 1.96`, `B = logit b`, `M = logit m` and `q = Φ⁻¹(m)`. -/
-theorem logitNormalFit_exists_iff {z q B M : ℝ} (hz : 0 < z) (hq : |q| < z) :
+theorem logitNormalFit_exists_iff {z q B M : ℝ} (hz : 0 < z) (hq0 : q ≠ 0) (hq : |q| < z) :
     (∃ μ s : ℝ, 0 < s ∧ μ - z * s = B ∧ μ = q * √(s ^ 2 + (M / q) ^ 2)) ↔
       B < q * |M / q| := by
   constructor
@@ -174,13 +173,8 @@ theorem logitNormalFit_exists_iff {z q B M : ℝ} (hz : 0 < z) (hq : |q| < z) :
     have : |q| * s < z * s := mul_lt_mul_of_pos_right hq hs
     nlinarith
   · intro hB
-    rcases eq_or_ne q 0 with rfl | hq0
-    · refine ⟨0, -B / z, ?_, ?_, by simp⟩
-      · simp only [zero_mul] at hB
-        exact div_pos (by linarith) hz
-      · field_simp; ring
-    · obtain ⟨hs, h1, h2⟩ := logitNormalFit_root hz hq0 hq hB
-      exact ⟨_, _, hs, h1, h2⟩
+    obtain ⟨hs, h1, h2⟩ := logitNormalFit_root hz hq0 hq hB
+    exact ⟨_, _, hs, h1, h2⟩
 
 /-- **Instance.** With `z = 1.96`, `q = 1`, `M = 0` and `B = -0.96` the explicit root is
 `(μ, s) = (1, 1)`, and it solves the fitting equations. -/
@@ -204,25 +198,18 @@ theorem mul_abs_div_of_mul_nonneg {q M : ℝ} (hq : q ≠ 0) (h : 0 ≤ M * q) :
   rw [abs_of_nonneg hpos]
   field_simp
 
-/-- **Instance of the existence condition.** For the mean `m = 1/2`, where `q = M = 0`, a bound
-`b = 1/2` (`B = 0`) has no fit with `s > 0`, while `B = -1` has one. With `q = 1` and `M = 0`,
-the bound `B = 0` has no fit and `B = -0.96` has one. With `q = 1` and `M = 2` the condition is
-`B < 2`. -/
+/-- **Instance of the existence condition.** With `q = 1` and `M = 0`, the bound `B = 0` has no
+fit with `s > 0` and `B = -0.96` has one. With `q = 1` and `M = 2` the condition is `B < 2`. -/
 theorem logitNormalFit_not_exists_example :
-    ¬ (∃ μ s : ℝ, 0 < s ∧ μ - 1.96 * s = 0 ∧ μ = 0 * √(s ^ 2 + (0 / 0) ^ 2)) ∧
-      (∃ μ s : ℝ, 0 < s ∧ μ - 1.96 * s = -1 ∧ μ = 0 * √(s ^ 2 + (0 / 0) ^ 2)) ∧
-      ¬ (∃ μ s : ℝ, 0 < s ∧ μ - 1.96 * s = 0 ∧ μ = 1 * √(s ^ 2 + (0 / 1) ^ 2)) ∧
+    ¬ (∃ μ s : ℝ, 0 < s ∧ μ - 1.96 * s = 0 ∧ μ = 1 * √(s ^ 2 + (0 / 1) ^ 2)) ∧
       (∃ μ s : ℝ, 0 < s ∧ μ - 1.96 * s = -0.96 ∧ μ = 1 * √(s ^ 2 + (0 / 1) ^ 2)) ∧
       (1 : ℝ) * |2 / 1| = 2 := by
-  refine ⟨fun h => ?_, (logitNormalFit_exists_iff (by norm_num) (by norm_num)).2 (by norm_num),
-    fun h => ?_, (logitNormalFit_exists_iff (by norm_num) (by norm_num)).2 (by norm_num),
+  refine ⟨fun h => ?_,
+    (logitNormalFit_exists_iff (by norm_num) one_ne_zero (by norm_num)).2 (by norm_num),
     mul_abs_div_of_mul_nonneg one_ne_zero (by norm_num)⟩
-  · have := (logitNormalFit_exists_iff (z := 1.96) (q := 0) (B := 0) (M := 0) (by norm_num)
-      (by norm_num)).1 h
-    norm_num at this
-  · have := (logitNormalFit_exists_iff (z := 1.96) (q := 1) (B := 0) (M := 0) (by norm_num)
-      (by norm_num)).1 h
-    norm_num at this
+  have := (logitNormalFit_exists_iff (z := 1.96) (q := 1) (B := 0) (M := 0) (by norm_num)
+    one_ne_zero (by norm_num)).1 h
+  norm_num at this
 
 end ParameterUncertaintyCompletion
 

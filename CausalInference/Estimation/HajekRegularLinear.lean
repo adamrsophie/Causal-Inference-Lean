@@ -400,15 +400,20 @@ theorem integral_sub_inv_fisherInfo_mul_score (hreg : F.IsRegularAt θ₀)
     field_simp
     ring
 
+/-- The influence function of an asymptotically linear estimator is square integrable under the
+law of one observation. -/
+lemma _root_.CausalInference.IsAsymptoticallyLinear.memLp_map (hO : IsIIDSample O μ)
+    {θhat : ℕ → Ω → ℝ} {a : ℝ} {φ : S → ℝ} (hlin : IsAsymptoticallyLinear θhat a φ O μ) :
+    MemLp φ 2 (μ.map (O 0)) :=
+  (memLp_map_measure_iff hlin.measurable.aestronglyMeasurable (hO.aemeasurable 0)).2 hlin.memLp
+
 omit [SigmaFinite F.ν] in
 /-- The influence function of an asymptotically linear estimator is square integrable under
 `P_θ₀` when the observations have law `P_θ₀`. -/
 lemma _root_.CausalInference.IsAsymptoticallyLinear.memLp_law (hO : IsIIDSample O μ)
     (hlaw : μ.map (O 0) = F.law θ₀) {θhat : ℕ → Ω → ℝ} {φ : S → ℝ}
-    (hlin : IsAsymptoticallyLinear θhat θ₀ φ O μ) : MemLp φ 2 (F.law θ₀) := by
-  rw [← hlaw]
-  exact (memLp_map_measure_iff hlin.measurable.aestronglyMeasurable (hO.aemeasurable 0)).2
-    hlin.memLp
+    (hlin : IsAsymptoticallyLinear θhat θ₀ φ O μ) : MemLp φ 2 (F.law θ₀) :=
+  hlaw ▸ hlin.memLp_map hO
 
 /-- **The convolution structure of a regular asymptotically linear estimator.** Under the
 hypotheses of `tendsto_integral_pi_law_of_isAsymptoticallyLinear`, if `T` is regular at `θ₀`

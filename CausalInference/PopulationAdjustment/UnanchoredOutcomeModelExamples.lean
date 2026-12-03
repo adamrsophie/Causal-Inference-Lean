@@ -20,7 +20,7 @@ Numerical instances of the results of `PopulationAdjustment.UnanchoredOutcomeMod
   `B` with coefficient `1` give the bias `3/2` on the log scale; with equal means and the
   variances `1` and `2` the bias is still `1/2`.
 * `sum_sigmoid_eq_sum_example`: one event in two subjects; the intercept `0` maximizes the
-  logistic log likelihood and the fitted probabilities `1/2, 1/2` sum to the one event.
+  logistic log likelihood, each fitted probability is `1/2`, and their sum is `1`.
 
 ## References
 
@@ -79,18 +79,21 @@ theorem sub_two_mul_log_one_add_exp_le (b : ℝ) :
   linarith
 
 /-- **One event in two subjects** with no covariate effect: the intercept `0` maximizes the
-logistic log likelihood, and the fitted probabilities `σ(0) = 1/2` sum to `1`, the number of
-events. -/
+logistic log likelihood, each fitted probability is `σ(0) = 1/2`, and the fitted probabilities
+sum to `1`, the number of events. -/
 theorem sum_sigmoid_eq_sum_example :
     IsLocalMax (interceptLogisticLogLik ![0, 0] ![0, 1] 0) 0 ∧
-      ∑ j, sigmoid (0 + 0 * (![0, 0] : Fin 2 → ℝ) j) = ∑ j, (![0, 1] : Fin 2 → ℝ) j := by
+      (∀ j, sigmoid (0 + 0 * (![0, 0] : Fin 2 → ℝ) j) = 1 / 2) ∧
+      ∑ j, sigmoid (0 + 0 * (![0, 0] : Fin 2 → ℝ) j) = 1 := by
   have hmax : IsLocalMax (interceptLogisticLogLik ![0, 0] ![0, 1] 0) 0 := by
     refine IsMaxOn.isLocalMax (s := Set.univ) (fun b _ => ?_) Filter.univ_mem
     have := sub_two_mul_log_one_add_exp_le b
     simp only [Set.mem_ofPred_eq, interceptLogisticLogLik, Fin.sum_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero, zero_mul, one_mul]
     linarith
-  exact ⟨hmax, sum_sigmoid_eq_sum_of_isLocalMax hmax⟩
+  refine ⟨hmax, fun j => by simp [sigmoid_zero], ?_⟩
+  rw [sum_sigmoid_eq_sum_of_isLocalMax hmax, Fin.sum_univ_two]
+  simp
 
 end PopulationAdjustment
 

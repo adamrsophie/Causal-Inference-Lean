@@ -113,10 +113,8 @@ theorem line_mem_ball {u : Fin p → ℝ} {ε : ℝ} {t : ℝ}
 
 /-- A linear form on `ℝ^p` in coordinates: `A u = ∑ k, u k A eₖ`. -/
 theorem clm_apply_eq_sum (A : (Fin p → ℝ) →L[ℝ] ℝ) (u : Fin p → ℝ) :
-    A u = ∑ k, u k * A (Pi.single k 1) := by
-  conv_lhs => rw [eq_gradCLM A]
-  rw [gradCLM_apply, dotProduct]
-  exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+    A u = ∑ k, u k * A (Pi.single k 1) :=
+  (clm_apply_eq_sum_single A u).trans (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
 
 /-- A bilinear form on `ℝ^p` in coordinates: `B u u = ∑ j, ∑ k, u j u k B eⱼ eₖ`. -/
 theorem clm_apply_apply_eq_sum (B : (Fin p → ℝ) →L[ℝ] (Fin p → ℝ) →L[ℝ] ℝ)

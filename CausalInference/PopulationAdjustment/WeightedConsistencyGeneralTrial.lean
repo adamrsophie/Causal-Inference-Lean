@@ -44,6 +44,8 @@ the conditional mean `1{A = a} r(X)` of `1{A = a} k(X, Y)` given `(X, A)`
 * `unanchoredBalancedEstimate_isConsistent_trial`: composed with the unanchored identification
   theorem, the unanchored comparison is consistent for the target effect.
 * `anchoredBalancedEstimate_isConsistent_trial`: the anchored comparison on a link scale.
+* `isConsistent_anchoredIdentity_of_arms`: the anchored comparison on the identity scale is
+  consistent for the target effect once each arm is consistent for its affine limit.
 * `anchoredBalancedEstimate_isConsistent_identity_trial`: composed with the anchored
   identification theorem on the identity scale, the anchored comparison is consistent for the
   anchored estimand, which is the target effect.
@@ -483,6 +485,53 @@ theorem anchoredBalancedEstimate_isConsistent_trial {Ω' ι : Type*} [Measurable
   rw [IsConsistent, ← he]
   exact h
 
+omit [IsProbabilityMeasure P] in
+/-- **The anchored comparison on the identity scale from consistent arms.** Let `S` be an
+anchored setting satisfying the identification assumptions on the identity scale for the surfaces
+`m₁`, `m₂`, `m`, with `m₁ S.a = a₀ + bᵀφ`, `m₁ S.c = c₀ + dᵀφ` and target features integrable
+with means `t`. If `μ̂_A` is consistent for `a₀ + bᵀt`, `μ̂_C` for `c₀ + dᵀt` and `d̂_BC` for
+`∫ (m₂ c - m₂ b) dQ_X`, then `(μ̂_C - μ̂_A) - d̂_BC` is consistent for the target effect
+`E_Q[Y(b)] - E_Q[Y(a)]`. -/
+theorem isConsistent_anchoredIdentity_of_arms {Ω₂ Ω₃ ι : Type*} [MeasurableSpace Ω₂]
+    [MeasurableSpace Ω₃] {S : IndirectComparison.AnchoredSetting Ω₁ Ω₂ Ω₃ 𝒳 ι}
+    [IsFiniteMeasure S.ipdTrial.μ] [IsFiniteMeasure S.agdTrial.μ]
+    [IsProbabilityMeasure S.target.μ] {m₁ m₂ m : ι → 𝒳 → ℝ}
+    (hS : S.IdentificationAssumptions id Set.univ m₁ m₂ m) {φ : 𝒳 → Fin p → ℝ} {t : Fin p → ℝ}
+    {a0 c0 : ℝ} {b d : Fin p → ℝ} (hafA : ∀ x, m₁ S.a x = a0 + b ⬝ᵥ φ x)
+    (hafC : ∀ x, m₁ S.c x = c0 + d ⬝ᵥ φ x)
+    (hQφ : ∀ k, Integrable (fun x => φ x k) S.target.covLaw)
+    (ht : ∀ k, ∫ x, φ x k ∂S.target.covLaw = t k) {μA μC dBC : ℕ → Ω → ℝ}
+    (h1 : IsConsistent μA (a0 + b ⬝ᵥ t) P) (h2 : IsConsistent μC (c0 + d ⬝ᵥ t) P)
+    (hd : IsConsistent dBC (∫ x, linkContrast id (m₂ S.b) (m₂ S.c) x ∂S.target.covLaw) P) :
+    IsConsistent (fun n ω => (μC n ω - μA n ω) - dBC n ω)
+      (S.target.marginalEffect id S.a S.b) P := by
+  have : IsProbabilityMeasure S.target.covLaw :=
+    S.target.isProbabilityMeasure_covLaw hS.measurable_target
+  have hEA : ∫ x, m₁ S.a x ∂S.target.covLaw = a0 + b ⬝ᵥ t := by
+    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
+    exact integral_affine_features_of_integrable hQφ ht a0 b
+  have hEC : ∫ x, m₁ S.c x ∂S.target.covLaw = c0 + d ⬝ᵥ t := by
+    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
+    exact integral_affine_features_of_integrable hQφ ht c0 d
+  have hiA : Integrable (m₁ S.a) S.target.covLaw := by
+    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
+    exact (integrable_const a0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (b k))
+  have hiC : Integrable (m₁ S.c) S.target.covLaw := by
+    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
+    exact (integrable_const c0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (d k))
+  have hest : anchoredEstimand S.target.covLaw (linkContrast id (m₁ S.a) (m₁ S.c))
+      (linkContrast id (m₂ S.b) (m₂ S.c)) = (c0 + d ⬝ᵥ t - (a0 + b ⬝ᵥ t)) -
+        ∫ x, linkContrast id (m₂ S.b) (m₂ S.c) x ∂S.target.covLaw := by
+    rw [anchoredEstimand]
+    congr 1
+    simp only [linkContrast, id]
+    rw [integral_sub hiC hiA, hEA, hEC]
+  have heff := (hS.anchoredEstimand_eq_marginalEffect measurable_id MeasurableSet.univ
+    (Or.inl linkDirectlyCollapsible_id)).2
+  rw [hest] at heff
+  rw [IsConsistent, ← heff]
+  exact (h2.sub h1).sub hd
+
 /-- **The anchored weighted comparison on the identity scale, composed with anchored
 identification.** Let `S` be an anchored setting satisfying the identification assumptions on
 the identity scale (domain `ℝ`) for the surfaces `m₁` (first trial), `m₂` (second trial) and `m`
@@ -527,36 +576,11 @@ theorem anchoredBalancedEstimate_isConsistent_identity_trial {Ω₂ Ω₃ ι : T
         sampleBalancedArmMean φ (G n (W ω)) O true n ω) - dBC n ω)
       (S.target.marginalEffect id S.a S.b) P := by
   have hYo := measurable_obsOutcome_bool hA hYt hYf
-  have : IsProbabilityMeasure S.target.covLaw :=
-    S.target.isProbabilityMeasure_covLaw hS.measurable_target
-  have h1 := sampleBalancedArmMean_isConsistent_trial_general hX hA hYo true hYt hrt hO hOm
-    hlaw hφ hint hexp hW hWO hG htm hqt hmA hrA hvA hafA
-  have h2 := sampleBalancedArmMean_isConsistent_trial_general hX hA hYo false hYf hrf hO hOm
-    hlaw hφ hint hexp hW hWO hG htm hqf hmC hrC hvC hafC
-  have hEA : ∫ x, m₁ S.a x ∂S.target.covLaw = a0 + b ⬝ᵥ t := by
-    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
-    exact integral_affine_features_of_integrable hQφ ht a0 b
-  have hEC : ∫ x, m₁ S.c x ∂S.target.covLaw = c0 + d ⬝ᵥ t := by
-    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
-    exact integral_affine_features_of_integrable hQφ ht c0 d
-  have hiA : Integrable (m₁ S.a) S.target.covLaw := by
-    rw [show m₁ S.a = fun x => a0 + b ⬝ᵥ φ x from funext hafA]
-    exact (integrable_const a0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (b k))
-  have hiC : Integrable (m₁ S.c) S.target.covLaw := by
-    rw [show m₁ S.c = fun x => c0 + d ⬝ᵥ φ x from funext hafC]
-    exact (integrable_const c0).add (integrable_finsetSum _ fun k _ => (hQφ k).const_mul (d k))
-  have hest : anchoredEstimand S.target.covLaw (linkContrast id (m₁ S.a) (m₁ S.c))
-      (linkContrast id (m₂ S.b) (m₂ S.c)) = (c0 + d ⬝ᵥ t - (a0 + b ⬝ᵥ t)) -
-        ∫ x, linkContrast id (m₂ S.b) (m₂ S.c) x ∂S.target.covLaw := by
-    rw [anchoredEstimand]
-    congr 1
-    simp only [linkContrast, id]
-    rw [integral_sub hiC hiA, hEA, hEC]
-  have heff := (hS.anchoredEstimand_eq_marginalEffect measurable_id MeasurableSet.univ
-    (Or.inl linkDirectlyCollapsible_id)).2
-  rw [hest] at heff
-  rw [IsConsistent, ← heff]
-  exact (h2.sub h1).sub hd
+  exact isConsistent_anchoredIdentity_of_arms hS hafA hafC hQφ ht
+    (sampleBalancedArmMean_isConsistent_trial_general hX hA hYo true hYt hrt hO hOm hlaw hφ hint
+      hexp hW hWO hG htm hqt hmA hrA hvA hafA)
+    (sampleBalancedArmMean_isConsistent_trial_general hX hA hYo false hYf hrf hO hOm hlaw hφ hint
+      hexp hW hWO hG htm hqf hmC hrC hvC hafC) hd
 
 end Consistency
 

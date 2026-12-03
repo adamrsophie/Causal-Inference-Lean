@@ -8,6 +8,7 @@ module
 public import CausalInference.Estimation.LineSubmodel
 public import CausalInference.Estimation.HajekConvolution
 public import CausalInference.Estimation.GaussianLinearImage
+public import CausalInference.BiasAnalysis.MisclassificationMatrix
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 /-!
@@ -321,8 +322,8 @@ theorem inner_toLp_toLp (x a : Fin p → ℝ) :
 
 /-- `I (I⁻¹ g) = g` for an invertible information matrix. -/
 theorem mulVec_inv_mulVec {M : Matrix (Fin p) (Fin p) ℝ} (hM : M.PosDef) (g : Fin p → ℝ) :
-    M *ᵥ (M⁻¹ *ᵥ g) = g := by
-  rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hM.isUnit), one_mulVec]
+    M *ᵥ (M⁻¹ *ᵥ g) = g :=
+  BiasAnalysis.MisclassificationMatrix.mulVec_inv_mulVec M hM.det_pos.ne' g
 
 /-- **The Hájek convolution bound for a functional.** In a family regular at `θ₀`
 (`IsRegularAtVec`), with score regular on a closed ball (`IsScoreRegularVec`) and positive

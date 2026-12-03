@@ -13,7 +13,8 @@ public import CausalInference.Estimation.GeneralizedLinearModelFitDelta
 
 For a single constraint `c ⬝ β = 0`, the constraint matrix is the row `c`
 (`Matrix.replicateRow (Fin 1) c`) and the Wald statistic in constraint form is
-`W^c_n = n (c ⬝ β̂_n)² / (c ⬝ Âₙ(β̂_n)⁻¹ c)` (`GLM.constraintWald_replicateRow`). The
+`W^c_n = n (c ⬝ β̂_n)² / (c ⬝ Âₙ(β̂_n)⁻¹ c)` when the denominator is not `0`
+(`GLM.constraintWald_replicateRow`). The
 **z statistic** is `zₙ = √n (c ⬝ β̂_n) / √(c ⬝ Âₙ(β̂_n)⁻¹ c)` (`GLM.waldZ`). This file proves:
 
 * when `c ⬝ Âₙ⁻¹ c > 0`, `zₙ² = W^c_n` and `zₙ = sign(c ⬝ β̂_n) √(W^c_n)`
@@ -67,9 +68,9 @@ theorem inv_of_fin_one (a : ℝ) :
   simp
 
 omit [DecidableEq κ] in
-/-- **The quadratic form of a single row**: with `C` the row `c`,
+/-- **The quadratic form of a single row**: with `C` the row `c` and `c ⬝ M c ≠ 0`,
 `(C v)ᵀ (C M Cᵀ)⁻¹ (C v) = (c ⬝ v)² / (c ⬝ M c)`. -/
-theorem quadForm_replicateRow (M : Matrix κ κ ℝ) (c v : κ → ℝ) :
+theorem quadForm_replicateRow (M : Matrix κ κ ℝ) (c v : κ → ℝ) (_hc : c ⬝ᵥ M *ᵥ c ≠ 0) :
     quadForm (replicateRow (Fin 1) c * M * (replicateRow (Fin 1) c)ᵀ)⁻¹
         (WithLp.toLp 2 (replicateRow (Fin 1) c *ᵥ v)) = (c ⬝ᵥ v) ^ 2 / (c ⬝ᵥ M *ᵥ c) := by
   have hG : replicateRow (Fin 1) c * M * (replicateRow (Fin 1) c)ᵀ =
@@ -88,12 +89,13 @@ theorem quadForm_replicateRow (M : Matrix κ κ ℝ) (c v : κ → ℝ) :
   ring
 
 /-- **The Wald statistic of a single constraint**: for the row `c`,
-`W^c_n = n (c ⬝ β̂_n)² / (c ⬝ Âₙ(β̂_n)⁻¹ c)`. -/
+`W^c_n = n (c ⬝ β̂_n)² / (c ⬝ Âₙ(β̂_n)⁻¹ c)` when `c ⬝ Âₙ(β̂_n)⁻¹ c ≠ 0`. -/
 theorem constraintWald_replicateRow {Ω : Type*} (b : ℝ → ℝ) (Θ : Set ℝ) (K : Set (κ → ℝ))
-    (c : κ → ℝ) (O : ℕ → Ω → (κ → ℝ) × ℝ) (n : ℕ) (ω : Ω) :
+    (c : κ → ℝ) (O : ℕ → Ω → (κ → ℝ) × ℝ) (n : ℕ) (ω : Ω)
+    (hv : c ⬝ᵥ (Matrix.of (empiricalInfo b O n ω (canonicalFit b Θ K O n ω)))⁻¹ *ᵥ c ≠ 0) :
     constraintWald b Θ K (replicateRow (Fin 1) c) O n ω = n * (c ⬝ᵥ canonicalFit b Θ K O n ω) ^ 2 /
       (c ⬝ᵥ (Matrix.of (empiricalInfo b O n ω (canonicalFit b Θ K O n ω)))⁻¹ *ᵥ c) := by
-  rw [constraintWald_eq_mul, quadForm_replicateRow, mul_div_assoc]
+  rw [constraintWald_eq_mul, quadForm_replicateRow _ _ _ hv, mul_div_assoc]
 
 /-- The **z statistic** `√n (c ⬝ β̂_n) / √(c ⬝ Âₙ(β̂_n)⁻¹ c)` of the hypothesis `c ⬝ β = 0`. -/
 noncomputable def waldZ {Ω : Type*} (b : ℝ → ℝ) (Θ : Set ℝ) (K : Set (κ → ℝ)) (c : κ → ℝ)
@@ -107,8 +109,8 @@ theorem sq_waldZ {Ω : Type*} (b : ℝ → ℝ) (Θ : Set ℝ) (K : Set (κ → 
     (O : ℕ → Ω → (κ → ℝ) × ℝ) (n : ℕ) (ω : Ω)
     (hv : 0 < c ⬝ᵥ (Matrix.of (empiricalInfo b O n ω (canonicalFit b Θ K O n ω)))⁻¹ *ᵥ c) :
     waldZ b Θ K c O n ω ^ 2 = constraintWald b Θ K (replicateRow (Fin 1) c) O n ω := by
-  rw [constraintWald_replicateRow, waldZ, div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n),
-    Real.sq_sqrt hv.le]
+  rw [constraintWald_replicateRow _ _ _ _ _ _ _ hv.ne', waldZ, div_pow, mul_pow,
+    Real.sq_sqrt (Nat.cast_nonneg n), Real.sq_sqrt hv.le]
 
 /-- **The z statistic is the signed square root of the Wald statistic**:
 `zₙ = sign(c ⬝ β̂_n) √(W^c_n)` when `c ⬝ Âₙ⁻¹ c > 0`. -/
@@ -117,8 +119,8 @@ theorem waldZ_eq_sign_mul_sqrt {Ω : Type*} (b : ℝ → ℝ) (Θ : Set ℝ) (K 
     (hv : 0 < c ⬝ᵥ (Matrix.of (empiricalInfo b O n ω (canonicalFit b Θ K O n ω)))⁻¹ *ᵥ c) :
     waldZ b Θ K c O n ω = (SignType.sign (c ⬝ᵥ canonicalFit b Θ K O n ω) : ℝ) *
       √(constraintWald b Θ K (replicateRow (Fin 1) c) O n ω) := by
-  rw [constraintWald_replicateRow, Real.sqrt_div' _ hv.le, Real.sqrt_mul (Nat.cast_nonneg n),
-    Real.sqrt_sq_eq_abs, waldZ]
+  rw [constraintWald_replicateRow _ _ _ _ _ _ _ hv.ne', Real.sqrt_div' _ hv.le,
+    Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq_eq_abs, waldZ]
   conv_lhs => rw [← sign_mul_abs (c ⬝ᵥ canonicalFit b Θ K O n ω)]
   ring
 

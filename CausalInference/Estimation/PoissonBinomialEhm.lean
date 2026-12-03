@@ -27,6 +27,7 @@ term with a term of `Bin(n + 1, π)`.
 
 ## Main results
 
+* `binomialMass_eq_binomialDensity`: `binomialMass` is `binomialDensity` at natural counts.
 * `binomialMass_succ`, `sum_binomialMass`, `lowerMass_add_upperMass`.
 * `lowerMass_mul_le`, `upperMass_mul_le`.
 * `sum_ehmTerm`, `ehmConst_nonneg`.
@@ -62,6 +63,12 @@ noncomputable def upperMass (n : ℕ) (π : ℝ) (y : ℕ) : ℝ :=
 /-- The constant `(1 - π^{n + 1} - (1 - π)^{n + 1}) / ((n + 1) π (1 - π))` of Ehm's bound. -/
 noncomputable def ehmConst (n : ℕ) (π : ℝ) : ℝ :=
   (1 - π ^ (n + 1) - (1 - π) ^ (n + 1)) / ((n + 1) * π * (1 - π))
+
+/-- The binomial mass is the binomial density `NetworkMetaRegression.binomialDensity` (which takes
+a real argument) at a natural count. -/
+theorem binomialMass_eq_binomialDensity (n : ℕ) (π : ℝ) (k : ℕ) :
+    binomialMass n π k = NetworkMetaRegression.binomialDensity n π k := by
+  rw [binomialMass, NetworkMetaRegression.binomialDensity, Nat.floor_natCast]
 
 variable {n : ℕ} {π : ℝ}
 

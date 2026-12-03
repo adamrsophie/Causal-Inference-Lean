@@ -170,10 +170,8 @@ omit [SigmaFinite F.ν] in
 `P_θ₀` when the observations have law `P_θ₀`. -/
 theorem memLp_law_of_isAsymptoticallyLinear (hO : IsIIDSample O μ)
     (hlaw : μ.map (O 0) = F.law θ₀) {θhat : ℕ → Ω → ℝ} {a : ℝ} {φ : S → ℝ}
-    (hlin : IsAsymptoticallyLinear θhat a φ O μ) : MemLp φ 2 (F.law θ₀) := by
-  rw [← hlaw]
-  exact (memLp_map_measure_iff hlin.measurable.aestronglyMeasurable (hO.aemeasurable 0)).2
-    hlin.memLp
+    (hlin : IsAsymptoticallyLinear θhat a φ O μ) : MemLp φ 2 (F.law θ₀) :=
+  hlaw ▸ hlin.memLp_map hO
 
 omit [SigmaFinite F.ν] in
 /-- **Linear combinations of an asymptotically linear estimator.** If each coordinate of `T` is

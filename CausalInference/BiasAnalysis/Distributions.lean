@@ -1351,7 +1351,7 @@ lemma trapezoidSample_uniform (had : a < d) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 
     have : a + u * (d - a) = d := by nlinarith
     rw [this]; simp
 
-/-- Special case (Chapter 7): the trapezoid with `a = b` and `c = d` is the uniform
+/-- Special case: the trapezoid with `a = b` and `c = d` is the uniform
 distribution on `[a, d]`. -/
 theorem trapezoidMeasure_uniform (had : a < d) : trapezoidMeasure a a d d = volume[|Icc a d] := by
   rw [← map_affine_cond_Icc had, cond_Icc_zero_one, trapezoidMeasure]
@@ -1368,7 +1368,7 @@ noncomputable def triangularPDF (a m d x : ℝ) : ℝ :=
   else if x < d then 2 * (d - x) / ((d - a) * (d - m))
   else 0
 
-/-- Special case (Chapter 7): the trapezoid with equal modes `b = c = m` is the triangular
+/-- Special case: the trapezoid with equal modes `b = c = m` is the triangular
 distribution. -/
 theorem trapezoidPDF_eq_triangularPDF (a m d x : ℝ) :
     trapezoidPDF a m m d x = triangularPDF a m d x := by

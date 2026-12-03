@@ -47,11 +47,15 @@ square integrable residuals and the target conditional mean functions are proved
 
 ## Main results
 
+* `posDef_featureInteractionDesign_gram_of_memLp`,
+  `Trial.linearOutcomeModel_of_interior_of_memLp`: square integrable features suffice.
 * `posDef_featureInteractionDesign_gram_of_interior`,
   `Trial.linearOutcomeModel_of_interior`.
 * `commonLimit_reportedMoments_arm`: both estimators of an arm converge to `α_a + β_aᵀ t`.
 * `commonLimit_reportedMoments_armMean`, `commonLimit_reportedMoments_unanchored`,
   `commonLimit_reportedMoments_anchored`, `commonLimit_reportedMoments_anchored_identity`.
+* `commonLimit_anchored_identity_of_arms`: the anchored comparisons on the identity scale from
+  the limits of the arms.
 
 ## References
 
@@ -107,20 +111,18 @@ theorem memLp_feature_of_integrable_exp [IsProbabilityMeasure T.μ] (hX : Measur
   exact (memLp_map_measure_iff (by rw [← Population.covLaw]; exact hj.aestronglyMeasurable)
     hX.aemeasurable).1 h2
 
-/-- **The design second moment of the interaction design is positive definite under the interior
-condition**, for features with a finite exponential moment, possibly unbounded: if
-`z(A, X)ᵀv = 0` almost surely, randomization gives `z(a, X)ᵀv = 0` almost surely in each arm,
-and the margin implied by the interior condition forces each affine function of the features to
-vanish, so `v = 0`. -/
-theorem posDef_featureInteractionDesign_gram_of_interior [IsProbabilityMeasure T.μ]
+/-- **The design second moment is positive definite under the interior condition, for square
+integrable features.** For a randomized two arm trial, measurable features with square
+integrable coordinates `φ(X)ⱼ` and `t` in the interior of the closed convex hull of the support
+of the law of `φ(X)`, the second moment matrix of the interaction design is positive definite. -/
+theorem posDef_featureInteractionDesign_gram_of_memLp [IsProbabilityMeasure T.μ]
     (hT : T.IsRandomizedTwoArm) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    (hexp : Integrable (fun x => Real.exp (1 * ‖φ x - t‖)) T.covLaw) :
+    (hφX : ∀ j, MemLp (fun ω => φ (T.X ω) j) 2 T.μ) :
     (Matrix.of fun j k => ∫ ω, featureInteractionDesign φ (T.A ω) (T.X ω) j *
       featureInteractionDesign φ (T.A ω) (T.X ω) k ∂T.μ).PosDef := by
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map (ν := T.covLaw) hφ hint
-  have hφX := memLp_feature_of_integrable_exp hT.measurable_X hφ hexp
   have hz2 : ∀ a k, MemLp (fun ω => featureInteractionDesign φ a (T.X ω) k) 2 T.μ := by
     intro a k
     rcases k with (_ | j) | (_ | j) <;> cases a <;>
@@ -168,6 +170,41 @@ theorem posDef_featureInteractionDesign_gram_of_interior [IsProbabilityMeasure T
   · exact heff
   · exact congrFun hmod j
 
+/-- **The linear outcome model from square integrable features.** A randomized two arm trial with
+measurable, square integrable features `φ(X)`, the interior condition at `t`, potential outcomes
+of finite second moments and a regression linear in the interaction design is a linear outcome
+model. No exponential moment is used. -/
+theorem _root_.CausalInference.IndirectComparison.Trial.linearOutcomeModel_of_interior_of_memLp
+    [IsProbabilityMeasure T.μ] (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ)
+    (hφ : Measurable φ) (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
+    (hφX : ∀ j, MemLp (fun ω => φ (T.X ω) j) 2 T.μ)
+    {ξ₀ : Option (Fin p) ⊕ Option (Fin p) → ℝ}
+    (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
+      fun a x => featureInteractionDesign φ a x ⬝ᵥ ξ₀) :
+    T.LinearOutcomeModel (featureInteractionDesign φ) ξ₀ where
+  measurable_z a k := measurable_featureInteractionDesign hφ a k
+  memLp_z a k := by
+    rcases k with (_ | j) | (_ | j) <;> cases a <;>
+      simp only [featureInteractionDesign, interactionDesign, Bool.false_eq_true, ↓reduceIte]
+    all_goals first | exact memLp_const _ | exact hφX j
+  memLp_Y := hY2
+  posDef := posDef_featureInteractionDesign_gram_of_memLp hT hφ hint hφX
+  isOutcomeRegression := hreg
+
+/-- **The design second moment of the interaction design is positive definite under the interior
+condition**, for features with a finite exponential moment, possibly unbounded: if
+`z(A, X)ᵀv = 0` almost surely, randomization gives `z(a, X)ᵀv = 0` almost surely in each arm,
+and the margin implied by the interior condition forces each affine function of the features to
+vanish, so `v = 0`. -/
+theorem posDef_featureInteractionDesign_gram_of_interior [IsProbabilityMeasure T.μ]
+    (hT : T.IsRandomizedTwoArm) (hφ : Measurable φ)
+    (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
+    (hexp : Integrable (fun x => Real.exp (1 * ‖φ x - t‖)) T.covLaw) :
+    (Matrix.of fun j k => ∫ ω, featureInteractionDesign φ (T.A ω) (T.X ω) j *
+      featureInteractionDesign φ (T.A ω) (T.X ω) k ∂T.μ).PosDef :=
+  posDef_featureInteractionDesign_gram_of_memLp hT hφ hint
+    (memLp_feature_of_integrable_exp hT.measurable_X hφ hexp)
+
 /-- **A randomized trial with a regression linear in the interaction design of the features is a
 linear outcome model under the interior condition**, for measurable features with a finite
 exponential moment `E[exp ‖φ(X) - t‖]`, possibly unbounded, and potential outcomes of finite
@@ -179,16 +216,9 @@ theorem _root_.CausalInference.IndirectComparison.Trial.linearOutcomeModel_of_in
     {ξ₀ : Option (Fin p) ⊕ Option (Fin p) → ℝ}
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
       fun a x => featureInteractionDesign φ a x ⬝ᵥ ξ₀) :
-    T.LinearOutcomeModel (featureInteractionDesign φ) ξ₀ where
-  measurable_z a k := measurable_featureInteractionDesign hφ a k
-  memLp_z a k := by
-    have hφX := memLp_feature_of_integrable_exp hT.measurable_X hφ hexp
-    rcases k with (_ | j) | (_ | j) <;> cases a <;>
-      simp only [featureInteractionDesign, interactionDesign, Bool.false_eq_true, ↓reduceIte]
-    all_goals first | exact memLp_const _ | exact hφX j
-  memLp_Y := hY2
-  posDef := posDef_featureInteractionDesign_gram_of_interior hT hφ hint hexp
-  isOutcomeRegression := hreg
+    T.LinearOutcomeModel (featureInteractionDesign φ) ξ₀ :=
+  T.linearOutcomeModel_of_interior_of_memLp hT hY2 hφ hint
+    (memLp_feature_of_integrable_exp hT.measurable_X hφ hexp) hreg
 
 end Model
 
@@ -423,6 +453,51 @@ theorem commonLimit_reportedMoments_anchored [IsProbabilityMeasure T.μ]
   rw [hlim] at hW' hS'
   exact ⟨hW', hS', tendstoInMeasure_sub_zero_of_same_limit hS' hW'⟩
 
+/-- **The anchored comparisons on the identity scale from the limits of the arms.** Let `Q` be a
+target population with probability law, measurable covariates, integrable features of means `t`,
+integrable `Y(a)`, `Y(c)`, and let `z(false, ·)ᵀξ₀ - z(true, ·)ᵀξ₀` be the conditional mean of
+`Y(c) - Y(a)` (relative constancy on the identity scale). Let `w₁`, `s₁` converge in probability
+to `z(true, t)ᵀξ₀`, `w₀`, `s₀` to `z(false, t)ᵀξ₀`, and `d̂_bc` to `E_Q[Y(c)] - E_Q[Y(b)]`. Then
+`(w₀ - w₁) - d̂_bc` and `(s₀ - s₁) - d̂_bc` converge in probability to `E_Q[Y(b)] - E_Q[Y(a)]`,
+and their difference converges in probability to `0`. -/
+theorem commonLimit_anchored_identity_of_arms [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ]
+    (hφ : Measurable φ) (hX₂ : Measurable Q.X) (hQφ : ∀ k, Integrable (fun x => φ x k) Q.covLaw)
+    (ht : ∀ k, ∫ x, φ x k ∂Q.covLaw = t k) {a b c : ι} (hYQa : Integrable (Q.Y a) Q.μ)
+    (hYQc : Integrable (Q.Y c) Q.μ)
+    (hrel : (fun ω => featureInteractionDesign φ false (Q.X ω) ⬝ᵥ ξ₀ -
+        featureInteractionDesign φ true (Q.X ω) ⬝ᵥ ξ₀) =ᵐ[Q.μ]
+      Q.μ[fun ω => Q.Y c ω - Q.Y a ω | MeasurableSpace.comap Q.X inferInstance])
+    {dbc : ℕ → Ξ → ℝ} (hdbc : TendstoInMeasure P dbc atTop fun _ => Q.marginalEffect id b c)
+    {w₁ w₀ s₁ s₀ : ℕ → Ξ → ℝ} (hWt : IsConsistent w₁ (interactionDesign true t ⬝ᵥ ξ₀) P)
+    (hSt : TendstoInMeasure P s₁ atTop (fun _ => interactionDesign true t ⬝ᵥ ξ₀))
+    (hWf : IsConsistent w₀ (interactionDesign false t ⬝ᵥ ξ₀) P)
+    (hSf : TendstoInMeasure P s₀ atTop (fun _ => interactionDesign false t ⬝ᵥ ξ₀)) :
+    IsConsistent (fun n ω => (w₀ n ω - w₁ n ω) - dbc n ω) (Q.marginalEffect id a b) P ∧
+      TendstoInMeasure P (fun n ω => (s₀ n ω - s₁ n ω) - dbc n ω) atTop
+        (fun _ => Q.marginalEffect id a b) ∧
+      TendstoInMeasure P (fun n ω => ((s₀ n ω - s₁ n ω) - dbc n ω) -
+          ((w₀ n ω - w₁ n ω) - dbc n ω)) atTop (fun _ => 0) := by
+  have : IsProbabilityMeasure Q.covLaw := Q.isProbabilityMeasure_covLaw hX₂
+  obtain ⟨hif, hef⟩ := integral_featureInteractionDesign_dotProduct hQφ ht false ξ₀
+  obtain ⟨hit, het⟩ := integral_featureInteractionDesign_dotProduct hQφ ht true ξ₀
+  have hid : ∫ ω, (Q.Y c ω - Q.Y a ω) ∂Q.μ =
+      ∫ x, (featureInteractionDesign φ false x ⬝ᵥ ξ₀ - featureInteractionDesign φ true x ⬝ᵥ ξ₀)
+        ∂Q.covLaw :=
+    Transport.integral_eq_integral_map_of_condExp (Y := fun ω => Q.Y c ω - Q.Y a ω)
+      (f := fun x => featureInteractionDesign φ false x ⬝ᵥ ξ₀ -
+        featureInteractionDesign φ true x ⬝ᵥ ξ₀) hX₂ (hYQc.sub hYQa)
+      ((measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ false).sub
+        (measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ true)) hrel
+  rw [integral_sub hYQc hYQa, integral_sub hif hit, hef, het] at hid
+  have hval : id (interactionDesign false t ⬝ᵥ ξ₀) - id (interactionDesign true t ⬝ᵥ ξ₀) -
+      Q.marginalEffect id b c = Q.marginalEffect id a b := by
+    simp only [Population.marginalEffect, Population.armMean, id] at hid ⊢
+    linarith
+  have hW' := isConsistent_link_contrast hWt hWf hdbc continuousAt_id continuousAt_id
+  have hS' := isConsistent_link_contrast hSt hSf hdbc continuousAt_id continuousAt_id
+  rw [hval] at hW' hS'
+  exact ⟨hW', hS', tendstoInMeasure_sub_zero_of_same_limit hS' hW'⟩
+
 /-- **The anchored comparisons on the identity scale at random reported moments share their
 limit under relative constancy only.** Under the conditions of `commonLimit_reportedMoments_arm`
 for both arms (no constancy of the arms themselves), let the conditional contrast
@@ -463,30 +538,11 @@ theorem commonLimit_reportedMoments_anchored_identity [IsProbabilityMeasure T.μ
           ((sampleBalancedArmMean φ (G n (W ω)) O false n ω -
             sampleBalancedArmMean φ (G n (W ω)) O true n ω) - dbc n ω)) atTop
         (fun _ => 0) := by
-  have : IsProbabilityMeasure Q.covLaw := Q.isProbabilityMeasure_covLaw hX₂
   obtain ⟨hWt, hSt⟩ := commonLimit_reportedMoments_arm hT hY2 hφ hint hexp hreg hO hOm hlaw hW
     hWO hG htm true (hvar true)
   obtain ⟨hWf, hSf⟩ := commonLimit_reportedMoments_arm hT hY2 hφ hint hexp hreg hO hOm hlaw hW
     hWO hG htm false (hvar false)
-  obtain ⟨hif, hef⟩ := integral_featureInteractionDesign_dotProduct hQφ ht false ξ₀
-  obtain ⟨hit, het⟩ := integral_featureInteractionDesign_dotProduct hQφ ht true ξ₀
-  have hid : ∫ ω, (Q.Y c ω - Q.Y a ω) ∂Q.μ =
-      ∫ x, (featureInteractionDesign φ false x ⬝ᵥ ξ₀ - featureInteractionDesign φ true x ⬝ᵥ ξ₀)
-        ∂Q.covLaw :=
-    Transport.integral_eq_integral_map_of_condExp (Y := fun ω => Q.Y c ω - Q.Y a ω)
-      (f := fun x => featureInteractionDesign φ false x ⬝ᵥ ξ₀ -
-        featureInteractionDesign φ true x ⬝ᵥ ξ₀) hX₂ (hYQc.sub hYQa)
-      ((measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ false).sub
-        (measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ true)) hrel
-  rw [integral_sub hYQc hYQa, integral_sub hif hit, hef, het] at hid
-  have hval : id (interactionDesign false t ⬝ᵥ ξ₀) - id (interactionDesign true t ⬝ᵥ ξ₀) -
-      Q.marginalEffect id b c = Q.marginalEffect id a b := by
-    simp only [Population.marginalEffect, Population.armMean, id] at hid ⊢
-    linarith
-  have hW' := isConsistent_link_contrast hWt hWf hdbc continuousAt_id continuousAt_id
-  have hS' := isConsistent_link_contrast hSt hSf hdbc continuousAt_id continuousAt_id
-  rw [hval] at hW' hS'
-  exact ⟨hW', hS', tendstoInMeasure_sub_zero_of_same_limit hS' hW'⟩
+  exact commonLimit_anchored_identity_of_arms hφ hX₂ hQφ ht hYQa hYQc hrel hdbc hWt hSt hWf hSf
 
 end Target
 

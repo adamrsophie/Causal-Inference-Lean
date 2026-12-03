@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedBootstrapPathMode
+public import CausalInference.PopulationAdjustment.WeightedBootstrapPathModeAlmostSure
 public import CausalInference.PopulationAdjustment.WeightedBootstrapComparisonScale
 
 /-!

@@ -239,30 +239,11 @@ theorem commonLimit_reportedMoments_anchored_identity_of_isMinOn_oneSided
           ((sampleBalancedArmMean φ (G n (W ω)) O false n ω -
             sampleBalancedArmMean φ (G n (W ω)) O true n ω) - dbc n ω)) atTop
         (fun _ => 0) := by
-  have : IsProbabilityMeasure Q.covLaw := Q.isProbabilityMeasure_covLaw hX₂
   obtain ⟨hWt, hSt⟩ := commonLimit_reportedMoments_arm_of_isMinOn_oneSided hT hY2 hφ hint hmin
     hr hexp hε hdir hreg hO hOm hlaw hW hWO hG htm true (hvar true)
   obtain ⟨hWf, hSf⟩ := commonLimit_reportedMoments_arm_of_isMinOn_oneSided hT hY2 hφ hint hmin
     hr hexp hε hdir hreg hO hOm hlaw hW hWO hG htm false (hvar false)
-  obtain ⟨hif, hef⟩ := integral_featureInteractionDesign_dotProduct hQφ ht false ξ₀
-  obtain ⟨hit, het⟩ := integral_featureInteractionDesign_dotProduct hQφ ht true ξ₀
-  have hid : ∫ ω, (Q.Y c ω - Q.Y a ω) ∂Q.μ =
-      ∫ x, (featureInteractionDesign φ false x ⬝ᵥ ξ₀ - featureInteractionDesign φ true x ⬝ᵥ ξ₀)
-        ∂Q.covLaw :=
-    Transport.integral_eq_integral_map_of_condExp (Y := fun ω => Q.Y c ω - Q.Y a ω)
-      (f := fun x => featureInteractionDesign φ false x ⬝ᵥ ξ₀ -
-        featureInteractionDesign φ true x ⬝ᵥ ξ₀) hX₂ (hYQc.sub hYQa)
-      ((measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ false).sub
-        (measurable_linearSurface (measurable_featureInteractionDesign hφ) ξ₀ true)) hrel
-  rw [integral_sub hYQc hYQa, integral_sub hif hit, hef, het] at hid
-  have hval : id (interactionDesign false t ⬝ᵥ ξ₀) - id (interactionDesign true t ⬝ᵥ ξ₀) -
-      Q.marginalEffect id b c = Q.marginalEffect id a b := by
-    simp only [Population.marginalEffect, Population.armMean, id] at hid ⊢
-    linarith
-  have hW' := isConsistent_link_contrast hWt hWf hdbc continuousAt_id continuousAt_id
-  have hS' := isConsistent_link_contrast hSt hSf hdbc continuousAt_id continuousAt_id
-  rw [hval] at hW' hS'
-  exact ⟨hW', hS', tendstoInMeasure_sub_zero_of_same_limit hS' hW'⟩
+  exact commonLimit_anchored_identity_of_arms hφ hX₂ hQφ ht hYQa hYQc hrel hdbc hWt hSt hWf hSf
 
 end Target
 

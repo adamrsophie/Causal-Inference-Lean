@@ -473,7 +473,9 @@ theorem tendstoInMeasure_constraintWald_div_poissonBinary_half (hO : IsIIDSample
         (logMeanCoef 1 2))⁻¹ * dropCovariateConstraintᵀ)⁻¹
       (WithLp.toLp 2 (dropCovariateConstraint *ᵥ logMeanCoef 1 2)) = log 2 ^ 2 / 3 := by
     rw [dropCovariateConstraint, quadForm_replicateRow, hinv]
-    simp [dotProduct, mulVec, Fin.sum_univ_two, logMeanCoef]
+    · simp [dotProduct, mulVec, Fin.sum_univ_two, logMeanCoef]
+    · rw [hinv]
+      simp [dotProduct, mulVec, Fin.sum_univ_two]
   rw [← hq]
   exact tendstoInMeasure_constraintWald_div hO h (Metric.closedBall_mem_nhds _ one_pos) hscore
     injective_transpose_dropCovariateConstraint

@@ -39,8 +39,10 @@ minimizer used here extends that tilt to unbounded features.
   `isMinOn_extDualObjective_iff_eq_tiltMinimizer`: the bounded case.
 * `balancingDispersionVanishes_of_isMinOn`: the weights disperse.
 * `sampleBalancedArmMean_isConsistent_of_isMinOn`: consistency under `κ > 2 p ‖β*‖`.
-* `sampleBalancedArmMean_isConsistent_of_interior_allOrders`: the interior condition with all
-  exponential moments, as a corollary.
+* The interior condition with all exponential moments is
+  `sampleBalancedArmMean_isConsistent_of_interior_of_integrable_exp`.
+* `ipdLaw_hypotheses_of_isMinOn`: the hypotheses on a randomized trial give those on the law of
+  its records.
 * `sampleBalancedArmMean_isConsistent_trial_of_isMinOn`: the version for a randomized trial.
 
 ## References
@@ -306,38 +308,6 @@ theorem sampleBalancedArmMean_isConsistent_of_isMinOn (hO : IsIIDSample O P)
   exact sampleBalancedArmMean_isConsistent_of_dispersion hO hOm hφ hW hWO hT htm hfeas hdisp
     hφ2 hind a hq hres2 hreg hvar haff
 
-/-- **The interior condition with all exponential moments, as a corollary.** If `t` lies in the
-interior of the closed convex hull of the support of the law of `φ(X)` and
-`E[exp(κ ‖φ(X) - t‖)] < ∞` for every `κ`, the population dual minimizer `β*` exists
-(`existsUnique_isMinOn_extDualObjective`) and the moment of order `2 p ‖β*‖ + 1` gives the
-consistency of the weighted arm mean at reported targets `tₙ → t`. -/
-theorem sampleBalancedArmMean_isConsistent_of_interior_allOrders (hO : IsIIDSample O P)
-    (hOm : ∀ i, Measurable (O i)) {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
-    (hint : t ∈ interior (closedConvexHull ℝ ((P.map (O 0)).map fun z => φ z.1).support))
-    (hexp : ∀ κ : ℝ, Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (κ * ‖φ z.1 - t‖))
-      (P.map (O 0)))
-    {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
-    {T : ℕ → 𝒲 → Fin p → ℝ} (hT : ∀ n, Measurable (T n))
-    (htm : TendstoInMeasure P (fun n ω => T n (W ω)) atTop (fun _ => t))
-    (hind : IndepFun (fun z : 𝒳 × Bool × ℝ => z.1) (fun z => z.2.1) (P.map (O 0))) (a : Bool)
-    (hq : 0 < (P.map (O 0)).real {z | z.2.1 = a}) {m : 𝒳 → ℝ}
-    (hres2 : Integrable (fun z : 𝒳 × Bool × ℝ => armIndObs a z * (z.2.2 - m z.1) ^ 2)
-      (P.map (O 0)))
-    (hreg : (P.map (O 0))[fun z => armIndObs a z * z.2.2 | MeasurableSpace.comap
-      (fun z : 𝒳 × Bool × ℝ => (z.1, z.2.1)) inferInstance] =ᵐ[P.map (O 0)]
-        fun z => armIndObs a z * m z.1) {σ2 : ℝ}
-    (hvar : (P.map (O 0))[fun z => armIndObs a z * (z.2.2 - m z.1) ^ 2 | MeasurableSpace.comap
-      (fun z : 𝒳 × Bool × ℝ => (z.1, z.2.1)) inferInstance] ≤ᵐ[P.map (O 0)] fun _ => σ2)
-    {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, m x = a0 + b ⬝ᵥ φ x) :
-    IsConsistent (fun n ω => sampleBalancedArmMean φ (T n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
-  have : IsProbabilityMeasure (P.map (O 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
-  have hf : Measurable fun z : 𝒳 × Bool × ℝ => φ z.1 := hφ.comp measurable_fst
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map hf hint
-  obtain ⟨βs, hmin, -⟩ := existsUnique_isMinOn_extDualObjective hf hδ hmargin (hexp _)
-  exact sampleBalancedArmMean_isConsistent_of_isMinOn hO hOm hφ hδ hmargin hmin
-    (hexp (2 * p * ‖βs‖ + 1)) (by linarith) hW hWO hT htm hind a hq hres2 hreg hvar haff
-
 end Consistency
 
 /-! ### The randomized trial -/
@@ -360,6 +330,73 @@ theorem extDualObjective_ipdLaw (hX : Measurable T.X) (hA : Measurable T.A)
   rw [extDualObjective, extDualObjective, Trial.ipdLaw, Population.covLaw,
     lintegral_map (f := fun z : 𝒳 × Bool × ℝ => ENNReal.ofReal (Real.exp (β ⬝ᵥ (φ z.1 - t))))
       (hm.comp measurable_fst) hf, lintegral_map hm hX]
+
+/-- **The hypotheses on a randomized trial give those on the law of its records.** Let `T` be a
+trial with measurable covariates, assignment, observed outcome and potential outcome `Y(a)`, with
+`A` independent of `(X, Y(a))`, let `O` be an i.i.d. sample of its records, and let `β*` minimize
+the population dual objective of the covariate law at an interior point `t`. Then, under the law
+of one record: the margin condition holds at `t` for some `δ > 0`, `β*` minimizes the population
+dual objective, every integrable function of the covariates is integrable, the covariates are
+independent of the assignment, the arm `a` has positive probability, and a conditional mean `m`
+of `Y(a)` with a square integrable residual of conditional variance at most `σ²` gives the arm
+hypotheses with the variance bound `max σ² 0`. -/
+theorem ipdLaw_hypotheses_of_isMinOn (hX : Measurable T.X) (hA : Measurable T.A)
+    (hYo : Measurable T.obsOutcome) (a : Bool) (hYa : Measurable (T.Y a))
+    (hrand : IndepFun T.A (fun ω => (T.X ω, T.Y a ω)) T.μ) (hO : IsIIDSample O P)
+    (hlaw : P.map (O 0) = T.ipdLaw) {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
+    (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
+    (hq : 0 < T.μ.real (T.A ⁻¹' {a})) {m : 𝒳 → ℝ} (hm : T.IsCondMean a m)
+    (hres2 : Integrable (fun ω => (T.Y a ω - m (T.X ω)) ^ 2) T.μ) {σ2 : ℝ}
+    (hvar : T.μ[fun ω => (T.Y a ω - m (T.X ω)) ^ 2 | MeasurableSpace.comap T.X inferInstance]
+      ≤ᵐ[T.μ] fun _ => σ2) :
+    (∃ δ, 0 < δ ∧ ∀ v : Fin p → ℝ, ‖v‖ = 1 →
+      δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)}) ∧
+    IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs ∧
+    (∀ F : 𝒳 → ℝ, Measurable F → Integrable F T.covLaw →
+      Integrable (fun z : 𝒳 × Bool × ℝ => F z.1) (P.map (O 0))) ∧
+    IndepFun (fun z : 𝒳 × Bool × ℝ => z.1) (fun z => z.2.1) (P.map (O 0)) ∧
+    0 < (P.map (O 0)).real {z | z.2.1 = a} ∧
+    Integrable (fun z : 𝒳 × Bool × ℝ => armIndObs a z * (z.2.2 - m z.1) ^ 2) (P.map (O 0)) ∧
+    (P.map (O 0))[fun z => armIndObs a z * z.2.2 | MeasurableSpace.comap
+      (fun z : 𝒳 × Bool × ℝ => (z.1, z.2.1)) inferInstance] =ᵐ[P.map (O 0)]
+        (fun z => armIndObs a z * m z.1) ∧
+    (P.map (O 0))[fun z => armIndObs a z * (z.2.2 - m z.1) ^ 2 | MeasurableSpace.comap
+      (fun z : 𝒳 × Bool × ℝ => (z.1, z.2.1)) inferInstance] ≤ᵐ[P.map (O 0)]
+        fun _ => max σ2 0 := by
+  have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
+  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
+    change IsProbabilityMeasure T.ipdLaw
+    rw [← hlaw]; infer_instance
+  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
+  have : IsProbabilityMeasure (P.map (O 0)) :=
+    (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
+  obtain ⟨hind, hres2', hreg', hvar'⟩ :=
+    ipdLaw_arm_hypotheses hX hA hYo a hYa hrand hm hres2 hvar
+  have hmapφ : (T.ipdLaw.map fun z : 𝒳 × Bool × ℝ => φ z.1) = T.covLaw.map φ := by
+    rw [Trial.ipdLaw, Population.covLaw,
+      Measure.map_map (g := fun z : 𝒳 × Bool × ℝ => φ z.1) (hφ.comp measurable_fst) hf,
+      Measure.map_map hφ hX]
+    rfl
+  have hint' : t ∈ interior (closedConvexHull ℝ
+      ((P.map (O 0)).map fun z : 𝒳 × Bool × ℝ => φ z.1).support) := by
+    rw [hlaw, hmapφ]; exact hint
+  have hlift : ∀ F : 𝒳 → ℝ, Measurable F → Integrable F T.covLaw →
+      Integrable (fun z : 𝒳 × Bool × ℝ => F z.1) (P.map (O 0)) := fun F hF h1 => by
+    rw [Population.covLaw, integrable_map_measure hF.aestronglyMeasurable hX.aemeasurable]
+      at h1
+    have hm2 : Measurable fun z : 𝒳 × Bool × ℝ => F z.1 := hF.comp measurable_fst
+    rw [hlaw, Trial.ipdLaw, integrable_map_measure hm2.aestronglyMeasurable hf.aemeasurable]
+    exact h1
+  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
+    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
+  have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
+    rw [Trial.ipdLaw, map_measureReal_apply hf
+      (measurableSet_eq_fun measurable_snd.fst measurable_const)]
+    exact hq
+  rw [← hlaw] at hind hres2' hreg' hvar' hq'
+  exact ⟨exists_margin_of_mem_interior_map (hφ.comp measurable_fst) hint', hmin', hlift, hind,
+    hq', hres2', hreg', hvar'⟩
 
 /-- **The weighted arm mean of a randomized trial under one exponential moment.** Let `T` be
 a trial with measurable covariates, assignment, observed outcome and potential outcome `Y(a)`,
@@ -388,43 +425,10 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn (hX : Measurable T.X
       ≤ᵐ[T.μ] fun _ => σ2)
     {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, m x = a0 + b ⬝ᵥ φ x) :
     IsConsistent (fun n ω => sampleBalancedArmMean φ (G n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
-  have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
-  have : IsProbabilityMeasure (P.map (O 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
-  obtain ⟨hind, hres2', hreg', hvar'⟩ :=
-    ipdLaw_arm_hypotheses hX hA hYo a hYa hrand hm hres2 hvar
-  have hmapφ : (T.ipdLaw.map fun z : 𝒳 × Bool × ℝ => φ z.1) = T.covLaw.map φ := by
-    rw [Trial.ipdLaw, Population.covLaw,
-      Measure.map_map (g := fun z : 𝒳 × Bool × ℝ => φ z.1) (hφ.comp measurable_fst) hf,
-      Measure.map_map hφ hX]
-    rfl
-  have hint' : t ∈ interior (closedConvexHull ℝ
-      ((P.map (O 0)).map fun z : 𝒳 × Bool × ℝ => φ z.1).support) := by
-    rw [hlaw, hmapφ]; exact hint
-  have hexp' : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (κ * ‖φ z.1 - t‖))
-      (P.map (O 0)) := by
-    have hm1 : Measurable fun x : 𝒳 => Real.exp (κ * ‖φ x - t‖) :=
-      Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm)
-    have h1 := hexp
-    rw [Population.covLaw, integrable_map_measure hm1.aestronglyMeasurable hX.aemeasurable]
-      at h1
-    have hm2 : Measurable fun z : 𝒳 × Bool × ℝ => Real.exp (κ * ‖φ z.1 - t‖) :=
-      hm1.comp measurable_fst
-    rw [hlaw, Trial.ipdLaw, integrable_map_measure hm2.aestronglyMeasurable hf.aemeasurable]
-    exact h1
-  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
-  have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
-    rw [Trial.ipdLaw, map_measureReal_apply hf
-      (measurableSet_eq_fun measurable_snd.fst measurable_const)]
-    exact hq
-  rw [← hlaw] at hind hres2' hreg' hvar' hq'
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map (hφ.comp measurable_fst) hint'
-  exact sampleBalancedArmMean_isConsistent_of_isMinOn hO hOm hφ hδ hmargin hmin' hexp' hκ hW
+  obtain ⟨⟨δ, hδ, hmargin⟩, hmin', hlift, hind, hq', hres2', hreg', hvar'⟩ :=
+    ipdLaw_hypotheses_of_isMinOn hX hA hYo a hYa hrand hO hlaw hφ hint hmin hq hm hres2 hvar
+  exact sampleBalancedArmMean_isConsistent_of_isMinOn hO hOm hφ hδ hmargin hmin'
+    (hlift _ (Real.measurable_exp.comp (measurable_const.mul (hφ.sub_const t).norm)) hexp) hκ hW
     hWO hG htm hind a hq' hres2' hreg' hvar' haff
 
 end Trial
