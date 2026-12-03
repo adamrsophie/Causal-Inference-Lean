@@ -130,7 +130,7 @@ theorem balancingDispersionVanishes_of_isMinOn_directional (hO : IsIIDSample O P
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) (P.map (O 0)))
     (hκ : p * ‖βs‖ < κ) {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
@@ -304,7 +304,7 @@ theorem sampleBalancedArmMean_isConsistent_of_isMinOn_directional (hO : IsIIDSam
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 →
       δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)})
     {βs : Fin p → ℝ}
-    (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
+    (hmin : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (κ * ‖φ z.1 - t‖))
       (P.map (O 0))) (hκ : p * ‖βs‖ < κ) {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (φ z.1 - t))))
@@ -354,7 +354,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_directional (hX : Me
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : p * ‖βs‖ < κ) {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun x => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (φ x - t)))) T.covLaw)
@@ -395,8 +395,8 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_directional (hX : Me
     hexp
   have hdir' := hlift _ (Real.measurable_exp.comp (measurable_const.mul
     ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir
-  have hmin' : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, sharpDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
+  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
+    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
   have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
     rw [Trial.ipdLaw, map_measureReal_apply hf
       (measurableSet_eq_fun measurable_snd.fst measurable_const)]
@@ -430,18 +430,18 @@ probability to `1 + 2 · 3/5 = 11/5`. -/
 theorem momentOrderInst_directional_consistent :
     IsConsistent (fun n ω => sampleBalancedArmMean id
       (featureLineVec (3 / 5 + 1 / ((n : ℝ) + 1)))
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) (11 / 5)
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) (11 / 5)
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   have ht : (0 : ℝ) < 3 / 5 := by norm_num
-  have hf := measurable_sharpInstOutcome
+  have hf := measurable_expInstOutcome
   have hκ0 : (0 : ℝ) < 3 / 4 := by norm_num
   have hexp := (integrable_exp_momentOrderExpLaw_iff (3 / 5) (3 / 4)).2 (by norm_num)
-  have hfi : Integrable (sharpInstOutcome true) momentOrderExpLaw := by
-    rw [show sharpInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
-      funext sharpInstOutcome_true]
+  have hfi : Integrable (expInstOutcome true) momentOrderExpLaw := by
+    rw [show expInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
+      funext expInstOutcome_true]
     exact integrable_affine_of_integrable_exp_pos hκ0 hexp 1 _
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses hf true hfi
-  have hcov := sharpInstTrial_covLaw (lam := momentOrderExpLaw) (f := sharpInstOutcome)
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses hf true hfi
+  have hcov := expInstTrial_covLaw (lam := momentOrderExpLaw) (f := expInstOutcome)
   have hdir : Integrable (fun y => Real.exp (2 * (1 + 1) *
       (featureLineVec (1 - 1 / (3 / 5 : ℝ)) ⬝ᵥ (y - featureLineVec (3 / 5)))))
       momentOrderExpLaw := by
@@ -465,16 +465,16 @@ theorem momentOrderInst_directional_consistent :
   have hκ : ((1 : ℕ) : ℝ) * ‖featureLineVec (1 - 1 / (3 / 5 : ℝ))‖ < 3 / 4 := by
     rw [norm_featureLineVec]; norm_num [abs_of_neg]
   have h := sampleBalancedArmMean_isConsistent_trial_of_isMinOn_directional hX hA hYo true hYa
-    hrand (isIIDSample_sharpInstSample hf) (measurable_sharpInstSample hf)
-    (map_sharpInstSample hf 0) measurable_id (t := featureLineVec (3 / 5))
+    hrand (isIIDSample_expInstSample hf) (measurable_expInstSample hf)
+    (map_expInstSample hf 0) measurable_id (t := featureLineVec (3 / 5))
     (by rw [Measure.map_id, hcov]; exact mem_interior_momentOrderExpLaw ht)
-    (by rw [hcov]; exact isMinOn_sharpDualObjective_momentOrderExpLaw ht)
+    (by rw [hcov]; exact isMinOn_extDualObjective_momentOrderExpLaw ht)
     (by rw [hcov]; exact hexp) hκ one_pos (by rw [hcov]; exact hdir)
     (W := fun _ => ()) measurable_const (indepFun_const_left _ _)
     (G := fun n _ => featureLineVec (3 / 5 + 1 / ((n : ℝ) + 1))) (fun _ => measurable_const)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
       (ae_of_all _ fun _ => htn)) hq hm hres2 hvar (a0 := 1) (b := featureLineVec 2)
-    sharpInstOutcome_true
+    expInstOutcome_true
   have hv : 1 + featureLineVec 2 ⬝ᵥ featureLineVec (3 / 5) = 11 / 5 := by
     simp [featureLineVec, dotProduct]; norm_num
   rw [hv] at h

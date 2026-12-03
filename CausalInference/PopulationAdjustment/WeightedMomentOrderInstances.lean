@@ -6,12 +6,12 @@ Authors: Adam R Sophie
 module
 
 public import CausalInference.PopulationAdjustment.WeightedMomentOrderNecessity
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpInstances
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpInstances
 
 /-!
 # A trial with exponential features under one exponential moment
 
-The coin trial over a feature law (`sharpInstTrial`) with every hypothesis of the consistency
+The coin trial over a feature law (`expInstTrial`) with every hypothesis of the consistency
 theorem under one exponential moment discharged (`momentOrderInst_consistent_of_isMinOn`), and a
 concrete instance in which exponential moments of all orders fail, so that only the theorem of
 one order applies.
@@ -31,7 +31,7 @@ converges to `E[1 + 2X] = 3`.
 ## Main results
 
 * `integrable_affine_of_integrable_exp_pos`, `momentOrderInst_consistent_of_isMinOn`.
-* `mem_interior_momentOrderExpLaw`, `isMinOn_sharpDualObjective_momentOrderExpLaw`,
+* `mem_interior_momentOrderExpLaw`, `isMinOn_extDualObjective_momentOrderExpLaw`,
   `integrable_exp_momentOrderExpLaw_iff`, `not_forall_integrable_exp_momentOrderExpLaw`.
 * `momentOrderInst_exponential_consistent`.
 -/
@@ -81,21 +81,21 @@ arm `a` affine in the features, the weighted arm mean of the records of the coin
 theorem momentOrderInst_consistent_of_isMinOn [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ lam.support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective lam id t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective lam id t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun y => Real.exp (κ * ‖y - t‖)) lam) (hκ : 2 * p * ‖βs‖ < κ)
     {tn : ℕ → Fin p → ℝ} (htn : Tendsto tn atTop (𝓝 t)) (a : Bool) {c : ℝ} {d : Fin p → ℝ}
     (haff : ∀ x, f a x = c + d ⬝ᵥ x) :
-    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample lam f) a n ω)
-      (c + d ⬝ᵥ t) (sharpInstLaw lam f) := by
+    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample lam f) a n ω)
+      (c + d ⬝ᵥ t) (expInstLaw lam f) := by
   have hκ0 : 0 < κ := lt_of_le_of_lt (by positivity) hκ
   have hfi : Integrable (f a) lam := by
     rw [show f a = fun x => c + d ⬝ᵥ x from funext haff]
     exact integrable_affine_of_integrable_exp_pos hκ0 hexp c d
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses hf a hfi
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses hf a hfi
   exact sampleBalancedArmMean_isConsistent_trial_of_isMinOn hX hA hYo a hYa hrand
-    (isIIDSample_sharpInstSample hf) (measurable_sharpInstSample hf) (map_sharpInstSample hf 0)
-    measurable_id (t := t) (by rw [Measure.map_id, sharpInstTrial_covLaw]; exact hint)
-    (by rw [sharpInstTrial_covLaw]; exact hmin) (by rw [sharpInstTrial_covLaw]; exact hexp) hκ
+    (isIIDSample_expInstSample hf) (measurable_expInstSample hf) (map_expInstSample hf 0)
+    measurable_id (t := t) (by rw [Measure.map_id, expInstTrial_covLaw]; exact hint)
+    (by rw [expInstTrial_covLaw]; exact hmin) (by rw [expInstTrial_covLaw]; exact hexp) hκ
     (W := fun _ => ()) measurable_const
     (indepFun_const_left _ _) (G := fun n _ => tn n) (fun _ => measurable_const)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
@@ -161,21 +161,21 @@ theorem mem_interior_momentOrderExpLaw {t : ℝ} (ht : 0 < t) :
 
 /-- The dual objective of the exponential feature law is that of the exponential law with the
 feature `featureLineVec`. -/
-theorem sharpDualObjective_momentOrderExpLaw (t : ℝ) :
-    sharpDualObjective momentOrderExpLaw id (featureLineVec t) =
-      sharpDualObjective (expMeasure 1) featureLineVec (featureLineVec t) := by
+theorem extDualObjective_momentOrderExpLaw (t : ℝ) :
+    extDualObjective momentOrderExpLaw id (featureLineVec t) =
+      extDualObjective (expMeasure 1) featureLineVec (featureLineVec t) := by
   funext β
   have hm : Measurable fun y : Fin 1 → ℝ =>
       ENNReal.ofReal (Real.exp (β ⬝ᵥ (id y - featureLineVec t))) := by fun_prop
-  rw [sharpDualObjective, momentOrderExpLaw, lintegral_map hm measurable_featureLineVec]
+  rw [extDualObjective, momentOrderExpLaw, lintegral_map hm measurable_featureLineVec]
   rfl
 
 /-- The population dual minimizer of the exponential feature law at `t > 0` is `1 - 1/t`. -/
-theorem isMinOn_sharpDualObjective_momentOrderExpLaw {t : ℝ} (ht : 0 < t) :
-    IsMinOn (sharpDualObjective momentOrderExpLaw id (featureLineVec t)) Set.univ
+theorem isMinOn_extDualObjective_momentOrderExpLaw {t : ℝ} (ht : 0 < t) :
+    IsMinOn (extDualObjective momentOrderExpLaw id (featureLineVec t)) Set.univ
       (featureLineVec (1 - 1 / t)) := by
-  rw [sharpDualObjective_momentOrderExpLaw]
-  exact isMinOn_sharpDualObjective_expMeasure ht
+  rw [extDualObjective_momentOrderExpLaw]
+  exact isMinOn_extDualObjective_expMeasure ht
 
 /-- The exponential moments of the exponential feature law: finite exactly for `κ < 1`. -/
 theorem integrable_exp_momentOrderExpLaw_iff (t κ : ℝ) :
@@ -199,8 +199,8 @@ of arm `true` converges in probability to `4`. -/
 theorem momentOrderInst_exponential_consistent :
     IsConsistent (fun n ω => sampleBalancedArmMean id
       (featureLineVec (3 / 2 + 1 / ((n : ℝ) + 1)))
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 4
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 4
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   have ht : (0 : ℝ) < 3 / 2 := by norm_num
   have htn : Tendsto (fun n : ℕ => featureLineVec (3 / 2 + 1 / ((n : ℝ) + 1))) atTop
       (𝓝 (featureLineVec (3 / 2))) := tendsto_pi_nhds.2 fun _ => by
@@ -209,10 +209,10 @@ theorem momentOrderInst_exponential_consistent :
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   have hκ : 2 * (1 : ℕ) * ‖featureLineVec (1 - 1 / (3 / 2 : ℝ))‖ < 3 / 4 := by
     rw [norm_featureLineVec]; norm_num [abs_of_pos]
-  have h := momentOrderInst_consistent_of_isMinOn measurable_sharpInstOutcome
-    (mem_interior_momentOrderExpLaw ht) (isMinOn_sharpDualObjective_momentOrderExpLaw ht)
+  have h := momentOrderInst_consistent_of_isMinOn measurable_expInstOutcome
+    (mem_interior_momentOrderExpLaw ht) (isMinOn_extDualObjective_momentOrderExpLaw ht)
     ((integrable_exp_momentOrderExpLaw_iff _ _).2 (by norm_num)) hκ htn true
-    sharpInstOutcome_true
+    expInstOutcome_true
   have hv : 1 + featureLineVec 2 ⬝ᵥ featureLineVec (3 / 2) = 4 := by
     simp [featureLineVec, dotProduct]; norm_num
   rw [hv] at h

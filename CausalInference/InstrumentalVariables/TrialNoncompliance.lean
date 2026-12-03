@@ -162,7 +162,8 @@ theorem wald_eq_of_effect_ae_eq [IsProbabilityMeasure μ] {M : IVModel Ω}
   simp
 
 open IVHeterogeneity in
-/-- A confounded trial on `IVHeterogeneity.Space2`: the treatment rule is that of
+/-- A trial on `IVHeterogeneity.Space2` with a baseline that depends on the unit type: the
+treatment rule is that of
 `IVHeterogeneity.firstIV`, and the outcome is `0.4` times the treatment taken plus a baseline
 level `twoGain u` that depends on the unit type `u`, which also decides how the unit responds
 to the instrument. -/

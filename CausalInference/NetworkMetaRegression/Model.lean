@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.IdentificationFollowUpDesign
+public import CausalInference.PopulationAdjustment.IdentificationDesign
 public import CausalInference.NetworkMetaAnalysis.MetaRegressionIdentification
 public import Mathlib.Probability.Kernel.CompProdEqIff
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd

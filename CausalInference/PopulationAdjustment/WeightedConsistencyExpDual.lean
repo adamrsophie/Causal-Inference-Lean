@@ -13,12 +13,12 @@ public import CausalInference.Estimation.LawOfLargeNumbers
 
 For records `z` with features `f(z)` and a target `t`, the population dual objective of entropy
 balancing is `F(β) = E[exp(βᵀ(f(z) - t))]`. For unbounded features it may be infinite; it is taken
-here with values in `[0, ∞]` (`sharpDualObjective`), so that a minimizer is a genuine minimizer
+here with values in `[0, ∞]` (`extDualObjective`), so that a minimizer is a genuine minimizer
 and no statement holds through the value of a divergent integral.
 
 **Existence and uniqueness.** Under the margin condition at `t` with margin `δ` and a finite
 exponential moment `E[exp(κ ‖f(z) - t‖)]` of order `κ = p / δ²`, the objective has exactly one
-minimizer (`existsUnique_isMinOn_sharpDualObjective`): the objective is continuous on the ball of
+minimizer (`existsUnique_isMinOn_extDualObjective`): the objective is continuous on the ball of
 radius `1 / δ²`, outside of it the margin forces `F(β) ≥ δ exp(δ ‖β‖) > 1 = F(0)`, and two
 minimizers would contradict the strict convexity of the exponential along the margin
 (`integral_exp_lt_of_isMinOn`). No bound on the features is assumed.
@@ -39,12 +39,12 @@ which holds for a small `r` exactly when `κ > p ‖β*‖`.
 
 ## Main definitions
 
-* `sharpDualObjective`: the population dual objective with values in `[0, ∞]`.
+* `extDualObjective`: the population dual objective with values in `[0, ∞]`.
 
 ## Main results
 
 * `integral_exp_lt_of_isMinOn`: strict separation of the minimizer.
-* `existsUnique_isMinOn_sharpDualObjective`: existence and uniqueness for unbounded features.
+* `existsUnique_isMinOn_extDualObjective`: existence and uniqueness for unbounded features.
 * `exists_gap_on_sphere`: the gap on a sphere around the minimizer.
 * `tendstoInMeasure_dualMinimizer_of_isMinOn`: feasibility and `β̂ₙ → β*` in probability.
 
@@ -73,7 +73,7 @@ variable {𝒪 : Type*} [MeasurableSpace 𝒪] {p : ℕ} {ν : Measure 𝒪} {f 
 
 /-- The **population dual objective** of entropy balancing with values in `[0, ∞]`,
 `F(β) = E[exp(βᵀ(f(z) - t))]`, infinite when the exponential moment diverges. -/
-noncomputable def sharpDualObjective (ν : Measure 𝒪) (f : 𝒪 → Fin p → ℝ) (t β : Fin p → ℝ) :
+noncomputable def extDualObjective (ν : Measure 𝒪) (f : 𝒪 → Fin p → ℝ) (t β : Fin p → ℝ) :
     ℝ≥0∞ :=
   ∫⁻ z, ENNReal.ofReal (Real.exp (β ⬝ᵥ (f z - t))) ∂ν
 
@@ -99,22 +99,22 @@ theorem integrable_exp_dotProduct_of_le (hf : Measurable f) {κ : ℝ}
         (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hβ (norm_nonneg _))))
 
 /-- On integrable tilts the objective is the integral. -/
-theorem sharpDualObjective_eq_ofReal {β : Fin p → ℝ}
+theorem extDualObjective_eq_ofReal {β : Fin p → ℝ}
     (hi : Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) ν) :
-    sharpDualObjective ν f t β = ENNReal.ofReal (∫ z, Real.exp (β ⬝ᵥ (f z - t)) ∂ν) :=
+    extDualObjective ν f t β = ENNReal.ofReal (∫ z, Real.exp (β ⬝ᵥ (f z - t)) ∂ν) :=
   (ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ => (Real.exp_pos _).le)).symm
 
 /-- A finite objective has an integrable tilt. -/
-theorem integrable_of_sharpDualObjective_ne_top (hf : Measurable f) {β : Fin p → ℝ}
-    (h : sharpDualObjective ν f t β ≠ ⊤) :
+theorem integrable_of_extDualObjective_ne_top (hf : Measurable f) {β : Fin p → ℝ}
+    (h : extDualObjective ν f t β ≠ ⊤) :
     Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) ν := by
   refine ⟨(measurable_exp_dotProduct_sub hf t β).aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun _ => (Real.exp_pos _).le)]
   exact h.lt_top
 
 /-- The objective at zero is the total mass. -/
-theorem sharpDualObjective_zero [IsProbabilityMeasure ν] : sharpDualObjective ν f t 0 = 1 := by
-  simp [sharpDualObjective]
+theorem extDualObjective_zero [IsProbabilityMeasure ν] : extDualObjective ν f t 0 = 1 := by
+  simp [extDualObjective]
 
 /-- **The margin set of a direction.** For `u ≠ 0`, the set where `(u / ‖u‖)ᵀ(f - t) ≥ δ` is
 measurable and on it `uᵀ(f - t) ≥ ‖u‖ δ`. -/
@@ -196,13 +196,13 @@ theorem integral_exp_midpoint_lt (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
 
 /-- A minimizer has an integral of the tilt at most that of any integrable tilt. -/
 theorem integral_exp_le_of_isMinOn {βs b : Fin p → ℝ}
-    (hmin : IsMinOn (sharpDualObjective ν f t) Set.univ βs)
+    (hmin : IsMinOn (extDualObjective ν f t) Set.univ βs)
     (hs : Integrable (fun z => Real.exp (βs ⬝ᵥ (f z - t))) ν)
     (hb : Integrable (fun z => Real.exp (b ⬝ᵥ (f z - t))) ν) :
     ∫ z, Real.exp (βs ⬝ᵥ (f z - t)) ∂ν ≤ ∫ z, Real.exp (b ⬝ᵥ (f z - t)) ∂ν := by
   have h := hmin (Set.mem_univ b)
   simp only [Set.mem_ofPred_eq] at h
-  rw [sharpDualObjective_eq_ofReal hs, sharpDualObjective_eq_ofReal hb] at h
+  rw [extDualObjective_eq_ofReal hs, extDualObjective_eq_ofReal hb] at h
   exact (ENNReal.ofReal_le_ofReal_iff (integral_nonneg fun _ => (Real.exp_pos _).le)).1 h
 
 /-- **Strict separation of the minimizer.** Under the margin condition, if `β*` minimizes the
@@ -210,7 +210,7 @@ objective and has an integrable tilt, every other parameter `b ≠ β*` with an 
 `F(β*) < F(b)`. -/
 theorem integral_exp_lt_of_isMinOn (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
-    {βs b : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective ν f t) Set.univ βs)
+    {βs b : Fin p → ℝ} (hmin : IsMinOn (extDualObjective ν f t) Set.univ βs)
     (hs : Integrable (fun z => Real.exp (βs ⬝ᵥ (f z - t))) ν)
     (hb : Integrable (fun z => Real.exp (b ⬝ᵥ (f z - t))) ν) (hne : b ≠ βs) :
     ∫ z, Real.exp (βs ⬝ᵥ (f z - t)) ∂ν < ∫ z, Real.exp (b ⬝ᵥ (f z - t)) ∂ν := by
@@ -220,10 +220,10 @@ theorem integral_exp_lt_of_isMinOn (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
 
 /-- **The margin bound on the objective**: `F(β) ≥ δ exp(δ ‖β‖)` for `β ≠ 0`, with values in
 `[0, ∞]`. -/
-theorem ofReal_le_sharpDualObjective [IsFiniteMeasure ν] (hf : Measurable f) {δ : ℝ}
+theorem ofReal_le_extDualObjective [IsFiniteMeasure ν] (hf : Measurable f) {δ : ℝ}
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {β : Fin p → ℝ} (hβ : β ≠ 0) :
-    ENNReal.ofReal (δ * Real.exp (δ * ‖β‖)) ≤ sharpDualObjective ν f t β := by
+    ENNReal.ofReal (δ * Real.exp (δ * ‖β‖)) ≤ extDualObjective ν f t β := by
   obtain ⟨hS, hSle⟩ := margin_dir_le (t := t) hf hβ (δ := δ)
   set S := {z | δ ≤ (‖β‖⁻¹ • β) ⬝ᵥ (f z - t)} with hSdef
   have hSν := hmargin _ (norm_inv_norm_smul hβ)
@@ -250,11 +250,11 @@ theorem ofReal_le_sharpDualObjective [IsFiniteMeasure ν] (hf : Measurable f) {�
 the margin condition at `t` with margin `δ` and a finite exponential moment
 `E[exp(κ ‖f(z) - t‖)]` of order `κ = p / δ²`, the population dual objective has exactly one
 minimizer. -/
-theorem existsUnique_isMinOn_sharpDualObjective [IsProbabilityMeasure ν] (hf : Measurable f)
+theorem existsUnique_isMinOn_extDualObjective [IsProbabilityMeasure ν] (hf : Measurable f)
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
     (hexp : Integrable (fun z => Real.exp (p / δ ^ 2 * ‖f z - t‖)) ν) :
-    ∃! β, IsMinOn (sharpDualObjective ν f t) Set.univ β := by
+    ∃! β, IsMinOn (extDualObjective ν f t) Set.univ β := by
   set R : ℝ := 1 / δ ^ 2 with hR
   have hR0 : 0 < R := by positivity
   have hpR : (p : ℝ) / δ ^ 2 = p * R := by rw [hR]; ring
@@ -279,17 +279,17 @@ theorem existsUnique_isMinOn_sharpDualObjective [IsProbabilityMeasure ν] (hf : 
     Metric.mem_closedBall_self hR0.le
   have hF0 : ∫ z, Real.exp ((0 : Fin p → ℝ) ⬝ᵥ (f z - t)) ∂ν = 1 := by simp
   have hβ₁1 : ∫ z, Real.exp (β₁ ⬝ᵥ (f z - t)) ∂ν ≤ 1 := hF0 ▸ hmin₁ h0K
-  have hexist : IsMinOn (sharpDualObjective ν f t) Set.univ β₁ := by
+  have hexist : IsMinOn (extDualObjective ν f t) Set.univ β₁ := by
     intro β _
     simp only [Set.mem_ofPred_eq]
-    rw [sharpDualObjective_eq_ofReal (hint β₁ hβ₁K)]
+    rw [extDualObjective_eq_ofReal (hint β₁ hβ₁K)]
     by_cases hβ : β ∈ Metric.closedBall (0 : Fin p → ℝ) R
-    · rw [sharpDualObjective_eq_ofReal (hint β hβ)]
+    · rw [extDualObjective_eq_ofReal (hint β hβ)]
       exact ENNReal.ofReal_le_ofReal (hmin₁ hβ)
     · have hRβ : R < ‖β‖ := by simpa using hβ
       have hne : β ≠ 0 := by
         rintro rfl; rw [norm_zero] at hRβ; exact absurd hRβ (not_lt.2 hR0.le)
-      refine le_trans ?_ (ofReal_le_sharpDualObjective hf hmargin hne)
+      refine le_trans ?_ (ofReal_le_extDualObjective hf hmargin hne)
       refine ENNReal.ofReal_le_ofReal (hβ₁1.trans ?_)
       have he : δ * R = 1 / δ := by rw [hR]; field_simp
       have h3 : Real.exp (1 / δ) ≤ Real.exp (δ * ‖β‖) := by
@@ -298,10 +298,10 @@ theorem existsUnique_isMinOn_sharpDualObjective [IsProbabilityMeasure ν] (hf : 
       have h5 : δ * (1 / δ + 1) = 1 + δ := by field_simp
       nlinarith
   refine ⟨β₁, hexist, fun β₂ hβ₂ => ?_⟩
-  have hfin : ∀ β, IsMinOn (sharpDualObjective ν f t) Set.univ β →
+  have hfin : ∀ β, IsMinOn (extDualObjective ν f t) Set.univ β →
       Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) ν := fun β hβ =>
-    integrable_of_sharpDualObjective_ne_top hf (ne_top_of_le_ne_top (by
-      rw [sharpDualObjective_zero]; exact ENNReal.one_ne_top) (hβ (Set.mem_univ 0)))
+    integrable_of_extDualObjective_ne_top hf (ne_top_of_le_ne_top (by
+      rw [extDualObjective_zero]; exact ENNReal.one_ne_top) (hβ (Set.mem_univ 0)))
   by_contra hne
   have h1 := integral_exp_lt_of_isMinOn hf hδ hmargin hexist (hfin β₁ hexist) (hfin β₂ hβ₂) hne
   have h2 := integral_exp_le_of_isMinOn hβ₂ (hfin β₂ hβ₂) (hfin β₁ hexist)
@@ -312,7 +312,7 @@ the objective and `E[exp(κ ‖f - t‖)] < ∞` with `p (‖β*‖ + r) ≤ κ`
 some `c > 0`, every `b` with `‖b - β*‖ = r` has `F(β*) + c ≤ F(b)`. -/
 theorem exists_gap_on_sphere (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective ν f t) Set.univ βs) {κ : ℝ}
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective ν f t) Set.univ βs) {κ : ℝ}
     (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) ν) {r : ℝ} (hr : 0 < r)
     (hκ : p * (‖βs‖ + r) ≤ κ) :
     ∃ c, 0 < c ∧ ∀ b : Fin p → ℝ, ‖b - βs‖ = r →
@@ -388,7 +388,7 @@ theorem tendstoInMeasure_dualMinimizer_of_isMinOn (hO : IsIIDSample O P) (hf : M
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) (P.map (O 0)))
     (hκ : p * ‖βs‖ < κ) :
     WithProbTendingToOne P (balancingFeasibleEvent f O tm) ∧

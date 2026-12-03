@@ -55,7 +55,7 @@ theorem commonLimit_reportedMoments_arm_of_isMinOn_oneSided [IsProbabilityMeasur
     [IsProbabilityMeasure P]
     (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun x => Real.exp (s * ‖φ x - t‖)) T.covLaw)
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun x => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (φ x - t)))) T.covLaw)
@@ -112,11 +112,11 @@ reported moments `tₙ = 1/3 + 1/(n + 1) → 1/3` both converge in probability t
 theorem unboundedInst_arm_one_third :
     IsConsistent (fun n ω => sampleBalancedArmMean id
         (featureLineVec (1 / 3 + 1 / ((n : ℝ) + 1)))
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) (5 / 3)
-        (sharpInstLaw momentOrderExpLaw sharpInstOutcome) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+        (expInstSample momentOrderExpLaw expInstOutcome) true n ω) (5 / 3)
+        (expInstLaw momentOrderExpLaw expInstOutcome) ∧
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
         (fun (n : ℕ) ω => reportedMomentsArmFit id
-          (sharpInstSample momentOrderExpLaw sharpInstOutcome)
+          (expInstSample momentOrderExpLaw expInstOutcome)
           (featureLineVec (1 / 3 + 1 / ((n : ℝ) + 1))) true n ω) atTop (fun _ => 5 / 3) := by
   have ht : (0 : ℝ) < 1 / 3 := by norm_num
   obtain ⟨hexp, ε, hε, hdir⟩ := oneSided_hypotheses_momentOrderExpLaw ht (by norm_num)
@@ -125,24 +125,24 @@ theorem unboundedInst_arm_one_third :
     simpa [featureLineVec] using
       (tendsto_const_nhds (x := (1 / 3 : ℝ))).add
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hcov := sharpInstTrial_covLaw (lam := momentOrderExpLaw) (f := sharpInstOutcome)
+  have hcov := expInstTrial_covLaw (lam := momentOrderExpLaw) (f := expInstOutcome)
   have h := commonLimit_reportedMoments_arm_of_isMinOn_oneSided (W := fun _ => ())
     (G := fun n _ => featureLineVec (1 / 3 + 1 / ((n : ℝ) + 1))) (t := featureLineVec (1 / 3))
-    (isRandomizedTwoArm_sharpInstTrial measurable_sharpInstOutcome) unboundedInst_memLp
+    (isRandomizedTwoArm_expInstTrial measurable_expInstOutcome) unboundedInst_memLp
     measurable_id (by rw [hcov, Measure.map_id]; exact mem_interior_momentOrderExpLaw ht)
-    (by rw [hcov]; exact isMinOn_sharpDualObjective_momentOrderExpLaw ht)
+    (by rw [hcov]; exact isMinOn_extDualObjective_momentOrderExpLaw ht)
     (by norm_num : (0 : ℝ) < 1 / 2)
     (by rw [hcov]; exact hexp) hε (by rw [hcov]; exact hdir) unboundedInst_regression
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_const
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_const
     (indepFun_const_left _ _) (fun _ => measurable_const)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
       (ae_of_all _ fun _ => htn)) true (unboundedInst_variance true)
   have hv : interactionDesign true (featureLineVec (1 / 3)) ⬝ᵥ commonLimitExampleCoef = 5 / 3 := by
     change featureInteractionDesign id true (featureLineVec (1 / 3)) ⬝ᵥ _ = _
-    rw [featureInteractionDesign_dotProduct_sharpInstOutcome]
-    norm_num [sharpInstOutcome, featureLineVec]
+    rw [featureInteractionDesign_dotProduct_expInstOutcome]
+    norm_num [expInstOutcome, featureLineVec]
   rw [hv] at h
   exact h
 

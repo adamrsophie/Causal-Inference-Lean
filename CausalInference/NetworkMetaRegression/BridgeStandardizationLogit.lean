@@ -7,7 +7,7 @@ module
 
 public import CausalInference.NetworkMetaRegression.BridgeStandardization
 public import CausalInference.PopulationAdjustment.CommonLimitLikelihood
-public import CausalInference.PopulationAdjustment.CommonLimitFollowUpGeneral
+public import CausalInference.PopulationAdjustment.CommonLimitGeneral
 public import CausalInference.PopulationAdjustment.OutcomeModelExamples
 
 /-!
@@ -176,9 +176,9 @@ law with the density `w₀ / ∫ w₀`, for the population tilt `w₀` of bounde
 randomized trial. -/
 theorem isProbabilityMeasure_entropyTiltedLaw [IsProbabilityMeasure T.μ]
     (hT : T.IsRandomizedTwoArm) (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) :
-    IsProbabilityMeasure (commonLimitFollowUpTilted T φ t) := by
-  have h := commonLimitFollowUp_integral_tiltedCovLaw (T := T) (t := t) hφ fun _ => (1 : ℝ)
-  have hZ := commonLimitFollowUp_integral_trialTilt_pos hT hφ hB
+    IsProbabilityMeasure (commonLimitTilted T φ t) := by
+  have h := commonLimit_integral_tiltedCovLaw (T := T) (t := t) hφ fun _ => (1 : ℝ)
+  have hZ := commonLimit_integral_trialTilt_pos hT hφ hB
   simp only [integral_const, smul_eq_mul, mul_one, div_self hZ.ne'] at h
   exact ⟨ENNReal.toReal_eq_one_iff _ |>.1 (by rw [← measureReal_def]; exact h)⟩
 
@@ -279,9 +279,9 @@ theorem commonLimit_logit [IsProbabilityMeasure T.μ] [IsProbabilityMeasure P]
     TendstoInMeasure P (fun n ω =>
         logit (sampleBalancedArmMean φ t (fun i ω => commonLimitReassoc (O i ω)) true n ω) -
         logit (sampleBalancedArmMean φ t (fun i ω => commonLimitReassoc (O i ω)) false n ω))
-      atTop (fun _ => linkMarginal logit ((commonLimitFollowUpTilted T φ t).map φ)
+      atTop (fun _ => linkMarginal logit ((commonLimitTilted T φ t).map φ)
         (M.surface Real.sigmoid μT c) (M.surface Real.sigmoid μT a)) ∧
-    ∀ k, ∫ x, φ x k ∂commonLimitFollowUpTilted T φ t = t k := by
+    ∀ k, ∫ x, φ x k ∂commonLimitTilted T φ t = t k := by
   have hM := T.logisticOutcomeModel_featureInteraction hT hφ hB hδ hmargin hlawM
   have hYi := hM.integrable_Y hT
   have hfit := hM.tendstoInMeasure hT hK hξ hO hlaw
@@ -318,24 +318,24 @@ theorem commonLimit_logit [IsProbabilityMeasure T.μ] [IsProbabilityMeasure P]
   have hW : ∀ e : Bool, TendstoInMeasure P
       (sampleBalancedArmMean φ t (fun i ω => commonLimitReassoc (O i ω)) e) atTop
       (fun _ => ∫ x, M.surface Real.sigmoid μT (if e then a else c) (φ x)
-        ∂commonLimitFollowUpTilted T φ t) := fun e =>
-    commonLimitFollowUp_tendstoInMeasure_weighted hT hYi hreg
+        ∂commonLimitTilted T φ t) := fun e =>
+    commonLimit_tendstoInMeasure_weighted hT hYi hreg
       (hO.comp measurable_commonLimitReassoc) hlaw' hφ hB hδ hmargin e
-  have : IsProbabilityMeasure (commonLimitFollowUpTilted T φ t) :=
+  have : IsProbabilityMeasure (commonLimitTilted T φ t) :=
     isProbabilityMeasure_entropyTiltedLaw hT hφ hB
   have hWl : ∀ e : Bool, ContinuousAt logit
       (∫ x, M.surface Real.sigmoid μT (if e then a else c) (φ x)
-        ∂commonLimitFollowUpTilted T φ t) := fun e =>
+        ∂commonLimitTilted T φ t) := fun e =>
     continuousAt_logit (integral_sigmoid_mem_Ioo ((M.continuous_eta μT _).measurable.comp hφ))
   have hW2 := ((hW true).comp_continuousAt (hWl true)).sub
     ((hW false).comp_continuousAt (hWl false))
-  have hmap : ∀ k, ∫ x, M.surface Real.sigmoid μT k (φ x) ∂commonLimitFollowUpTilted T φ t =
-      ∫ u, M.surface Real.sigmoid μT k u ∂((commonLimitFollowUpTilted T φ t).map φ) := fun k =>
+  have hmap : ∀ k, ∫ x, M.surface Real.sigmoid μT k (φ x) ∂commonLimitTilted T φ t =
+      ∫ u, M.surface Real.sigmoid μT k u ∂((commonLimitTilted T φ t).map φ) := fun k =>
     (integral_map hφ.aemeasurable
       (M.measurable_surface continuous_sigmoid.measurable μT k).aestronglyMeasurable).symm
   simp only [ite_true, Bool.false_eq_true, ite_false, hmap] at hW2
   exact ⟨hfit, hS2, hW2,
-    commonLimitFollowUp_integral_feature_tiltedCovLaw hT hφ hB hδ hmargin⟩
+    commonLimit_integral_feature_tiltedCovLaw hT hφ hB hδ hmargin⟩
 
 /-- **When the risks are affine in the features, weighting and standardization share the
 multilevel limit.** Under the hypotheses of `commonLimit_logit`, let `t` be the target feature
@@ -391,15 +391,15 @@ theorem commonLimit_logit_of_affine [IsProbabilityMeasure T.μ] [IsProbabilityMe
   have hQ : ∀ e : Bool, ∫ x, M.surface Real.sigmoid μT (if e then a else c) (φ x) ∂Q.covLaw =
       α e + β e ⬝ᵥ t := fun e => integral_affine_covLaw hφ hB ht (haff e)
   have hT' : ∀ e : Bool, ∫ x, M.surface Real.sigmoid μT (if e then a else c) (φ x)
-      ∂commonLimitFollowUpTilted T φ t = α e + β e ⬝ᵥ t := fun e =>
-    commonLimitFollowUp_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin (haff e)
+      ∂commonLimitTilted T φ t = α e + β e ⬝ᵥ t := fun e =>
+    commonLimit_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin (haff e)
   have hval : linkMarginal logit (Q.covLaw.map φ) (M.surface Real.sigmoid μT c)
       (M.surface Real.sigmoid μT a) =
       logit (α true + β true ⬝ᵥ t) - logit (α false + β false ⬝ᵥ t) := by
     simp only [linkMarginal, hmap]
     rw [← hQ true, ← hQ false]
     rfl
-  have hval' : linkMarginal logit ((commonLimitFollowUpTilted T φ t).map φ)
+  have hval' : linkMarginal logit ((commonLimitTilted T φ t).map φ)
       (M.surface Real.sigmoid μT c) (M.surface Real.sigmoid μT a) =
       logit (α true + β true ⬝ᵥ t) - logit (α false + β false ⬝ᵥ t) := by
     simp only [linkMarginal, hmap]

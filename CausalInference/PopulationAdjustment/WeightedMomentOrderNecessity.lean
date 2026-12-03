@@ -18,8 +18,8 @@ The consistency theorem of the weighted arm mean under one exponential moment
 exponential law (`expMeasure 1`) with the feature `φ(x) = x` (`p = 1`) and a target `t > 0`.
 
 * **The dual objective in closed form**: `E[exp(β(X - t))] = exp(-βt) / (1 - β)` for `β < 1` and
-  `∞` for `β ≥ 1` (`sharpDualObjective_expMeasure_of_lt`, `sharpDualObjective_expMeasure_of_le`).
-  Its minimizer is `β* = 1 - 1/t` (`isMinOn_sharpDualObjective_expMeasure`), by
+  `∞` for `β ≥ 1` (`extDualObjective_expMeasure_of_lt`, `extDualObjective_expMeasure_of_le`).
+  Its minimizer is `β* = 1 - 1/t` (`isMinOn_extDualObjective_expMeasure`), by
   `exp(u - 1) ≥ u` at `u = (1 - β) t`.
 * **The moments**: `E[exp(κ |X - t|)] < ∞` exactly when `κ < κ₀ = 1`
   (`integrable_exp_norm_expMeasure_iff`).
@@ -28,7 +28,7 @@ exponential law (`expMeasure 1`) with the feature `φ(x) = x` (`p = 1`) and a ta
   (`exists_order_expMeasure_iff`).
 * **The second moment of the population weight** `w*(x) = exp(β*(x - t))`: in general
   `E[w*²] = E[exp(2β*ᵀ(φ - t))]`, the objective at `2β*`, in `[0, ∞]`
-  (`lintegral_sq_tilt_eq_sharpDualObjective`, `integrable_sq_tilt_iff`); for the exponential law
+  (`lintegral_sq_tilt_eq_extDualObjective`, `integrable_sq_tilt_iff`); for the exponential law
   `E[w*²] < ∞` exactly when `t < 2` (`integrable_sq_tilt_expMeasure_iff`).
 
 So for `2 ≤ t` the population weight has an infinite second moment and no order satisfies the
@@ -40,9 +40,9 @@ hypothesis of the theorem, while for `t ≤ 2/3` the weight has a finite second 
 
 * `lintegral_exp_mul_expMeasure_of_lt`, `lintegral_exp_mul_expMeasure_of_le`,
   `integrable_exp_mul_expMeasure_iff`.
-* `isMinOn_sharpDualObjective_expMeasure`, `integrable_exp_norm_expMeasure_iff`,
+* `isMinOn_extDualObjective_expMeasure`, `integrable_exp_norm_expMeasure_iff`,
   `exists_order_expMeasure_iff`, `norm_tiltMinimizer_expMeasure_lt_one_iff`.
-* `lintegral_sq_tilt_eq_sharpDualObjective`, `integrable_sq_tilt_iff`,
+* `lintegral_sq_tilt_eq_extDualObjective`, `integrable_sq_tilt_iff`,
   `integrable_sq_tilt_expMeasure_iff`.
 -/
 
@@ -64,9 +64,9 @@ variable {𝒪 : Type*} [MeasurableSpace 𝒪] {p : ℕ} {ν : Measure 𝒪} {f 
 
 /-- **The second moment of the tilt weight is the dual objective at twice the parameter**:
 `E[exp(βᵀ(f - t))²] = E[exp((2β)ᵀ(f - t))]`, in `[0, ∞]`. -/
-theorem lintegral_sq_tilt_eq_sharpDualObjective (β : Fin p → ℝ) :
+theorem lintegral_sq_tilt_eq_extDualObjective (β : Fin p → ℝ) :
     ∫⁻ z, ENNReal.ofReal (Real.exp (β ⬝ᵥ (f z - t)) ^ 2) ∂ν =
-      sharpDualObjective ν f t ((2 : ℝ) • β) := by
+      extDualObjective ν f t ((2 : ℝ) • β) := by
   refine lintegral_congr fun z => ?_
   rw [← Real.exp_nat_mul, smul_dotProduct, smul_eq_mul]
   norm_num
@@ -162,42 +162,42 @@ theorem dotProduct_featureLineVec_sub (β : Fin 1 → ℝ) (x t : ℝ) :
 theorem norm_featureLineVec (r : ℝ) : ‖featureLineVec r‖ = |r| := by
   rw [show featureLineVec r = fun _ : Fin 1 => r from rfl, pi_norm_const, Real.norm_eq_abs]
 
-theorem sharpDualObjective_expMeasure (t : ℝ) (β : Fin 1 → ℝ) :
-    sharpDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β =
+theorem extDualObjective_expMeasure (t : ℝ) (β : Fin 1 → ℝ) :
+    extDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β =
       ENNReal.ofReal (Real.exp (-(β 0 * t))) *
         ∫⁻ x, ENNReal.ofReal (Real.exp (β 0 * x)) ∂expMeasure 1 := by
   have hm : Measurable fun x : ℝ => ENNReal.ofReal (Real.exp (β 0 * x)) := by fun_prop
-  rw [sharpDualObjective, ← lintegral_const_mul _ hm]
+  rw [extDualObjective, ← lintegral_const_mul _ hm]
   refine lintegral_congr fun x => ?_
   rw [dotProduct_featureLineVec_sub, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
   ring_nf
 
 /-- **The dual objective of the exponential law in closed form**:
 `E[exp(β(X - t))] = exp(-βt) / (1 - β)` for `β < 1`. -/
-theorem sharpDualObjective_expMeasure_of_lt (t : ℝ) {β : Fin 1 → ℝ} (hβ : β 0 < 1) :
-    sharpDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β =
+theorem extDualObjective_expMeasure_of_lt (t : ℝ) {β : Fin 1 → ℝ} (hβ : β 0 < 1) :
+    extDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β =
       ENNReal.ofReal (Real.exp (-(β 0 * t)) / (1 - β 0)) := by
-  rw [sharpDualObjective_expMeasure, lintegral_exp_mul_expMeasure_of_lt hβ,
+  rw [extDualObjective_expMeasure, lintegral_exp_mul_expMeasure_of_lt hβ,
     ← ENNReal.ofReal_mul (Real.exp_pos _).le, mul_one_div]
 
 /-- The dual objective of the exponential law is infinite for `β ≥ 1`. -/
-theorem sharpDualObjective_expMeasure_of_le (t : ℝ) {β : Fin 1 → ℝ} (hβ : 1 ≤ β 0) :
-    sharpDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β = ⊤ := by
-  rw [sharpDualObjective_expMeasure, lintegral_exp_mul_expMeasure_of_le hβ]
+theorem extDualObjective_expMeasure_of_le (t : ℝ) {β : Fin 1 → ℝ} (hβ : 1 ≤ β 0) :
+    extDualObjective (expMeasure 1) featureLineVec (featureLineVec t) β = ⊤ := by
+  rw [extDualObjective_expMeasure, lintegral_exp_mul_expMeasure_of_le hβ]
   exact ENNReal.mul_top (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne'
 
 /-- **The population dual minimizer of the exponential law is `β* = 1 - 1/t`.** For `t > 0` and
 `β < 1`, `exp(-βt) / (1 - β) ≥ t exp(1 - t)`, the value at `β*`, by `exp(u - 1) ≥ u` at
 `u = (1 - β) t`; for `β ≥ 1` the objective is infinite. -/
-theorem isMinOn_sharpDualObjective_expMeasure {t : ℝ} (ht : 0 < t) :
-    IsMinOn (sharpDualObjective (expMeasure 1) featureLineVec (featureLineVec t)) univ
+theorem isMinOn_extDualObjective_expMeasure {t : ℝ} (ht : 0 < t) :
+    IsMinOn (extDualObjective (expMeasure 1) featureLineVec (featureLineVec t)) univ
       (featureLineVec (1 - 1 / t)) := by
   refine isMinOn_iff.2 fun γ _ => ?_
   have hs : (featureLineVec (1 - 1 / t)) 0 < 1 := by
     simp only [featureLineVec]; have := one_div_pos.2 ht; linarith
-  rw [sharpDualObjective_expMeasure_of_lt t hs]
+  rw [extDualObjective_expMeasure_of_lt t hs]
   rcases lt_or_ge (γ 0) 1 with hγ | hγ
-  · rw [sharpDualObjective_expMeasure_of_lt t hγ]
+  · rw [extDualObjective_expMeasure_of_lt t hγ]
     refine ENNReal.ofReal_le_ofReal ?_
     simp only [featureLineVec]
     have h1 : 1 - (1 - 1 / t) = 1 / t := by ring
@@ -209,7 +209,7 @@ theorem isMinOn_sharpDualObjective_expMeasure {t : ℝ} (ht : 0 < t) :
     rw [h4]
     have h5 := Real.exp_pos (1 - t)
     nlinarith
-  · rw [sharpDualObjective_expMeasure_of_le t hγ]
+  · rw [extDualObjective_expMeasure_of_le t hγ]
     exact le_top
 
 /-- **The exponential moments of the exponential law**: `E[exp(κ |X - t|)] < ∞` exactly when

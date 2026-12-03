@@ -36,8 +36,8 @@ So the dispersion vanishes as soon as `E[exp(κ ‖φ(X) - t‖)] < ∞` for `κ
 (`balancingDispersionVanishes_of_integrable_exp`). Features bounded almost surely are a special
 case (`balancingDispersionVanishes_of_ae_bounded`).
 
-The exponential moment order is tied to the margin, not to the population dual parameter. The
-sharper route (convergence of the sample dual minimizer to the population dual `β*` by convexity,
+The exponential moment order is tied to the margin, not to the population dual parameter. A
+second route (convergence of the sample dual minimizer to the population dual `β*` by convexity,
 under an exponential moment near `β*` only) is not carried out here.
 
 ## Main definitions

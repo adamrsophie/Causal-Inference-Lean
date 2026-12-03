@@ -19,26 +19,26 @@ risks `σ(z(x, t) ⬝ ξ₀) = 1/3` when `t = x` and `2/3` otherwise, over the i
 **The matched feature.** Both theorems ask the logistic regression of the arm to be affine in the
 feature at every point of the covariate space `ℝ¹`, not only on the support `{0, 1}`. The linear
 predictors of the two arms are opposite, `z(x, false) ⬝ ξ₀ = -(z(x, true) ⬝ ξ₀)`
-(`commonLimitFollowUpLogit_predictor_false`), so both regressions are affine in the bounded
+(`commonLimitLogit_predictor_false`), so both regressions are affine in the bounded
 feature `φ(x) = σ(z(x, true) ⬝ ξ₀)`, the risk score of the active arm:
 `m_true = φ` and `m_false = 1 - φ`. On the support it is the affine function `2/3 - x/3` of the
 covariate. Its target mean is `t = 1/4 · 2/3 + 3/4 · 1/3 = 5/12`, and the margin condition holds
 with `δ = 1/12`.
 
-* `commonLimitFollowUpLogit_armMean`: the weighted arm mean of the active arm and the
+* `commonLimitLogit_armMean`: the weighted arm mean of the active arm and the
   standardized logistic fit both converge in probability to the target arm mean `5/12`.
-* `commonLimitFollowUpLogit_linkMarginal`: on the logit scale, the weighted and the standardized
+* `commonLimitLogit_linkMarginal`: on the logit scale, the weighted and the standardized
   marginal log odds ratios of the arms `true ↦ a` against `false ↦ c` both converge in
   probability to `log (25/49)`, and their difference to `0`.
 
 ## Main definitions
 
-* `commonLimitFollowUpLogitFeature`, `commonLimitFollowUpLogitMean`.
+* `commonLimitLogitFeature`, `commonLimitLogitMean`.
 
 ## Main results
 
-* `commonLimitFollowUpLogit_margin`, `commonLimitFollowUpLogit_featureMean`.
-* `commonLimitFollowUpLogit_armMean`, `commonLimitFollowUpLogit_linkMarginal`.
+* `commonLimitLogit_margin`, `commonLimitLogit_featureMean`.
+* `commonLimitLogit_armMean`, `commonLimitLogit_linkMarginal`.
 
 ## References
 
@@ -57,23 +57,23 @@ open MeasureTheory ProbabilityTheory Filter Topology Matrix EffectMeasure Indire
   PointTreatment Transport
 
 /-- The matched feature: the risk score `σ(z(x, true) ⬝ ξ₀)` of the active arm. -/
-noncomputable def commonLimitFollowUpLogitFeature (x : Fin 1 → ℝ) : Fin 1 → ℝ :=
+noncomputable def commonLimitLogitFeature (x : Fin 1 → ℝ) : Fin 1 → ℝ :=
   fun _ => logisticInstSurface true x
 
 /-- The target mean of the matched feature, `5/12`. -/
-noncomputable def commonLimitFollowUpLogitMean : Fin 1 → ℝ := fun _ => 5 / 12
+noncomputable def commonLimitLogitMean : Fin 1 → ℝ := fun _ => 5 / 12
 
-theorem commonLimitFollowUpLogit_measurable : Measurable commonLimitFollowUpLogitFeature :=
+theorem commonLimitLogit_measurable : Measurable commonLimitLogitFeature :=
   measurable_pi_iff.2 fun _ => measurable_logisticInstSurface true
 
-theorem commonLimitFollowUpLogit_feature_cov (b : Bool) (k : Fin 1) :
-    commonLimitFollowUpLogitFeature (logisticInstCov b) k = if b then 1 / 3 else 2 / 3 := by
-  rw [commonLimitFollowUpLogitFeature, logisticInstSurface, logisticInst_risk]
+theorem commonLimitLogit_feature_cov (b : Bool) (k : Fin 1) :
+    commonLimitLogitFeature (logisticInstCov b) k = if b then 1 / 3 else 2 / 3 := by
+  rw [commonLimitLogitFeature, logisticInstSurface, logisticInst_risk]
   cases b <;> simp
 
 /-- The linear predictor of the control arm is the opposite of the one of the active arm, at
 every point of `ℝ¹`. -/
-theorem commonLimitFollowUpLogit_predictor_false (x : Fin 1 → ℝ) :
+theorem commonLimitLogit_predictor_false (x : Fin 1 → ℝ) :
     interactionDesign false x ⬝ᵥ logisticInstCoef =
       -(interactionDesign true x ⬝ᵥ logisticInstCoef) := by
   simp [dotProduct, Fintype.sum_sum_type, Fintype.sum_option, interactionDesign,
@@ -82,45 +82,45 @@ theorem commonLimitFollowUpLogit_predictor_false (x : Fin 1 → ℝ) :
 
 /-- **Both logistic regressions are affine in the feature**: `m_true = φ` and `m_false = 1 - φ`
 at every point of `ℝ¹`. -/
-theorem commonLimitFollowUpLogit_affine (e : Bool) (x : Fin 1 → ℝ) :
+theorem commonLimitLogit_affine (e : Bool) (x : Fin 1 → ℝ) :
     Real.sigmoid ((fun c : (Fin 1 → ℝ) × Bool => interactionDesign c.2 c.1) (x, e) ⬝ᵥ
         logisticInstCoef) =
       (if e then 0 else 1) + (fun _ : Fin 1 => if e then (1 : ℝ) else -1) ⬝ᵥ
-        commonLimitFollowUpLogitFeature x := by
+        commonLimitLogitFeature x := by
   cases e
   · change Real.sigmoid (interactionDesign false x ⬝ᵥ logisticInstCoef) = _
-    rw [commonLimitFollowUpLogit_predictor_false, Real.sigmoid_neg]
-    simp [dotProduct, commonLimitFollowUpLogitFeature, logisticInstSurface]
+    rw [commonLimitLogit_predictor_false, Real.sigmoid_neg]
+    simp [dotProduct, commonLimitLogitFeature, logisticInstSurface]
     ring
-  · simp [dotProduct, commonLimitFollowUpLogitFeature, logisticInstSurface]
+  · simp [dotProduct, commonLimitLogitFeature, logisticInstSurface]
 
-theorem commonLimitFollowUpLogit_bound (x : Fin 1 → ℝ) :
-    ‖commonLimitFollowUpLogitFeature x - commonLimitFollowUpLogitMean‖ ≤ 1 := by
+theorem commonLimitLogit_bound (x : Fin 1 → ℝ) :
+    ‖commonLimitLogitFeature x - commonLimitLogitMean‖ ≤ 1 := by
   refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ => ?_
   have h0 := Real.sigmoid_pos (interactionDesign true x ⬝ᵥ logisticInstCoef)
   have h1 := Real.sigmoid_lt_one (interactionDesign true x ⬝ᵥ logisticInstCoef)
-  simp only [Pi.sub_apply, commonLimitFollowUpLogitFeature, commonLimitFollowUpLogitMean,
+  simp only [Pi.sub_apply, commonLimitLogitFeature, commonLimitLogitMean,
     logisticInstSurface, Real.norm_eq_abs, abs_le]
   constructor <;> linarith
 
 /-- The target mean of the feature is `5/12`. -/
-theorem commonLimitFollowUpLogit_featureMean (k : Fin 1) :
-    ∫ x, commonLimitFollowUpLogitFeature x k ∂logisticInstTarget.covLaw =
-      commonLimitFollowUpLogitMean k := by
-  rw [integral_logisticInstTarget_covLaw, commonLimitFollowUpLogit_feature_cov,
-    commonLimitFollowUpLogit_feature_cov]
-  simp [commonLimitFollowUpLogitMean]
+theorem commonLimitLogit_featureMean (k : Fin 1) :
+    ∫ x, commonLimitLogitFeature x k ∂logisticInstTarget.covLaw =
+      commonLimitLogitMean k := by
+  rw [integral_logisticInstTarget_covLaw, commonLimitLogit_feature_cov,
+    commonLimitLogit_feature_cov]
+  simp [commonLimitLogitMean]
   norm_num
 
-theorem commonLimitFollowUpLogit_halfLaw_singleton (b : Bool) : halfLaw.real {b} = 1 / 2 := by
+theorem commonLimitLogit_halfLaw_singleton (b : Bool) : halfLaw.real {b} = 1 / 2 := by
   rw [← integral_indicator_one (measurableSet_singleton b), integral_halfLaw]
   cases b <;> simp [Set.indicator]
 
 /-- **The margin condition** at `t = 5/12` with `δ = 1/12` for the trial covariate law: the
 feature is `2/3` at `x = 0` and `1/3` at `x = 1`, each with probability `1/2`. -/
-theorem commonLimitFollowUpLogit_margin : ∀ v : Fin 1 → ℝ, ‖v‖ = 1 → (1 / 12 : ℝ) ≤
+theorem commonLimitLogit_margin : ∀ v : Fin 1 → ℝ, ‖v‖ = 1 → (1 / 12 : ℝ) ≤
     logisticInstTrial.covLaw.real
-      {x | 1 / 12 ≤ v ⬝ᵥ (commonLimitFollowUpLogitFeature x - commonLimitFollowUpLogitMean)} := by
+      {x | 1 / 12 ≤ v ⬝ᵥ (commonLimitLogitFeature x - commonLimitLogitMean)} := by
   intro v hv
   have hv0 : |v 0| = 1 := by
     have h : ‖v‖ = ‖v 0‖ := by
@@ -129,26 +129,26 @@ theorem commonLimitFollowUpLogit_margin : ∀ v : Fin 1 → ℝ, ‖v‖ = 1 →
       rw [Subsingleton.elim j 0]
     rw [← Real.norm_eq_abs, ← h, hv]
   have hSm : MeasurableSet {x | (1 / 12 : ℝ) ≤
-      v ⬝ᵥ (commonLimitFollowUpLogitFeature x - commonLimitFollowUpLogitMean)} :=
+      v ⬝ᵥ (commonLimitLogitFeature x - commonLimitLogitMean)} :=
     measurableSet_le measurable_const (by
       simp only [dotProduct]
       exact Finset.measurable_sum _ fun i _ => measurable_const.mul
-        (((measurable_pi_apply i).comp commonLimitFollowUpLogit_measurable).sub measurable_const))
+        (((measurable_pi_apply i).comp commonLimitLogit_measurable).sub measurable_const))
   rw [logisticInstTrial_covLaw, map_measureReal_apply (measurable_of_finite _) hSm]
-  have key : ∀ b : Bool, (1 / 12 : ℝ) ≤ v ⬝ᵥ (commonLimitFollowUpLogitFeature (logisticInstCov b)
-      - commonLimitFollowUpLogitMean) → (1 / 12 : ℝ) ≤ halfLaw.real
+  have key : ∀ b : Bool, (1 / 12 : ℝ) ≤ v ⬝ᵥ (commonLimitLogitFeature (logisticInstCov b)
+      - commonLimitLogitMean) → (1 / 12 : ℝ) ≤ halfLaw.real
         (logisticInstCov ⁻¹' {x | (1 / 12 : ℝ) ≤
-          v ⬝ᵥ (commonLimitFollowUpLogitFeature x - commonLimitFollowUpLogitMean)}) := by
+          v ⬝ᵥ (commonLimitLogitFeature x - commonLimitLogitMean)}) := by
     intro b hb
     calc (1 / 12 : ℝ) ≤ halfLaw.real {b} := by
-          rw [commonLimitFollowUpLogit_halfLaw_singleton]; norm_num
+          rw [commonLimitLogit_halfLaw_singleton]; norm_num
       _ ≤ _ := measureReal_mono (Set.singleton_subset_iff.2 hb) (measure_ne_top _ _)
   rcases abs_eq zero_le_one |>.1 hv0 with h | h
   · refine key false ?_
-    simp [dotProduct, h, commonLimitFollowUpLogit_feature_cov, commonLimitFollowUpLogitMean]
+    simp [dotProduct, h, commonLimitLogit_feature_cov, commonLimitLogitMean]
     norm_num
   · refine key true ?_
-    simp [dotProduct, h, commonLimitFollowUpLogit_feature_cov, commonLimitFollowUpLogitMean]
+    simp [dotProduct, h, commonLimitLogit_feature_cov, commonLimitLogitMean]
     norm_num
 
 /-- **Weighting and standardization with the logistic fit share their limit in the example.**
@@ -156,16 +156,16 @@ Every hypothesis of `commonLimit_logistic_armMean` holds for the active arm `tru
 the target treatment `a = 0`, with the risk score feature at its target mean `5/12`: the weighted
 arm mean and the standardized logistic fit both converge in probability to the target arm mean
 `5/12`, and their difference converges in probability to `0`. -/
-theorem commonLimitFollowUpLogit_armMean :
-    IsConsistent (sampleBalancedArmMean commonLimitFollowUpLogitFeature
-      commonLimitFollowUpLogitMean (fun i ω => commonLimitReassoc (logisticInstSample i ω)) true)
+theorem commonLimitLogit_armMean :
+    IsConsistent (sampleBalancedArmMean commonLimitLogitFeature
+      commonLimitLogitMean (fun i ω => commonLimitReassoc (logisticInstSample i ω)) true)
       (5 / 12) logisticInstSampleLaw ∧
       TendstoInMeasure logisticInstSampleLaw (fun n ω => ∫ x,
         Real.sigmoid (interactionDesign true x ⬝ᵥ logisticInstFit n ω) ∂logisticInstTarget.covLaw)
         atTop (fun _ => 5 / 12) ∧
       TendstoInMeasure logisticInstSampleLaw (fun n ω => ∫ x,
         Real.sigmoid (interactionDesign true x ⬝ᵥ logisticInstFit n ω) ∂logisticInstTarget.covLaw -
-          sampleBalancedArmMean commonLimitFollowUpLogitFeature commonLimitFollowUpLogitMean
+          sampleBalancedArmMean commonLimitLogitFeature commonLimitLogitMean
             (fun i ω => commonLimitReassoc (logisticInstSample i ω)) true n ω)
         atTop (fun _ => 0) := by
   rw [← logisticInstTarget_armMean.1]
@@ -173,10 +173,10 @@ theorem commonLimitFollowUpLogit_armMean :
     logisticInst_logisticOutcomeModel (isCompact_closedBall _ _) logisticInstCoef_mem_ball
     isIIDSample_logisticInstSample
     (fun i => (measurable_of_finite logisticInstRecord).comp (measurable_pi_apply i))
-    (map_logisticInstSample 0) commonLimitFollowUpLogit_measurable
-    commonLimitFollowUpLogit_bound (by norm_num) commonLimitFollowUpLogit_margin true
-    (commonLimitFollowUpLogit_affine true) (measurable_of_finite _)
-    commonLimitFollowUpLogit_featureMean Integrable.of_finite
+    (map_logisticInstSample 0) commonLimitLogit_measurable
+    commonLimitLogit_bound (by norm_num) commonLimitLogit_margin true
+    (commonLimitLogit_affine true) (measurable_of_finite _)
+    commonLimitLogit_featureMean Integrable.of_finite
     (logisticInst_structurallyInvariant true 0 logisticInstTarget_outcome_zero)
     logisticInst_absolutelyContinuous
 
@@ -185,11 +185,11 @@ theorem commonLimitFollowUpLogit_armMean :
 logit link and the risk score feature: the weighted contrast `logit μ̂_true - logit μ̂_false` and
 the standardized marginal log odds ratio of the logistic fit both converge in probability to
 `log (25/49)`, and their difference converges in probability to `0`. -/
-theorem commonLimitFollowUpLogit_linkMarginal :
+theorem commonLimitLogit_linkMarginal :
     TendstoInMeasure logisticInstSampleLaw (fun n ω =>
-        logit (sampleBalancedArmMean commonLimitFollowUpLogitFeature commonLimitFollowUpLogitMean
+        logit (sampleBalancedArmMean commonLimitLogitFeature commonLimitLogitMean
           (fun i ω => commonLimitReassoc (logisticInstSample i ω)) true n ω) -
-        logit (sampleBalancedArmMean commonLimitFollowUpLogitFeature commonLimitFollowUpLogitMean
+        logit (sampleBalancedArmMean commonLimitLogitFeature commonLimitLogitMean
           (fun i ω => commonLimitReassoc (logisticInstSample i ω)) false n ω))
       atTop (fun _ => Real.log (25 / 49)) ∧
       TendstoInMeasure logisticInstSampleLaw (fun n ω => linkMarginal logit
@@ -201,9 +201,9 @@ theorem commonLimitFollowUpLogit_linkMarginal :
         logisticInstTarget.covLaw
         (fun x => Real.sigmoid (interactionDesign false x ⬝ᵥ logisticInstFit n ω))
         (fun x => Real.sigmoid (interactionDesign true x ⬝ᵥ logisticInstFit n ω)) -
-        (logit (sampleBalancedArmMean commonLimitFollowUpLogitFeature commonLimitFollowUpLogitMean
+        (logit (sampleBalancedArmMean commonLimitLogitFeature commonLimitLogitMean
           (fun i ω => commonLimitReassoc (logisticInstSample i ω)) true n ω) -
-        logit (sampleBalancedArmMean commonLimitFollowUpLogitFeature commonLimitFollowUpLogitMean
+        logit (sampleBalancedArmMean commonLimitLogitFeature commonLimitLogitMean
           (fun i ω => commonLimitReassoc (logisticInstSample i ω)) false n ω)))
       atTop (fun _ => 0) := by
   rw [← logisticInstTarget_marginalEffect.1]
@@ -212,10 +212,10 @@ theorem commonLimitFollowUpLogit_linkMarginal :
     logisticInst_logisticOutcomeModel (isCompact_closedBall _ _) logisticInstCoef_mem_ball
     isIIDSample_logisticInstSample
     (fun i => (measurable_of_finite logisticInstRecord).comp (measurable_pi_apply i))
-    (map_logisticInstSample 0) commonLimitFollowUpLogit_measurable
-    commonLimitFollowUpLogit_bound (by norm_num) commonLimitFollowUpLogit_margin
-    commonLimitFollowUpLogit_affine (measurable_of_finite _)
-    commonLimitFollowUpLogit_featureMean Integrable.of_finite Integrable.of_finite
+    (map_logisticInstSample 0) commonLimitLogit_measurable
+    commonLimitLogit_bound (by norm_num) commonLimitLogit_margin
+    commonLimitLogit_affine (measurable_of_finite _)
+    commonLimitLogit_featureMean Integrable.of_finite Integrable.of_finite
     (logisticInst_structurallyInvariant false 2 logisticInstTarget_outcome_two)
     (logisticInst_structurallyInvariant true 0 logisticInstTarget_outcome_zero)
     logisticInst_absolutelyContinuous (logisticInst_continuousAt_logit 2)

@@ -42,9 +42,9 @@ most `K` tends to zero. -/
 theorem momentOrderExpLaw_two_exp_half_diverges (a : Bool) (K : ℝ) :
     ¬ Integrable (fun y => Real.exp (featureLineVec (1 - 1 / 2) ⬝ᵥ
         (y - featureLineVec 2)) * expOutcome (1 / 2) a y) momentOrderExpLaw ∧
-      Tendsto (fun n => sharpInstLaw momentOrderExpLaw (expOutcome (1 / 2))
+      Tendsto (fun n => expInstLaw momentOrderExpLaw (expOutcome (1 / 2))
         {ω | sampleBalancedArmMean id (featureLineVec 2)
-          (sharpInstSample momentOrderExpLaw (expOutcome (1 / 2))) a n ω ≤ K}) atTop (𝓝 0) :=
+          (expInstSample momentOrderExpLaw (expOutcome (1 / 2))) a n ω ≤ K}) atTop (𝓝 0) :=
   momentOrderExpLaw_exp_outcome_diverges (t := 2) two_pos le_rfl tendsto_const_nhds a K
 
 /-- The outcome `exp(X / 2)` satisfies the growth condition `1 · exp(x / 2) ≤ Y(x)` at `t = 2`
@@ -57,9 +57,9 @@ theorem expOutcome_half_growth (a : Bool) (x : Fin 1 → ℝ) :
 /-- **The growth theorem at `t = 2`.** The divergence of the weighted arm mean for
 `Y = exp(X / 2)` from the growth condition with `c = 1`. -/
 theorem momentOrderExpLaw_two_exp_half_diverges_of_growth (a : Bool) (K : ℝ) :
-    Tendsto (fun n => sharpInstLaw momentOrderExpLaw (expOutcome (1 / 2))
+    Tendsto (fun n => expInstLaw momentOrderExpLaw (expOutcome (1 / 2))
       {ω | sampleBalancedArmMean id (featureLineVec 2)
-        (sharpInstSample momentOrderExpLaw (expOutcome (1 / 2))) a n ω ≤ K}) atTop (𝓝 0) :=
+        (expInstSample momentOrderExpLaw (expOutcome (1 / 2))) a n ω ≤ K}) atTop (𝓝 0) :=
   momentOrderExpLaw_tendsto_measure_sampleBalancedArmMean_le_of_growth
     (measurable_expOutcome _) two_pos (tn := fun _ => featureLineVec 2) tendsto_const_nhds a
     one_pos (expOutcome_half_growth a) K
@@ -68,8 +68,8 @@ theorem momentOrderExpLaw_two_exp_half_diverges_of_growth (a : Bool) (K : ℝ) :
 exponential law at the constant target `2` with the outcome `exp(X / 4)` in both arms, the
 weighted arm mean of arm `a` converges in probability to `2`. -/
 theorem momentOrderExpLaw_two_exp_quarter_tendstoInMeasure (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw (expOutcome (1 / 4)))
-      (fun n ω => sampleBalancedArmMean id (featureLineVec 2) (sharpInstSample momentOrderExpLaw
+    TendstoInMeasure (expInstLaw momentOrderExpLaw (expOutcome (1 / 4)))
+      (fun n ω => sampleBalancedArmMean id (featureLineVec 2) (expInstSample momentOrderExpLaw
         (expOutcome (1 / 4))) a n ω) atTop (fun _ => 2) := by
   have h := momentOrderExpLaw_exp_outcome_tendstoInMeasure (t := 2) two_pos (κ := 1 / 4)
     (by norm_num) (by norm_num) (tn := fun _ => featureLineVec 2) tendsto_const_nhds a

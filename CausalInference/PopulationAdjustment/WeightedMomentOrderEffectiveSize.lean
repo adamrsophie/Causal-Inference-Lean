@@ -166,19 +166,19 @@ coin trial over the standard exponential law, the population weight at the targe
 size fraction `ess(w*(X₁), …, w*(Xₙ)) / n` of an i.i.d. sample of records tends to zero in
 probability. -/
 theorem momentOrderInst_ess_div_tendsto_zero :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n ω => ess (fun i : Fin n => Real.exp (featureLineVec (1 - 1 / 2) ⬝ᵥ
-        ((sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).1 - featureLineVec 2))) / n)
+        ((expInstSample momentOrderExpLaw expInstOutcome i ω).1 - featureLineVec 2))) / n)
       atTop (fun _ => 0) := by
-  have hf := measurable_sharpInstOutcome
+  have hf := measurable_expInstOutcome
   have hκ0 : (0 : ℝ) < 1 / 2 := by norm_num
   have hexp := (integrable_exp_momentOrderExpLaw_iff 2 (1 / 2)).2 (by norm_num)
-  have hfi : Integrable (sharpInstOutcome true) momentOrderExpLaw := by
-    rw [show sharpInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
-      funext sharpInstOutcome_true]
+  have hfi : Integrable (expInstOutcome true) momentOrderExpLaw := by
+    rw [show expInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
+      funext expInstOutcome_true]
     exact integrable_affine_of_integrable_exp_pos hκ0 hexp 1 _
-  obtain ⟨hX, hA, hYo, -⟩ := sharpInstTrial_hypotheses hf true hfi
-  have hcov := sharpInstTrial_covLaw (lam := momentOrderExpLaw) (f := sharpInstOutcome)
+  obtain ⟨hX, hA, hYo, -⟩ := expInstTrial_hypotheses hf true hfi
+  have hcov := expInstTrial_covLaw (lam := momentOrderExpLaw) (f := expInstOutcome)
   set F : (Fin 1 → ℝ) → ℝ := fun y =>
     Real.exp (featureLineVec (1 - 1 / 2) ⬝ᵥ (y - featureLineVec 2)) with hF
   have hFm : Measurable F := by fun_prop
@@ -189,10 +189,10 @@ theorem momentOrderInst_ess_div_tendsto_zero :
         measurable_featureLineVec.aemeasurable]
   have hrec : ∀ G : (Fin 1 → ℝ) → ℝ, Measurable G →
       (Integrable (fun z : (Fin 1 → ℝ) × Bool × ℝ => G z.1)
-        ((sharpInstLaw momentOrderExpLaw sharpInstOutcome).map
-          (sharpInstSample momentOrderExpLaw sharpInstOutcome 0)) ↔
+        ((expInstLaw momentOrderExpLaw expInstOutcome).map
+          (expInstSample momentOrderExpLaw expInstOutcome 0)) ↔
         Integrable (G ∘ featureLineVec) (expMeasure 1)) := fun G hG => by
-    rw [map_sharpInstSample hf 0, integrable_fst_ipdLaw_iff hX hA hYo hG, hcov, hlawF G hG]
+    rw [map_expInstSample hf 0, integrable_fst_ipdLaw_iff hX hA hYo hG, hcov, hlawF G hG]
   have hFe : F ∘ featureLineVec = fun x => Real.exp (-1) * Real.exp ((1 / 2) * x) := by
     funext x
     simp only [hF, Function.comp_apply, dotProduct_featureLineVec_sub, featureLineVec]
@@ -203,13 +203,13 @@ theorem momentOrderInst_ess_div_tendsto_zero :
     simp only [hF, Function.comp_apply, dotProduct_featureLineVec_sub, featureLineVec]
     rw [← Real.exp_nat_mul, ← Real.exp_add]; push_cast; ring_nf
   have hi : Integrable (fun z : (Fin 1 → ℝ) × Bool × ℝ => F z.1)
-      ((sharpInstLaw momentOrderExpLaw sharpInstOutcome).map
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome 0)) := by
+      ((expInstLaw momentOrderExpLaw expInstOutcome).map
+        (expInstSample momentOrderExpLaw expInstOutcome 0)) := by
     rw [hrec F hFm, hFe]
     exact ((integrable_exp_mul_expMeasure_iff).2 (by norm_num)).const_mul _
   have hni : ¬ Integrable (fun z : (Fin 1 → ℝ) × Bool × ℝ => F z.1 ^ 2)
-      ((sharpInstLaw momentOrderExpLaw sharpInstOutcome).map
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome 0)) := by
+      ((expInstLaw momentOrderExpLaw expInstOutcome).map
+        (expInstSample momentOrderExpLaw expInstOutcome 0)) := by
     rw [hrec (fun y => F y ^ 2) (hFm.pow_const 2), hF2e,
       integrable_const_mul_iff (isUnit_iff_ne_zero.2 (Real.exp_pos _).ne'),
       integrable_exp_mul_expMeasure_iff]
@@ -217,7 +217,7 @@ theorem momentOrderInst_ess_div_tendsto_zero :
   have hpos : ∀ z : (Fin 1 → ℝ) × Bool × ℝ, 0 < F z.1 := fun z => by
     rw [hF]; exact Real.exp_pos _
   exact tendstoInMeasure_ess_div_zero (w := fun z : (Fin 1 → ℝ) × Bool × ℝ => F z.1)
-    (isIIDSample_sharpInstSample hf) (measurable_sharpInstSample hf) (hFm.comp measurable_fst)
+    (isIIDSample_expInstSample hf) (measurable_expInstSample hf) (hFm.comp measurable_fst)
     hpos hi hni
 
 end Exponential

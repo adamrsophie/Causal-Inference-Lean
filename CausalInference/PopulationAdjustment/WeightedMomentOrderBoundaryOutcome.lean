@@ -11,7 +11,7 @@ public import CausalInference.PopulationAdjustment.WeightedMomentOrderEffectiveS
 /-!
 # The weighted arm mean of the coin trial under first moments of the tilts
 
-The coin trial over a feature law `lam` (`sharpInstTrial`) with the outcome `Y(a) = f a X`. With
+The coin trial over a feature law `lam` (`expInstTrial`) with the outcome `Y(a) = f a X`. With
 the population dual minimizer `β*` and the moment generating function of `lam` finite on a ball
 around `β*`:
 
@@ -36,16 +36,16 @@ population weight has an infinite second moment (`integrable_sq_tilt_expMeasure_
   particular for bounded outcomes (`momentOrderExpLaw_tendstoInMeasure_of_bounded`) and for
   `|f a x| ≤ C (1 + |x|)` (`momentOrderExpLaw_tendstoInMeasure_of_linear`);
 * for `Y(true) = 1 + 2X` the weighted arm mean is consistent for `1 + 2t`
-  (`momentOrderExpLaw_consistent_sharpInstOutcome`).
+  (`momentOrderExpLaw_consistent_expInstOutcome`).
 
 ## Main results
 
-* `exists_margin_sharpInst`, `tiltArmMean_sharpInstTrial`,
+* `exists_margin_expInst`, `tiltArmMean_expInstTrial`,
   `momentOrderInst_tendstoInMeasure_of_mgf`, `momentOrderInst_consistent_of_mgf`.
 * `integrable_exp_momentOrderExpLaw_of_le`, `momentOrderExpLaw_tendstoInMeasure_dualMinimizer`,
   `momentOrderExpLaw_tendstoInMeasure_of_growth`, `momentOrderExpLaw_tendstoInMeasure_of_bounded`,
   `momentOrderExpLaw_tendstoInMeasure_of_linear`,
-  `momentOrderExpLaw_consistent_sharpInstOutcome`.
+  `momentOrderExpLaw_consistent_expInstOutcome`.
 -/
 
 @[expose] public section
@@ -67,55 +67,55 @@ section CoinTrial
 
 /-- The individual data law of the coin trial is the image of `lam × halfLaw` under the record
 map. -/
-theorem ipdLaw_sharpInstTrial :
-    (sharpInstTrial lam f).ipdLaw = (lam.prod halfLaw).map (sharpInstRecord lam f) := rfl
+theorem ipdLaw_expInstTrial :
+    (expInstTrial lam f).ipdLaw = (lam.prod halfLaw).map (expInstRecord lam f) := rfl
 
 /-- The record law of the coin trial maps to the feature law under the covariate. -/
-theorem map_fst_sharpInstSample [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a)) :
-    ((sharpInstLaw lam f).map (sharpInstSample lam f 0)).map
+theorem map_fst_expInstSample [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a)) :
+    ((expInstLaw lam f).map (expInstSample lam f 0)).map
       (fun z : (Fin p → ℝ) × Bool × ℝ => id z.1) = lam := by
-  rw [map_sharpInstSample hf 0, ipdLaw_sharpInstTrial,
+  rw [map_expInstSample hf 0, ipdLaw_expInstTrial,
     Measure.map_map (g := fun z : (Fin p → ℝ) × Bool × ℝ => id z.1)
-      (measurable_id.comp measurable_fst) (measurable_sharpInstRecord hf)]
+      (measurable_id.comp measurable_fst) (measurable_expInstRecord hf)]
   change (lam.prod halfLaw).map Prod.fst = lam
   rw [Measure.map_fst_prod, measure_univ, one_smul]
 
 /-- **The margin condition for the records of the coin trial** from the interior condition for
 the feature law. -/
-theorem exists_margin_sharpInst [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
+theorem exists_margin_expInst [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
     {t : Fin p → ℝ} (hint : t ∈ interior (closedConvexHull ℝ lam.support)) :
     ∃ δ, 0 < δ ∧ ∀ v : Fin p → ℝ, ‖v‖ = 1 →
-      δ ≤ ((sharpInstLaw lam f).map (sharpInstSample lam f 0)).real
+      δ ≤ ((expInstLaw lam f).map (expInstSample lam f 0)).real
         {z | δ ≤ v ⬝ᵥ (id z.1 - t)} := by
-  have : IsProbabilityMeasure ((sharpInstLaw lam f).map (sharpInstSample lam f 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_sharpInstSample hf 0).aemeasurable).2
+  have : IsProbabilityMeasure ((expInstLaw lam f).map (expInstSample lam f 0)) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_expInstSample hf 0).aemeasurable).2
       inferInstance
   refine exists_margin_of_mem_interior_map (f := fun z : (Fin p → ℝ) × Bool × ℝ => id z.1)
     (measurable_id.comp measurable_fst) ?_
-  rw [map_fst_sharpInstSample hf]; exact hint
+  rw [map_fst_expInstSample hf]; exact hint
 
 /-- Integration of a function of the record against the record law of the coin trial. -/
-theorem integral_sharpInstSample [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
+theorem integral_expInstSample [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
     {F : (Fin p → ℝ) × Bool × ℝ → ℝ} (hF : Measurable F) :
-    ∫ z, F z ∂((sharpInstLaw lam f).map (sharpInstSample lam f 0)) =
-      ∫ ω, F (sharpInstRecord lam f ω) ∂(lam.prod halfLaw) := by
-  rw [map_sharpInstSample hf 0, ipdLaw_sharpInstTrial, integral_map
-    (measurable_sharpInstRecord hf).aemeasurable hF.aestronglyMeasurable]
+    ∫ z, F z ∂((expInstLaw lam f).map (expInstSample lam f 0)) =
+      ∫ ω, F (expInstRecord lam f ω) ∂(lam.prod halfLaw) := by
+  rw [map_expInstSample hf 0, ipdLaw_expInstTrial, integral_map
+    (measurable_expInstRecord hf).aemeasurable hF.aestronglyMeasurable]
 
 /-- The record of a unit of arm `a` carries the outcome `f a X`. -/
-theorem armIndObs_sharpInstRecord (a : Bool) (ω : (Fin p → ℝ) × Bool) (F : ℝ → ℝ) :
-    armIndObs a (sharpInstRecord lam f ω) * F (sharpInstRecord lam f ω).2.2 =
+theorem armIndObs_expInstRecord (a : Bool) (ω : (Fin p → ℝ) × Bool) (F : ℝ → ℝ) :
+    armIndObs a (expInstRecord lam f ω) * F (expInstRecord lam f ω).2.2 =
       F (f a ω.1) * (if ω.2 = a then 1 else 0) := by
-  simp only [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial]
+  simp only [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial]
   by_cases h : ω.2 = a
   · simp [h]
   · simp [h]
 
 /-- **The tilted arm mean of the coin trial** is the tilted mean of the outcome under the
 feature law: `E[f a w] / E[w]`, `w = exp(βᵀ(X - t))`. -/
-theorem tiltArmMean_sharpInstTrial [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
+theorem tiltArmMean_expInstTrial [IsProbabilityMeasure lam] (hf : ∀ a, Measurable (f a))
     (t : Fin p → ℝ) (a : Bool) (β : Fin p → ℝ) :
-    tiltArmMean ((sharpInstLaw lam f).map (sharpInstSample lam f 0)) id t a β =
+    tiltArmMean ((expInstLaw lam f).map (expInstSample lam f 0)) id t a β =
       (∫ y, Real.exp (β ⬝ᵥ (y - t)) * f a y ∂lam) / ∫ y, Real.exp (β ⬝ᵥ (y - t)) ∂lam := by
   have hw : Measurable fun z : (Fin p → ℝ) × Bool × ℝ => Real.exp (β ⬝ᵥ (id z.1 - t)) :=
     measurable_exp_dotProduct_sub (measurable_id.comp measurable_fst) t β
@@ -123,52 +123,52 @@ theorem tiltArmMean_sharpInstTrial [IsProbabilityMeasure lam] (hf : ∀ a, Measu
     rw [integral_stratumLaw (fun _ => by norm_num)]
     cases a <;> simp [standardizedRisk]
   have hnum : ∫ z, armIndObs a z * tiltWeight id t 0 β z.1 * z.2.2
-      ∂((sharpInstLaw lam f).map (sharpInstSample lam f 0)) =
+      ∂((expInstLaw lam f).map (expInstSample lam f 0)) =
       (∫ y, Real.exp (β ⬝ᵥ (y - t)) * f a y ∂lam) * (1 / 2) := by
     simp only [tiltWeight, zero_add]
-    rw [integral_sharpInstSample (F := fun z => armIndObs a z *
+    rw [integral_expInstSample (F := fun z => armIndObs a z *
         Real.exp (β ⬝ᵥ (id z.1 - t)) * z.2.2) hf
         (((measurable_armIndObs a).mul hw).mul measurable_snd.snd), ← hq, ← integral_prod_mul]
     refine integral_congr_ae (ae_of_all _ fun ω => ?_)
     dsimp only
     by_cases h : ω.2 = a
-    · simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, h]
-    · simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, h]
+    · simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, h]
+    · simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, h]
   have hden : ∫ z, armIndObs a z * tiltWeight id t 0 β z.1
-      ∂((sharpInstLaw lam f).map (sharpInstSample lam f 0)) =
+      ∂((expInstLaw lam f).map (expInstSample lam f 0)) =
       (∫ y, Real.exp (β ⬝ᵥ (y - t)) ∂lam) * (1 / 2) := by
     simp only [tiltWeight, zero_add]
-    rw [integral_sharpInstSample (F := fun z => armIndObs a z * Real.exp (β ⬝ᵥ (id z.1 - t)))
+    rw [integral_expInstSample (F := fun z => armIndObs a z * Real.exp (β ⬝ᵥ (id z.1 - t)))
       hf ((measurable_armIndObs a).mul hw), ← hq, ← integral_prod_mul]
     refine integral_congr_ae (ae_of_all _ fun ω => ?_)
     dsimp only
     by_cases h : ω.2 = a
-    · simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, h]
-    · simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, h]
+    · simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, h]
+    · simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, h]
   rw [tiltArmMean, hnum, hden, mul_div_mul_right _ _ (by norm_num)]
 
 /-- Integrability of a tilt with the outcome of arm `a` transfers from the feature law to the
 record law of the coin trial. -/
-theorem integrable_sharpInst_of_integrable [IsProbabilityMeasure lam]
+theorem integrable_expInst_of_integrable [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) {t : Fin p → ℝ} (a : Bool) (β : Fin p → ℝ)
     (h : Integrable (fun y => (1 + |f a y|) * Real.exp (β ⬝ᵥ (y - t))) lam) :
     Integrable (fun z : (Fin p → ℝ) × Bool × ℝ =>
       (1 + armIndObs a z * |z.2.2|) * Real.exp (β ⬝ᵥ (id z.1 - t)))
-      ((sharpInstLaw lam f).map (sharpInstSample lam f 0)) := by
+      ((expInstLaw lam f).map (expInstSample lam f 0)) := by
   have hm : Measurable fun z : (Fin p → ℝ) × Bool × ℝ =>
       (1 + armIndObs a z * |z.2.2|) * Real.exp (β ⬝ᵥ (id z.1 - t)) :=
     (measurable_const.add ((measurable_armIndObs a).mul
       (continuous_abs.measurable.comp measurable_snd.snd))).mul
       (measurable_exp_dotProduct_sub (measurable_id.comp measurable_fst) t β)
-  rw [map_sharpInstSample hf 0, ipdLaw_sharpInstTrial, integrable_map_measure
-    hm.aestronglyMeasurable (measurable_sharpInstRecord hf).aemeasurable]
-  refine (h.comp_fst halfLaw).mono' (hm.comp (measurable_sharpInstRecord hf)).aestronglyMeasurable
+  rw [map_expInstSample hf 0, ipdLaw_expInstTrial, integrable_map_measure
+    hm.aestronglyMeasurable (measurable_expInstRecord hf).aemeasurable]
+  refine (h.comp_fst halfLaw).mono' (hm.comp (measurable_expInstRecord hf)).aestronglyMeasurable
     (ae_of_all _ fun ω => ?_)
-  have hI : 0 ≤ armIndObs a (sharpInstRecord lam f ω) := by unfold armIndObs; split_ifs <;> simp
+  have hI : 0 ≤ armIndObs a (expInstRecord lam f ω) := by unfold armIndObs; split_ifs <;> simp
   have he := Real.exp_pos (β ⬝ᵥ (ω.1 - t))
-  change ‖(1 + armIndObs a (sharpInstRecord lam f ω) * |(sharpInstRecord lam f ω).2.2|) *
+  change ‖(1 + armIndObs a (expInstRecord lam f ω) * |(expInstRecord lam f ω).2.2|) *
     Real.exp (β ⬝ᵥ (ω.1 - t))‖ ≤ (1 + |f a ω.1|) * Real.exp (β ⬝ᵥ (ω.1 - t))
-  rw [armIndObs_sharpInstRecord a ω (fun y => |y|), Real.norm_eq_abs,
+  rw [armIndObs_expInstRecord a ω (fun y => |y|), Real.norm_eq_abs,
     abs_of_nonneg (by split_ifs <;> positivity)]
   refine mul_le_mul_of_nonneg_right ?_ he.le
   split_ifs <;> simp
@@ -181,35 +181,35 @@ converges in probability to `E[f a w*] / E[w*]` with `w* = exp(β*ᵀ(X - t))`. 
 theorem momentOrderInst_tendstoInMeasure_of_mgf [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ lam.support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective lam id t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective lam id t) Set.univ βs)
     {tn : ℕ → Fin p → ℝ} (htn : Tendsto tn atTop (𝓝 t)) (a : Bool) {r : ℝ} (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r →
       Integrable (fun y => (1 + |f a y|) * Real.exp (β ⬝ᵥ (y - t))) lam) :
-    TendstoInMeasure (sharpInstLaw lam f)
-      (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample lam f) a n ω) atTop
+    TendstoInMeasure (expInstLaw lam f)
+      (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample lam f) a n ω) atTop
       (fun _ => (∫ y, Real.exp (βs ⬝ᵥ (y - t)) * f a y ∂lam) /
         ∫ y, Real.exp (βs ⬝ᵥ (y - t)) ∂lam) := by
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_sharpInst hf hint
-  have hmin' : IsMinOn (sharpDualObjective ((sharpInstLaw lam f).map (sharpInstSample lam f 0))
+  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_expInst hf hint
+  have hmin' : IsMinOn (extDualObjective ((expInstLaw lam f).map (expInstSample lam f 0))
       (fun z => id z.1) t) Set.univ βs := by
-    rw [map_sharpInstSample hf 0, sharpDualObjective_ipdLaw measurable_fst measurable_snd
+    rw [map_expInstSample hf 0, extDualObjective_ipdLaw measurable_fst measurable_snd
       (measurable_obsOutcome_bool measurable_snd ((hf true).comp measurable_fst)
-        ((hf false).comp measurable_fst)) measurable_id t, sharpInstTrial_covLaw]
+        ((hf false).comp measurable_fst)) measurable_id t, expInstTrial_covLaw]
     exact hmin
-  have hq : 0 < ((sharpInstLaw lam f).map (sharpInstSample lam f 0)).real
+  have hq : 0 < ((expInstLaw lam f).map (expInstSample lam f 0)).real
       {z : (Fin p → ℝ) × Bool × ℝ | z.2.1 = a} := by
-    rw [map_sharpInstSample hf 0, ipdLaw_sharpInstTrial, map_measureReal_apply
-      (measurable_sharpInstRecord hf) (measurableSet_eq_fun measurable_snd.fst measurable_const)]
-    have := sharpInstTrial_prob_arm lam f a
+    rw [map_expInstSample hf 0, ipdLaw_expInstTrial, map_measureReal_apply
+      (measurable_expInstRecord hf) (measurableSet_eq_fun measurable_snd.fst measurable_const)]
+    have := expInstTrial_prob_arm lam f a
     change (lam.prod halfLaw).real (Prod.snd ⁻¹' {a}) = 1 / 2 at this
     convert (show (0 : ℝ) < 1 / 2 by norm_num) using 1
     rw [← this]; rfl
-  have h := tendstoInMeasure_sampleBalancedArmMean_of_mgf (isIIDSample_sharpInstSample hf)
+  have h := tendstoInMeasure_sampleBalancedArmMean_of_mgf (isIIDSample_expInstSample hf)
     measurable_id hδ hmargin (tm := fun n _ => tn n)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
       (ae_of_all _ fun _ => htn)) hmin' a hr
-    (fun β hβ => integrable_sharpInst_of_integrable hf a β (hmgf β hβ)) hq
-  rwa [tiltArmMean_sharpInstTrial hf t a βs] at h
+    (fun β hβ => integrable_expInst_of_integrable hf a β (hmgf β hβ)) hq
+  rwa [tiltArmMean_expInstTrial hf t a βs] at h
 
 /-- **Consistency in the coin trial under first moments of the tilts, every dimension.** For a
 feature law `lam` with `t` in the interior of the closed convex hull of its support, a minimizer
@@ -220,13 +220,13 @@ moment of the features and no second moment of the population weight is assumed.
 theorem momentOrderInst_consistent_of_mgf [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ lam.support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective lam id t) Set.univ βs) {r : ℝ}
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective lam id t) Set.univ βs) {r : ℝ}
     (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r → Integrable (fun y => Real.exp (β ⬝ᵥ (y - t))) lam)
     {tn : ℕ → Fin p → ℝ} (htn : Tendsto tn atTop (𝓝 t)) (a : Bool) {c : ℝ} {d : Fin p → ℝ}
     (haff : ∀ x, f a x = c + d ⬝ᵥ x) :
-    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample lam f) a n ω)
-      (c + d ⬝ᵥ t) (sharpInstLaw lam f) := by
+    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample lam f) a n ω)
+      (c + d ⬝ᵥ t) (expInstLaw lam f) := by
   obtain ⟨H, hH, henv⟩ := exists_envelope_of_mgf (G := fun _ => (1 : ℝ)) (ν := lam) (f := id)
     (t := t) (fun _ => zero_le_one) hr (fun β hβ => by simpa only [one_mul, id] using hmgf β hβ)
   set K : ℝ := 1 + |c + d ⬝ᵥ t| + p * ‖d‖ with hK
@@ -322,22 +322,22 @@ weight `exp(β*(X - t))` has an infinite second moment (`integrable_sq_tilt_expM
 theorem momentOrderExpLaw_tendstoInMeasure_dualMinimizer {f : Bool → (Fin 1 → ℝ) → ℝ}
     (hf : ∀ a, Measurable (f a)) {t : ℝ} (ht : 0 < t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw f)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw f)
       (fun n ω => dualMinimizer fun i : Fin n =>
-        id (sharpInstSample momentOrderExpLaw f i ω).1 - tn n) atTop
+        id (expInstSample momentOrderExpLaw f i ω).1 - tn n) atTop
       (fun _ => featureLineVec (1 - 1 / t)) := by
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_sharpInst hf (mem_interior_momentOrderExpLaw ht)
-  have hcov : Measurable (sharpInstTrial momentOrderExpLaw f).obsOutcome :=
+  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_expInst hf (mem_interior_momentOrderExpLaw ht)
+  have hcov : Measurable (expInstTrial momentOrderExpLaw f).obsOutcome :=
     measurable_obsOutcome_bool measurable_snd ((hf true).comp measurable_fst)
       ((hf false).comp measurable_fst)
-  have hmin' : IsMinOn (sharpDualObjective ((sharpInstLaw momentOrderExpLaw f).map
-      (sharpInstSample momentOrderExpLaw f 0)) (fun z => id z.1) (featureLineVec t)) Set.univ
+  have hmin' : IsMinOn (extDualObjective ((expInstLaw momentOrderExpLaw f).map
+      (expInstSample momentOrderExpLaw f 0)) (fun z => id z.1) (featureLineVec t)) Set.univ
       (featureLineVec (1 - 1 / t)) := by
-    rw [map_sharpInstSample hf 0, sharpDualObjective_ipdLaw measurable_fst measurable_snd hcov
-      measurable_id _, sharpInstTrial_covLaw]
-    exact isMinOn_sharpDualObjective_momentOrderExpLaw ht
+    rw [map_expInstSample hf 0, extDualObjective_ipdLaw measurable_fst measurable_snd hcov
+      measurable_id _, expInstTrial_covLaw]
+    exact isMinOn_extDualObjective_momentOrderExpLaw ht
   have hr : (0 : ℝ) < 1 / (2 * t) := by positivity
-  refine (tendstoInMeasure_dualMinimizer_of_mgf (isIIDSample_sharpInstSample hf)
+  refine (tendstoInMeasure_dualMinimizer_of_mgf (isIIDSample_expInstSample hf)
     (f := fun z : (Fin 1 → ℝ) × Bool × ℝ => id z.1) (measurable_id.comp measurable_fst) hδ
     hmargin (tm := fun n _ => tn n)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
@@ -345,8 +345,8 @@ theorem momentOrderExpLaw_tendstoInMeasure_dualMinimizer {f : Bool → (Fin 1 �
   have hm : Measurable fun y : Fin 1 → ℝ => Real.exp (β ⬝ᵥ (y - featureLineVec t)) :=
     measurable_exp_dotProduct_sub measurable_id _ β
   simp only [id]
-  rw [map_sharpInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
-    sharpInstTrial_covLaw]
+  rw [map_expInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
+    expInstTrial_covLaw]
   refine integrable_exp_momentOrderExpLaw_of_le t ?_
   have h1 := apply_zero_le_of_norm_sub_le hβ
   have h2 : featureLineVec (1 - 1 / t) 0 = 1 - 1 / t := rfl
@@ -363,8 +363,8 @@ theorem momentOrderExpLaw_tendstoInMeasure_of_growth {f : Bool → (Fin 1 → �
     (hf : ∀ a, Measurable (f a)) {t : ℝ} (ht : 0 < t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) {C κ : ℝ} (hκ0 : 0 ≤ κ)
     (hκ : κ < 1 / t) (hgrowth : ∀ x, |f a x| ≤ C * Real.exp (κ * |x 0|)) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw f)
-      (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw f) a n ω)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw f)
+      (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw f) a n ω)
       atTop (fun _ =>
         (∫ y, Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) * f a y
           ∂momentOrderExpLaw) /
@@ -373,7 +373,7 @@ theorem momentOrderExpLaw_tendstoInMeasure_of_growth {f : Bool → (Fin 1 → �
   set r : ℝ := (1 / t - κ) / 2 with hr
   have hr0 : 0 < r := by rw [hr]; linarith
   refine momentOrderInst_tendstoInMeasure_of_mgf hf (mem_interior_momentOrderExpLaw ht)
-    (isMinOn_sharpDualObjective_momentOrderExpLaw ht) htn a hr0 fun β hβ => ?_
+    (isMinOn_extDualObjective_momentOrderExpLaw ht) htn a hr0 fun β hβ => ?_
   have hb := apply_zero_le_of_norm_sub_le hβ
   have hbs : featureLineVec (1 - 1 / t) 0 = 1 - 1 / t := rfl
   rw [hbs] at hb
@@ -429,8 +429,8 @@ theorem momentOrderExpLaw_tendstoInMeasure_of_linear {f : Bool → (Fin 1 → �
     (hf : ∀ a, Measurable (f a)) {t : ℝ} (ht : 0 < t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) {C : ℝ}
     (hlin : ∀ x, |f a x| ≤ C * (1 + |x 0|)) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw f)
-      (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw f) a n ω)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw f)
+      (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw f) a n ω)
       atTop (fun _ =>
         (∫ y, Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) * f a y
           ∂momentOrderExpLaw) /
@@ -461,8 +461,8 @@ theorem momentOrderExpLaw_tendstoInMeasure_of_bounded {f : Bool → (Fin 1 → �
     (hf : ∀ a, Measurable (f a)) {t : ℝ} (ht : 0 < t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) {C : ℝ}
     (hbd : ∀ x, |f a x| ≤ C) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw f)
-      (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw f) a n ω)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw f)
+      (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw f) a n ω)
       atTop (fun _ =>
         (∫ y, Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) * f a y
           ∂momentOrderExpLaw) /
@@ -476,20 +476,20 @@ standard exponential law with `Y(true) = 1 + 2X`, at targets `tₙ → t` with `
 arm mean of arm `true` is consistent for `1 + 2t`. For `t ≥ 2` the population weight has an
 infinite second moment (`integrable_sq_tilt_expMeasure_iff`) and the one sided hypothesis
 `E[exp(2 (1 + ε) β* (X - t))] < ∞` fails (`not_integrable_directional_momentOrderExpLaw`). -/
-theorem momentOrderExpLaw_consistent_sharpInstOutcome {t : ℝ} (ht : 0 < t)
+theorem momentOrderExpLaw_consistent_expInstOutcome {t : ℝ} (ht : 0 < t)
     {tn : ℕ → Fin 1 → ℝ} (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) :
     IsConsistent (fun n ω => sampleBalancedArmMean id (tn n)
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) (1 + 2 * t)
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) (1 + 2 * t)
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   have hr : (0 : ℝ) < 1 / (2 * t) := by positivity
-  have h := momentOrderInst_consistent_of_mgf measurable_sharpInstOutcome
-    (mem_interior_momentOrderExpLaw ht) (isMinOn_sharpDualObjective_momentOrderExpLaw ht) hr
+  have h := momentOrderInst_consistent_of_mgf measurable_expInstOutcome
+    (mem_interior_momentOrderExpLaw ht) (isMinOn_extDualObjective_momentOrderExpLaw ht) hr
     (fun β hβ => integrable_exp_momentOrderExpLaw_of_le t (by
       have h1 := apply_zero_le_of_norm_sub_le hβ
       have h2 : featureLineVec (1 - 1 / t) 0 = 1 - 1 / t := rfl
       have h3 : 1 / (2 * t) < 1 / t := by
         rw [div_lt_div_iff₀ (by positivity) ht]; linarith
-      linarith)) htn true sharpInstOutcome_true
+      linarith)) htn true expInstOutcome_true
   have hv : 1 + featureLineVec 2 ⬝ᵥ featureLineVec t = 1 + 2 * t := by
     simp [featureLineVec, dotProduct]
   rwa [hv] at h

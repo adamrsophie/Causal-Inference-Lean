@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpCommonLimit
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpCommonLimit
 public import CausalInference.PopulationAdjustment.WeightedMomentOrderSetting
 
 /-!
@@ -197,7 +197,7 @@ theorem commonLimit_reportedMoments_arm_of_isMinOn [IsProbabilityMeasure T.μ]
     [IsProbabilityMeasure P]
     (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
@@ -263,7 +263,7 @@ theorem commonLimit_reportedMoments_armMean_of_isMinOn [IsProbabilityMeasure T.�
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
@@ -302,7 +302,7 @@ theorem commonLimit_reportedMoments_unanchored_of_isMinOn [IsProbabilityMeasure 
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
@@ -342,7 +342,7 @@ theorem commonLimit_reportedMoments_anchored_of_isMinOn [IsProbabilityMeasure T.
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome
@@ -393,7 +393,7 @@ theorem commonLimit_reportedMoments_anchored_identity_of_isMinOn [IsProbabilityM
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hφ : Measurable φ)
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome

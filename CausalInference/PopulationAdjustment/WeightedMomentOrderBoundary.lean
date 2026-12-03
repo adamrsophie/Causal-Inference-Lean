@@ -116,7 +116,7 @@ theorem tendstoInMeasure_balancedRatio_of_mgf (hO : IsIIDSample O P) (hf : Measu
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {g h : 𝒪 → ℝ} (hg : Measurable g) (hh : Measurable h) {r : ℝ} (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r →
       Integrable (fun z => (1 + |g z| + |h z|) * Real.exp (β ⬝ᵥ (f z - t))) (P.map (O 0)))
@@ -191,7 +191,7 @@ theorem tendstoInMeasure_sampleBalancedArmMean_of_mgf (hO : IsIIDSample O P)
       δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
     {βs : Fin p → ℝ}
-    (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
+    (hmin : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
     (a : Bool) {r : ℝ} (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r → Integrable (fun z : 𝒳 × Bool × ℝ =>
       (1 + armIndObs a z * |z.2.2|) * Real.exp (β ⬝ᵥ (φ z.1 - t))) (P.map (O 0)))
@@ -287,7 +287,7 @@ the weighted ratio to an i.i.d. sample of `ν` at the fixed target `t`, where th
 the sample exactly. -/
 theorem integral_feature_mul_exp_eq_zero_of_mgf (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective ν f t) Set.univ βs) {r : ℝ}
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective ν f t) Set.univ βs) {r : ℝ}
     (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r → Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) ν)
     (k : Fin p) : ∫ z, (f z - t) k * Real.exp (βs ⬝ᵥ (f z - t)) ∂ν = 0 := by

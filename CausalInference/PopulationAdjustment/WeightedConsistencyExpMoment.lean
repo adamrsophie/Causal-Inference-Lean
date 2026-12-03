@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpDual
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpDual
 public import CausalInference.PopulationAdjustment.WeightedConsistencyGeneralTrial
 public import CausalInference.PopulationAdjustment.WeightedNormalityPopulation
 
@@ -29,14 +29,14 @@ makes the ratio bounded in probability. Measuring `β` in the `ℓ¹` norm inste
 the finiteness, with some room, of `E[exp(2 β*ᵀΔ)]`, which is the moment the variance of the
 weighted mean involves.
 
-**Bounded features.** For bounded features the minimizers of `sharpDualObjective` are exactly
-the population tilt `tiltMinimizer` (`isMinOn_sharpDualObjective_iff_eq_tiltMinimizer`), so the
+**Bounded features.** For bounded features the minimizers of `extDualObjective` are exactly
+the population tilt `tiltMinimizer` (`isMinOn_extDualObjective_iff_eq_tiltMinimizer`), so the
 minimizer used here extends that tilt to unbounded features.
 
 ## Main results
 
-* `sharpDualObjective_eq_ofReal_tiltObjective`,
-  `isMinOn_sharpDualObjective_iff_eq_tiltMinimizer`: the bounded case.
+* `extDualObjective_eq_ofReal_tiltObjective`,
+  `isMinOn_extDualObjective_iff_eq_tiltMinimizer`: the bounded case.
 * `balancingDispersionVanishes_of_isMinOn`: the weights disperse.
 * `sampleBalancedArmMean_isConsistent_of_isMinOn`: consistency under `κ > 2 p ‖β*‖`.
 * `sampleBalancedArmMean_isConsistent_of_interior_allOrders`: the interior condition with all
@@ -93,28 +93,28 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {p : ℕ} {ν : Measure (𝒳 × 
 
 /-- For bounded features the objective with values in `[0, ∞]` is the real objective
 `tiltObjective`. -/
-theorem sharpDualObjective_eq_ofReal_tiltObjective [IsFiniteMeasure ν] (hφ : Measurable φ)
+theorem extDualObjective_eq_ofReal_tiltObjective [IsFiniteMeasure ν] (hφ : Measurable φ)
     {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) (β : Fin p → ℝ) :
-    sharpDualObjective ν (fun z => φ z.1) t β = ENNReal.ofReal (tiltObjective ν φ t β) := by
+    extDualObjective ν (fun z => φ z.1) t β = ENNReal.ofReal (tiltObjective ν φ t β) := by
   have he : ∀ z : 𝒳 × Bool × ℝ, tiltWeight φ t 0 β z.1 = Real.exp (β ⬝ᵥ (φ z.1 - t)) :=
     fun z => by simp [tiltWeight]
   have hi : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (β ⬝ᵥ (φ z.1 - t))) ν := by
     simpa only [he] using integrable_tiltWeight_fst (ν := ν) hφ hB β
-  rw [sharpDualObjective_eq_ofReal hi, tiltObjective]
+  rw [extDualObjective_eq_ofReal hi, tiltObjective]
   simp only [he]
 
 /-- **The population tilt is the unique minimizer for bounded features.** Under bounded features
-and the margin condition, a parameter minimizes `sharpDualObjective` exactly when it is the
+and the margin condition, a parameter minimizes `extDualObjective` exactly when it is the
 population tilt `tiltMinimizer`. -/
-theorem isMinOn_sharpDualObjective_iff_eq_tiltMinimizer [IsProbabilityMeasure ν]
+theorem isMinOn_extDualObjective_iff_eq_tiltMinimizer [IsProbabilityMeasure ν]
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)})
     {β : Fin p → ℝ} :
-    IsMinOn (sharpDualObjective ν (fun z => φ z.1) t) Set.univ β ↔ β = tiltMinimizer ν φ t := by
-  have hmin0 : IsMinOn (sharpDualObjective ν (fun z => φ z.1) t) Set.univ
+    IsMinOn (extDualObjective ν (fun z => φ z.1) t) Set.univ β ↔ β = tiltMinimizer ν φ t := by
+  have hmin0 : IsMinOn (extDualObjective ν (fun z => φ z.1) t) Set.univ
       (tiltMinimizer ν φ t) := isMinOn_iff.2 fun γ _ => by
-    rw [sharpDualObjective_eq_ofReal_tiltObjective hφ hB,
-      sharpDualObjective_eq_ofReal_tiltObjective hφ hB]
+    rw [extDualObjective_eq_ofReal_tiltObjective hφ hB,
+      extDualObjective_eq_ofReal_tiltObjective hφ hB]
     exact ENNReal.ofReal_le_ofReal
       (isMinOn_iff.1 (isMinOn_tiltMinimizer hφ hB hδ hmargin) γ (Set.mem_univ _))
   have hf : Measurable fun z : 𝒳 × Bool × ℝ => φ z.1 := hφ.comp measurable_fst
@@ -124,7 +124,7 @@ theorem isMinOn_sharpDualObjective_iff_eq_tiltMinimizer [IsProbabilityMeasure ν
       (ae_of_all _ fun z => by
         rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
         exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (hB z.1) (by positivity)))
-  obtain ⟨β₀, -, huniq⟩ := existsUnique_isMinOn_sharpDualObjective hf hδ hmargin hexp
+  obtain ⟨β₀, -, huniq⟩ := existsUnique_isMinOn_extDualObjective hf hδ hmargin hexp
   exact ⟨fun h => (huniq β h).trans (huniq _ hmin0).symm, fun h => h ▸ hmin0⟩
 
 end Bounded
@@ -146,7 +146,7 @@ theorem balancingDispersionVanishes_of_isMinOn (hO : IsIIDSample O P)
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun z => Real.exp (κ * ‖f z - t‖)) (P.map (O 0)))
     (hκ : 2 * p * ‖βs‖ < κ) :
     BalancingDispersionVanishes P f t O tm := by
@@ -277,7 +277,7 @@ theorem sampleBalancedArmMean_isConsistent_of_isMinOn (hO : IsIIDSample O P)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 →
       δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)})
     {βs : Fin p → ℝ}
-    (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
+    (hmin : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (κ * ‖φ z.1 - t‖))
       (P.map (O 0))) (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -309,7 +309,7 @@ theorem sampleBalancedArmMean_isConsistent_of_isMinOn (hO : IsIIDSample O P)
 /-- **The interior condition with all exponential moments, as a corollary.** If `t` lies in the
 interior of the closed convex hull of the support of the law of `φ(X)` and
 `E[exp(κ ‖φ(X) - t‖)] < ∞` for every `κ`, the population dual minimizer `β*` exists
-(`existsUnique_isMinOn_sharpDualObjective`) and the moment of order `2 p ‖β*‖ + 1` gives the
+(`existsUnique_isMinOn_extDualObjective`) and the moment of order `2 p ‖β*‖ + 1` gives the
 consistency of the weighted arm mean at reported targets `tₙ → t`. -/
 theorem sampleBalancedArmMean_isConsistent_of_interior_allOrders (hO : IsIIDSample O P)
     (hOm : ∀ i, Measurable (O i)) {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
@@ -334,7 +334,7 @@ theorem sampleBalancedArmMean_isConsistent_of_interior_allOrders (hO : IsIIDSamp
     (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
   have hf : Measurable fun z : 𝒳 × Bool × ℝ => φ z.1 := hφ.comp measurable_fst
   obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map hf hint
-  obtain ⟨βs, hmin, -⟩ := existsUnique_isMinOn_sharpDualObjective hf hδ hmargin (hexp _)
+  obtain ⟨βs, hmin, -⟩ := existsUnique_isMinOn_extDualObjective hf hδ hmargin (hexp _)
   exact sampleBalancedArmMean_isConsistent_of_isMinOn hO hOm hφ hδ hmargin hmin
     (hexp (2 * p * ‖βs‖ + 1)) (by linarith) hW hWO hT htm hind a hq hres2 hreg hvar haff
 
@@ -349,15 +349,15 @@ variable {Ω₁ Ω 𝒳 𝒲 : Type*} [MeasurableSpace Ω₁] [MeasurableSpace �
   {O : ℕ → Ω → 𝒳 × Bool × ℝ}
 
 /-- The population dual objective of the records of a trial is that of its covariate law. -/
-theorem sharpDualObjective_ipdLaw (hX : Measurable T.X) (hA : Measurable T.A)
+theorem extDualObjective_ipdLaw (hX : Measurable T.X) (hA : Measurable T.A)
     (hYo : Measurable T.obsOutcome) {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) (t : Fin p → ℝ) :
-    sharpDualObjective T.ipdLaw (fun z : 𝒳 × Bool × ℝ => φ z.1) t =
-      sharpDualObjective T.covLaw φ t := by
+    extDualObjective T.ipdLaw (fun z : 𝒳 × Bool × ℝ => φ z.1) t =
+      extDualObjective T.covLaw φ t := by
   funext β
   have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
   have hm : Measurable fun x => ENNReal.ofReal (Real.exp (β ⬝ᵥ (φ x - t))) :=
     ENNReal.measurable_ofReal.comp (measurable_exp_dotProduct_sub hφ t β)
-  rw [sharpDualObjective, sharpDualObjective, Trial.ipdLaw, Population.covLaw,
+  rw [extDualObjective, extDualObjective, Trial.ipdLaw, Population.covLaw,
     lintegral_map (f := fun z : 𝒳 × Bool × ℝ => ENNReal.ofReal (Real.exp (β ⬝ᵥ (φ z.1 - t))))
       (hm.comp measurable_fst) hf, lintegral_map hm hX]
 
@@ -376,7 +376,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn (hX : Measurable T.X
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -416,8 +416,8 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn (hX : Measurable T.X
       hm1.comp measurable_fst
     rw [hlaw, Trial.ipdLaw, integrable_map_measure hm2.aestronglyMeasurable hf.aemeasurable]
     exact h1
-  have hmin' : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, sharpDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
+  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
+    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
   have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
     rw [Trial.ipdLaw, map_measureReal_apply hf
       (measurableSet_eq_fun measurable_snd.fst measurable_const)]

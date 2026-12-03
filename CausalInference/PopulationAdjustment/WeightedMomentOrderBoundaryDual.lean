@@ -236,7 +236,7 @@ theorem tendstoInMeasure_dualMinimizer_of_mgf (hO : IsIIDSample O P) (hf : Measu
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {r : ℝ} (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r →
       Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) (P.map (O 0))) :

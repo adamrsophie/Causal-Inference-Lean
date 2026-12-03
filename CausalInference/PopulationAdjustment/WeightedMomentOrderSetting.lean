@@ -5,8 +5,8 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpSetting
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpMoment
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpSetting
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpMoment
 
 /-!
 # The weighted estimator of a setting under one exponential moment
@@ -16,7 +16,7 @@ The composed consistency theorems for the trial of an anchored or unanchored set
 and for an index trial (`anchoredBalancedEstimate_isConsistent_identity_trial`,
 `unanchoredBalancedEstimate_isConsistent_trial`) assume `E[exp(κ ‖φ(X) - t‖)] < ∞` for every
 `κ`. Here one order suffices: `κ > 2 p ‖β*‖`, where `β*` is a minimizer of the population dual
-objective `E[exp(βᵀ(φ(X) - t))]` of the trial covariate law (`sharpDualObjective`).
+objective `E[exp(βᵀ(φ(X) - t))]` of the trial covariate law (`extDualObjective`).
 
 **What each side needs.**
 
@@ -28,14 +28,14 @@ objective `E[exp(βᵀ(φ(X) - t))]` of the trial covariate law (`sharpDualObjec
 * The target: integrable features with means `t`.
 
 **The all orders theorems are corollaries.** Under the interior condition and exponential moments
-of all orders the minimizer exists (`existsUnique_isMinOn_sharpDualObjective`) and the moment of
+of all orders the minimizer exists (`existsUnique_isMinOn_extDualObjective`) and the moment of
 order `2 p ‖β*‖ + 1` is one of the moments assumed
-(`exists_isMinOn_sharpDualObjective_of_allOrders`), so every theorem below applies.
+(`exists_isMinOn_extDualObjective_of_allOrders`), so every theorem below applies.
 
 ## Main results
 
-* `exists_isMinOn_sharpDualObjective_of_allOrders`: all orders give the hypotheses used here.
-* `isMinOn_sharpDualObjective_zero_of_integral_eq`: `β* = 0` when `t` is the feature mean.
+* `exists_isMinOn_extDualObjective_of_allOrders`: all orders give the hypotheses used here.
+* `isMinOn_extDualObjective_zero_of_integral_eq`: `β* = 0` when `t` is the feature mean.
 * `sampleBalancedArmMean_isConsistent_trial_armMean_of_isMinOn`: the limit is the target arm mean.
 * `unanchoredBalancedEstimate_isConsistent_trial_of_isMinOn`,
   `anchoredBalancedEstimate_isConsistent_identity_trial_of_isMinOn`: an index trial.
@@ -70,28 +70,28 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {p : ℕ}
 /-- **Exponential moments of all orders give the hypotheses of one order.** Under the interior
 condition at `t` for the law of `φ` and `E[exp(κ ‖φ - t‖)] < ∞` for every `κ`, the population
 dual objective has a minimizer `β*` and the moment of some order `κ > 2 p ‖β*‖` is finite. -/
-theorem exists_isMinOn_sharpDualObjective_of_allOrders {ν : Measure 𝒳} [IsProbabilityMeasure ν]
+theorem exists_isMinOn_extDualObjective_of_allOrders {ν : Measure 𝒳} [IsProbabilityMeasure ν]
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (ν.map φ).support))
     (hexp : ∀ κ : ℝ, Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) ν) :
-    ∃ βs, IsMinOn (sharpDualObjective ν φ t) Set.univ βs ∧
+    ∃ βs, IsMinOn (extDualObjective ν φ t) Set.univ βs ∧
       ∃ κ, Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) ν ∧ 2 * p * ‖βs‖ < κ := by
   obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map hφ hint
-  obtain ⟨βs, hmin, -⟩ := existsUnique_isMinOn_sharpDualObjective hφ hδ hmargin (hexp _)
+  obtain ⟨βs, hmin, -⟩ := existsUnique_isMinOn_extDualObjective hφ hδ hmargin (hexp _)
   exact ⟨βs, hmin, _, hexp (2 * p * ‖βs‖ + 1), by linarith⟩
 
 /-- **The target at the feature mean: the minimizer is zero.** If the features are integrable
 with means `t`, then `β* = 0` minimizes the population dual objective: by `exp u ≥ 1 + u`,
 `E[exp(βᵀ(φ - t))] ≥ 1 + βᵀ(E φ - t) = 1` when the tilt is integrable, and the objective is
 infinite otherwise. -/
-theorem isMinOn_sharpDualObjective_zero_of_integral_eq {ν : Measure 𝒳} [IsProbabilityMeasure ν]
+theorem isMinOn_extDualObjective_zero_of_integral_eq {ν : Measure 𝒳} [IsProbabilityMeasure ν]
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) (hi : ∀ k, Integrable (fun x => φ x k) ν)
     {t : Fin p → ℝ} (ht : ∀ k, ∫ x, φ x k ∂ν = t k) :
-    IsMinOn (sharpDualObjective ν φ t) Set.univ 0 := by
+    IsMinOn (extDualObjective ν φ t) Set.univ 0 := by
   refine isMinOn_iff.2 fun γ _ => ?_
-  rw [sharpDualObjective_zero]
+  rw [extDualObjective_zero]
   by_cases hγ : Integrable (fun x => Real.exp (γ ⬝ᵥ (φ x - t))) ν
-  · rw [sharpDualObjective_eq_ofReal hγ, ← ENNReal.ofReal_one]
+  · rw [extDualObjective_eq_ofReal hγ, ← ENNReal.ofReal_one]
     refine ENNReal.ofReal_le_ofReal ?_
     have haff : Integrable (fun x => (1 - γ ⬝ᵥ t) + γ ⬝ᵥ φ x) ν :=
       (integrable_const _).add (integrable_finsetSum _ fun k _ => (hi k).const_mul (γ k))
@@ -102,9 +102,9 @@ theorem isMinOn_sharpDualObjective_zero_of_integral_eq {ν : Measure 𝒳} [IsPr
     have := Real.add_one_le_exp (γ ⬝ᵥ (φ x - t))
     rw [dotProduct_sub] at this ⊢
     linarith
-  · have : sharpDualObjective ν φ t γ = ⊤ := by
+  · have : extDualObjective ν φ t γ = ⊤ := by
       by_contra h
-      exact hγ (integrable_of_sharpDualObjective_ne_top hφ h)
+      exact hγ (integrable_of_extDualObjective_ne_top hφ h)
     rw [this]
     exact le_top
 
@@ -131,7 +131,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_armMean_of_isMinOn {Ω' ι : Ty
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -169,7 +169,7 @@ theorem unanchoredBalancedEstimate_isConsistent_trial_of_isMinOn {Ω₂ Ω₃ ι
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -213,7 +213,7 @@ theorem anchoredBalancedEstimate_isConsistent_identity_trial_of_isMinOn {Ω₂ �
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -304,7 +304,7 @@ theorem anchoredWeightedEstimate_isConsistent_setting_of_isMinOn
     (hlaw : P.map (R 0) = S.ipdTrial.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (S.ipdTrial.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective S.ipdTrial.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective S.ipdTrial.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) S.ipdTrial.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWR : IndepFun W (fun ω k => R k ω) P)
@@ -368,7 +368,7 @@ theorem unanchoredWeightedEstimate_isConsistent_setting_of_isMinOn
     (hlaw : P.map (R 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖φ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWR : IndepFun W (fun ω k => R k ω) P)

@@ -347,9 +347,9 @@ theorem logitBridgeDiffer_tiltMinimizer :
     exact (Measure.isProbabilityMeasure_map_iff (measurable_of_finite _).aemeasurable).2
       inferInstance
   refine tiltMinimizer_eq_of_balance (measurable_of_finite _) logitBridgeDiffer_bound
-    (by norm_num : (0 : ℝ) < 1 / 3) (commonLimitFollowUp_margin_ipdLaw hT
+    (by norm_num : (0 : ℝ) < 1 / 3) (commonLimit_margin_ipdLaw hT
       (measurable_of_finite _) logitBridgeDiffer_margin) fun j => ?_
-  rw [commonLimitFollowUp_integral_ipdLaw_fst hT
+  rw [commonLimit_integral_ipdLaw_fst hT
     (f := fun x => tiltWeight logitBridgeDifferFeature 0 0 0 x *
       (logitBridgeDifferFeature x j - (0 : Fin 1 → ℝ) j)) (measurable_of_finite _),
     logitBridgeTrial_covLaw, integral_logitBridgeCovLaw]
@@ -358,10 +358,10 @@ theorem logitBridgeDiffer_tiltMinimizer :
 
 /-- Averages under the tilted law of the three valued example are trial averages. -/
 theorem logitBridgeDiffer_integral_tilted (f : Fin 3 → ℝ) :
-    ∫ x, f x ∂commonLimitFollowUpTilted (logitBridgeTrial logitBridgeDifferK)
+    ∫ x, f x ∂commonLimitTilted (logitBridgeTrial logitBridgeDifferK)
       logitBridgeDifferFeature 0 = (f 0 + f 1 + f 2) / 3 := by
-  rw [commonLimitFollowUp_integral_tiltedCovLaw (measurable_of_finite _)]
-  simp only [commonLimitFollowUpTilt, logitBridgeDiffer_tiltMinimizer, logitBridgeTrial_covLaw,
+  rw [commonLimit_integral_tiltedCovLaw (measurable_of_finite _)]
+  simp only [commonLimitTilt, logitBridgeDiffer_tiltMinimizer, logitBridgeTrial_covLaw,
     integral_logitBridgeCovLaw]
   simp [tiltWeight]
   ring
@@ -404,7 +404,7 @@ theorem logitBridgeDiffer_limits :
         logit (sampleBalancedArmMean logitBridgeDifferFeature 0
           (fun i ω => commonLimitReassoc (logitBridgeSample logitBridgeDifferK i ω)) false n ω))
       atTop (fun _ => Real.log (43 / 17)) ∧
-    ∫ x, logitBridgeDifferFeature x 0 ∂commonLimitFollowUpTilted
+    ∫ x, logitBridgeDifferFeature x 0 ∂commonLimitTilted
       (logitBridgeTrial logitBridgeDifferK) logitBridgeDifferFeature 0 = 0 ∧
     ∫ x, logitBridgeDifferFeature x 0 ∂logitBridgeDifferTarget.covLaw = 0 ∧
     Real.log 3 ≠ Real.log (43 / 17) := by
@@ -440,7 +440,7 @@ theorem logitBridgeDiffer_limits :
       show ((logitBridgeDifferK false 1 : ℕ) : ℝ) / 20 = 1 / 2 by norm_num [logitBridgeDifferK],
       logit_half, logit_div (by norm_num) (by norm_num)]
     norm_num
-  have hWv : linkMarginal logit ((commonLimitFollowUpTilted (logitBridgeTrial logitBridgeDifferK)
+  have hWv : linkMarginal logit ((commonLimitTilted (logitBridgeTrial logitBridgeDifferK)
       logitBridgeDifferFeature 0).map logitBridgeDifferFeature)
       (logitBridgeModel.surface Real.sigmoid 0 false)
       (logitBridgeModel.surface Real.sigmoid 0 true) = Real.log (43 / 17) := by

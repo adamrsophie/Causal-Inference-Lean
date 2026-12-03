@@ -171,23 +171,23 @@ targets `tₙ → t` is consistent for `c + dᵀt`. -/
 theorem momentOrderInst_consistent_of_isMinOn_oneSided [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ lam.support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective lam id t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective lam id t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun y => Real.exp (s * ‖y - t‖)) lam)
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun y => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (y - t)))) lam)
     {tn : ℕ → Fin p → ℝ} (htn : Tendsto tn atTop (𝓝 t)) (a : Bool) {c : ℝ} {d : Fin p → ℝ}
     (haff : ∀ x, f a x = c + d ⬝ᵥ x) :
-    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample lam f) a n ω)
-      (c + d ⬝ᵥ t) (sharpInstLaw lam f) := by
+    IsConsistent (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample lam f) a n ω)
+      (c + d ⬝ᵥ t) (expInstLaw lam f) := by
   have hfi : Integrable (f a) lam := by
     rw [show f a = fun x => c + d ⬝ᵥ x from funext haff]
     exact integrable_affine_of_integrable_exp_pos hs hexp c d
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses hf a hfi
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses hf a hfi
   exact sampleBalancedArmMean_isConsistent_trial_of_isMinOn_oneSided hX hA hYo a hYa hrand
-    (isIIDSample_sharpInstSample hf) (measurable_sharpInstSample hf) (map_sharpInstSample hf 0)
-    measurable_id (t := t) (by rw [Measure.map_id, sharpInstTrial_covLaw]; exact hint)
-    (by rw [sharpInstTrial_covLaw]; exact hmin) hs (by rw [sharpInstTrial_covLaw]; exact hexp)
-    hε (by rw [sharpInstTrial_covLaw]; exact hdir)
+    (isIIDSample_expInstSample hf) (measurable_expInstSample hf) (map_expInstSample hf 0)
+    measurable_id (t := t) (by rw [Measure.map_id, expInstTrial_covLaw]; exact hint)
+    (by rw [expInstTrial_covLaw]; exact hmin) hs (by rw [expInstTrial_covLaw]; exact hexp)
+    hε (by rw [expInstTrial_covLaw]; exact hdir)
     (W := fun _ => ()) measurable_const
     (indepFun_const_left _ _) (G := fun n _ => tn n) (fun _ => measurable_const)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
@@ -242,12 +242,12 @@ reported targets are `tₙ → t`. The weighted arm mean of arm `true` converges
 theorem momentOrderInst_oneSided_consistent {t : ℝ} (ht0 : 0 < t) (ht2 : t < 2)
     {tn : ℕ → Fin 1 → ℝ} (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) :
     IsConsistent (fun n ω => sampleBalancedArmMean id (tn n)
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) (1 + 2 * t)
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) (1 + 2 * t)
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hexp, ε, hε, hdir⟩ := oneSided_hypotheses_momentOrderExpLaw ht0 ht2
-  have h := momentOrderInst_consistent_of_isMinOn_oneSided measurable_sharpInstOutcome
-    (mem_interior_momentOrderExpLaw ht0) (isMinOn_sharpDualObjective_momentOrderExpLaw ht0)
-    (by norm_num) hexp hε hdir htn true sharpInstOutcome_true
+  have h := momentOrderInst_consistent_of_isMinOn_oneSided measurable_expInstOutcome
+    (mem_interior_momentOrderExpLaw ht0) (isMinOn_extDualObjective_momentOrderExpLaw ht0)
+    (by norm_num) hexp hε hdir htn true expInstOutcome_true
   have hv : 1 + featureLineVec 2 ⬝ᵥ featureLineVec t = 1 + 2 * t := by
     simp [featureLineVec, dotProduct]
   rw [hv] at h
@@ -270,8 +270,8 @@ theorem not_exists_order_directional_momentOrderExpLaw_one_third :
 theorem momentOrderInst_oneSided_one_third :
     IsConsistent (fun n ω => sampleBalancedArmMean id
       (featureLineVec (1 / 3 + 1 / ((n : ℝ) + 1)))
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) (5 / 3)
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) (5 / 3)
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   have htn : Tendsto (fun n : ℕ => featureLineVec (1 / 3 + 1 / ((n : ℝ) + 1))) atTop
       (𝓝 (featureLineVec (1 / 3))) := tendsto_pi_nhds.2 fun _ => by
     simpa [featureLineVec] using

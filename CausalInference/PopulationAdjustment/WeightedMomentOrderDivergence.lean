@@ -78,11 +78,11 @@ outcome `f` is at most that with `f'`, at every sample. -/
 theorem sampleBalancedArmMean_le_of_outcome_le {lam : Measure (Fin p → ℝ)}
     {f f' : Bool → (Fin p → ℝ) → ℝ} (a : Bool) (h : ∀ x, f a x ≤ f' a x)
     (s : Fin p → ℝ) (n : ℕ) (ω : ℕ → (Fin p → ℝ) × Bool) :
-    sampleBalancedArmMean id s (sharpInstSample lam f) a n ω ≤
-      sampleBalancedArmMean id s (sharpInstSample lam f') a n ω := by
+    sampleBalancedArmMean id s (expInstSample lam f) a n ω ≤
+      sampleBalancedArmMean id s (expInstSample lam f') a n ω := by
   unfold sampleBalancedArmMean
   refine weightedArmMean_le_of_le (fun i => balancingWeights_nonneg _ i) _ a fun i hi => ?_
-  simp only [sharpInstSample, sharpInstRecord, Trial.obsOutcome, sharpInstTrial] at hi ⊢
+  simp only [expInstSample, expInstRecord, Trial.obsOutcome, expInstTrial] at hi ⊢
   rw [hi]
   exact h _
 
@@ -157,8 +157,8 @@ theorem momentOrderExpLaw_tendsto_measure_sampleBalancedArmMean_le
     (h0 : ∀ x, 0 ≤ f a x)
     (hni : ¬ Integrable (fun y => Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ
       (y - featureLineVec t)) * f a y) momentOrderExpLaw) (K : ℝ) :
-    Tendsto (fun n => sharpInstLaw momentOrderExpLaw f
-      {ω | sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw f) a n ω ≤ K})
+    Tendsto (fun n => expInstLaw momentOrderExpLaw f
+      {ω | sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw f) a n ω ≤ K})
       atTop (𝓝 0) := by
   set w : (Fin 1 → ℝ) → ℝ := fun y =>
     Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) with hw
@@ -185,7 +185,7 @@ theorem momentOrderExpLaw_tendsto_measure_sampleBalancedArmMean_le
     (f' := f) a (fun x => min_le_left _ _) (tn n) n ω
   rw [Real.dist_eq, abs_sub_comm]
   refine le_trans ?_ (le_abs_self _)
-  change 1 ≤ L - sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw fN) a n ω
+  change 1 ≤ L - sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw fN) a n ω
   linarith
 
 /-- The product of the population weight with `exp(y / t)` is `e exp(1 (y - t))`. -/
@@ -229,8 +229,8 @@ theorem momentOrderExpLaw_tendsto_measure_sampleBalancedArmMean_le_of_growth
     {f : Bool → (Fin 1 → ℝ) → ℝ} (hf : ∀ b, Measurable (f b)) {t : ℝ} (ht : 0 < t)
     {tn : ℕ → Fin 1 → ℝ} (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) {c : ℝ}
     (hc : 0 < c) (hg : ∀ x, c * Real.exp (x 0 / t) ≤ f a x) (K : ℝ) :
-    Tendsto (fun n => sharpInstLaw momentOrderExpLaw f
-      {ω | sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw f) a n ω ≤ K})
+    Tendsto (fun n => expInstLaw momentOrderExpLaw f
+      {ω | sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw f) a n ω ≤ K})
       atTop (𝓝 0) :=
   momentOrderExpLaw_tendsto_measure_sampleBalancedArmMean_le hf ht htn a
     (fun x => (mul_pos hc (Real.exp_pos _)).le.trans (hg x))
@@ -261,8 +261,8 @@ of either arm converges in probability to `1 / (1 - κ t)`. -/
 theorem momentOrderExpLaw_exp_outcome_tendstoInMeasure {t : ℝ} (ht : 0 < t) {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ : κ < 1 / t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw (expOutcome κ))
-      (fun n ω => sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw
+    TendstoInMeasure (expInstLaw momentOrderExpLaw (expOutcome κ))
+      (fun n ω => sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw
         (expOutcome κ)) a n ω) atTop (fun _ => 1 / (1 - κ * t)) := by
   have h := momentOrderExpLaw_tendstoInMeasure_of_growth (measurable_expOutcome κ) ht htn a hκ0
     hκ (C := 1) fun x => by
@@ -302,8 +302,8 @@ theorem momentOrderExpLaw_exp_outcome_diverges {t : ℝ} (ht : 0 < t) {κ : ℝ}
     {tn : ℕ → Fin 1 → ℝ} (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) (K : ℝ) :
     ¬ Integrable (fun y => Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ
         (y - featureLineVec t)) * expOutcome κ a y) momentOrderExpLaw ∧
-      Tendsto (fun n => sharpInstLaw momentOrderExpLaw (expOutcome κ)
-        {ω | sampleBalancedArmMean id (tn n) (sharpInstSample momentOrderExpLaw (expOutcome κ))
+      Tendsto (fun n => expInstLaw momentOrderExpLaw (expOutcome κ)
+        {ω | sampleBalancedArmMean id (tn n) (expInstSample momentOrderExpLaw (expOutcome κ))
           a n ω ≤ K}) atTop (𝓝 0) := by
   have hni : ¬ Integrable (fun y => Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ
       (y - featureLineVec t)) * expOutcome κ a y) momentOrderExpLaw := by

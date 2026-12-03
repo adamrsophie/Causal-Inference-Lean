@@ -36,12 +36,12 @@ public import CausalInference.PopulationAdjustment.WeightedMomentOrderBoundaryNo
 **A law with the directional moment and without a norm moment.** The feature `X = -E²` with
 probability `1/2` and `X = 1` with probability `1/2`, `E` standard exponential
 (`heavyLeftLaw`), at the target `t = E[X e^X] / E[e^X]` (`heavyLeftTarget`, `t < 1`). Its
-population dual minimizer is `β* = 1` (`isMinOn_sharpDualObjective_heavyLeftLaw`, by
-`isMinOn_sharpDualObjective_of_balance`), the directional moment holds for every `ε > 0`
+population dual minimizer is `β* = 1` (`isMinOn_extDualObjective_heavyLeftLaw`, by
+`isMinOn_extDualObjective_of_balance`), the directional moment holds for every `ε > 0`
 (`integrable_directional_heavyLeftLaw`), and `E[exp(s |X - t|)] = ∞` for every `s > 0`
 (`not_integrable_exp_norm_heavyLeftLaw`). The weighted arm mean of the coin trial over this law
 with `Y(true) = 1 + 2X` is consistent for `1 + 2t`
-(`heavyLeftLaw_consistent_sharpInstOutcome`, by `momentOrderInst_consistent_of_directional_line`).
+(`heavyLeftLaw_consistent_expInstOutcome`, by `momentOrderInst_consistent_of_directional_line`).
 
 ## Main results
 
@@ -54,8 +54,8 @@ with `Y(true) = 1 + 2X` is consistent for `1 + 2t`
   `momentOrderExpLaw_two_influence`, `momentOrderExpLaw_two_balance`,
   `momentOrderExpLaw_norm_of_mgf`.
 * `heavyLeftLaw`, `heavyLeftTarget`, `heavyLeftTarget_lt_one`, `mem_interior_heavyLeftLaw`,
-  `isMinOn_sharpDualObjective_heavyLeftLaw`, `integrable_directional_heavyLeftLaw`,
-  `not_integrable_exp_norm_heavyLeftLaw`, `heavyLeftLaw_consistent_sharpInstOutcome`.
+  `isMinOn_extDualObjective_heavyLeftLaw`, `integrable_directional_heavyLeftLaw`,
+  `not_integrable_exp_norm_heavyLeftLaw`, `heavyLeftLaw_consistent_expInstOutcome`.
 -/
 
 @[expose] public section
@@ -81,24 +81,24 @@ theorem tendsto_featureLineVec_add_inv (t : ℝ) :
 
 /-- **The dual minimizer at `t = 2`** converges in probability to `β* = 1/2`. -/
 theorem momentOrderExpLaw_two_dualMinimizer :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n ω => dualMinimizer fun i : Fin n =>
-        id (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).1 -
+        id (expInstSample momentOrderExpLaw expInstOutcome i ω).1 -
           featureLineVec (2 + 1 / ((n : ℝ) + 1))) atTop
       (fun _ => featureLineVec (1 / 2)) := by
-  have h := momentOrderExpLaw_tendstoInMeasure_dualMinimizer measurable_sharpInstOutcome
+  have h := momentOrderExpLaw_tendstoInMeasure_dualMinimizer measurable_expInstOutcome
     (by norm_num : (0 : ℝ) < 2) (tendsto_featureLineVec_add_inv 2)
   norm_num at h ⊢
   exact h
 
 /-- **The dual minimizer at `t = 3`** converges in probability to `β* = 2/3`. -/
 theorem momentOrderExpLaw_three_dualMinimizer :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n ω => dualMinimizer fun i : Fin n =>
-        id (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).1 -
+        id (expInstSample momentOrderExpLaw expInstOutcome i ω).1 -
           featureLineVec (3 + 1 / ((n : ℝ) + 1))) atTop
       (fun _ => featureLineVec (2 / 3)) := by
-  have h := momentOrderExpLaw_tendstoInMeasure_dualMinimizer measurable_sharpInstOutcome
+  have h := momentOrderExpLaw_tendstoInMeasure_dualMinimizer measurable_expInstOutcome
     (by norm_num : (0 : ℝ) < 3) (tendsto_featureLineVec_add_inv 3)
   norm_num at h ⊢
   exact h
@@ -107,9 +107,9 @@ theorem momentOrderExpLaw_three_dualMinimizer :
 probability to `5`. -/
 theorem momentOrderExpLaw_two_consistent :
     IsConsistent (fun n ω => sampleBalancedArmMean id (featureLineVec (2 + 1 / ((n : ℝ) + 1)))
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 5
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
-  have h := momentOrderExpLaw_consistent_sharpInstOutcome (by norm_num : (0 : ℝ) < 2)
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 5
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
+  have h := momentOrderExpLaw_consistent_expInstOutcome (by norm_num : (0 : ℝ) < 2)
     (tendsto_featureLineVec_add_inv 2)
   rwa [show (1 : ℝ) + 2 * 2 = 5 by norm_num] at h
 
@@ -117,9 +117,9 @@ theorem momentOrderExpLaw_two_consistent :
 probability to `7`. -/
 theorem momentOrderExpLaw_three_consistent :
     IsConsistent (fun n ω => sampleBalancedArmMean id (featureLineVec (3 + 1 / ((n : ℝ) + 1)))
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 7
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
-  have h := momentOrderExpLaw_consistent_sharpInstOutcome (by norm_num : (0 : ℝ) < 3)
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 7
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
+  have h := momentOrderExpLaw_consistent_expInstOutcome (by norm_num : (0 : ℝ) < 3)
     (tendsto_featureLineVec_add_inv 3)
   rwa [show (1 : ℝ) + 2 * 3 = 7 by norm_num] at h
 
@@ -145,9 +145,9 @@ exponential law with `Y(a) = exp(-X)` for both arms, at targets `tₙ → t` wit
 weighted arm mean of each arm converges in probability to `1/(t + 1)`. -/
 theorem momentOrderExpLaw_tendstoInMeasure_expNeg {t : ℝ} (ht : 0 < t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
+    TendstoInMeasure (expInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
       (fun n ω => sampleBalancedArmMean id (tn n)
-        (sharpInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
+        (expInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
       (fun _ => 1 / (t + 1)) := by
   have hf : ∀ a : Bool, Measurable fun x : Fin 1 → ℝ => Real.exp (-x 0) := fun _ => by fun_prop
   have hdot : ∀ (γ y : Fin 1 → ℝ), γ ⬝ᵥ (y - featureLineVec t) = γ 0 * (y 0 - t) :=
@@ -155,7 +155,7 @@ theorem momentOrderExpLaw_tendstoInMeasure_expNeg {t : ℝ} (ht : 0 < t) {tn : �
   have hr : (0 : ℝ) < 1 / (2 * t) := by positivity
   have h3 : 1 / (2 * t) < 1 / t := by rw [div_lt_div_iff₀ (by positivity) ht]; linarith
   have h := momentOrderInst_tendstoInMeasure_of_mgf hf (mem_interior_momentOrderExpLaw ht)
-    (isMinOn_sharpDualObjective_momentOrderExpLaw ht) htn a hr fun β hβ => by
+    (isMinOn_extDualObjective_momentOrderExpLaw ht) htn a hr fun β hβ => by
       have h1 := apply_zero_le_of_norm_sub_le hβ
       have h2 : featureLineVec (1 - 1 / t) 0 = 1 - 1 / t := rfl
       have i0 := integrable_exp_momentOrderExpLaw_of_le t (β := β) (by linarith)
@@ -197,9 +197,9 @@ theorem momentOrderExpLaw_tendstoInMeasure_expNeg {t : ℝ} (ht : 0 < t) {tn : �
 /-- **The bounded outcome at `t = 2`**: the weighted arm mean converges in probability to
 `1/3`. -/
 theorem momentOrderExpLaw_two_expNeg (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
+    TendstoInMeasure (expInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
       (fun (n : ℕ) ω => sampleBalancedArmMean id (featureLineVec (2 + 1 / ((n : ℝ) + 1)))
-        (sharpInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
+        (expInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
       (fun _ => 1 / 3) := by
   have h := momentOrderExpLaw_tendstoInMeasure_expNeg (by norm_num : (0 : ℝ) < 2)
     (tendsto_featureLineVec_add_inv 2) a
@@ -209,9 +209,9 @@ theorem momentOrderExpLaw_two_expNeg (a : Bool) :
 /-- **The bounded outcome at `t = 3`**: the weighted arm mean converges in probability to
 `1/4`. -/
 theorem momentOrderExpLaw_three_expNeg (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
+    TendstoInMeasure (expInstLaw momentOrderExpLaw fun _ x => Real.exp (-x 0))
       (fun (n : ℕ) ω => sampleBalancedArmMean id (featureLineVec (3 + 1 / ((n : ℝ) + 1)))
-        (sharpInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
+        (expInstSample momentOrderExpLaw fun _ x => Real.exp (-x 0)) a n ω) atTop
       (fun _ => 1 / 4) := by
   have h := momentOrderExpLaw_tendstoInMeasure_expNeg (by norm_num : (0 : ℝ) < 3)
     (tendsto_featureLineVec_add_inv 3) a
@@ -233,12 +233,12 @@ theorem eq_of_tendstoInMeasure_two {Ω : Type*} [MeasurableSpace Ω] {P : Measur
 `E[Y w*] / E[w*]` given by `momentOrderExpLaw_tendstoInMeasure_of_linear` equals `5`. -/
 theorem momentOrderExpLaw_two_linear :
     (∫ y, Real.exp (featureLineVec (1 - 1 / 2) ⬝ᵥ (y - featureLineVec 2)) *
-        sharpInstOutcome true y ∂momentOrderExpLaw) /
+        expInstOutcome true y ∂momentOrderExpLaw) /
       ∫ y, Real.exp (featureLineVec (1 - 1 / 2) ⬝ᵥ (y - featureLineVec 2)) ∂momentOrderExpLaw =
       5 := by
-  have h := momentOrderExpLaw_tendstoInMeasure_of_linear measurable_sharpInstOutcome
+  have h := momentOrderExpLaw_tendstoInMeasure_of_linear measurable_expInstOutcome
     (by norm_num : (0 : ℝ) < 2) (tendsto_featureLineVec_add_inv 2) true (C := 3) fun x => by
-      simp only [sharpInstOutcome, ite_true]
+      simp only [expInstOutcome, ite_true]
       have := abs_add_le 1 (2 * x 0)
       rw [abs_mul, abs_two, abs_one] at this
       nlinarith [abs_nonneg (x 0)]
@@ -248,9 +248,9 @@ theorem momentOrderExpLaw_two_linear :
 `momentOrderExpLaw_tendstoInMeasure_of_bounded` equals `1`, and the weighted arm mean converges in
 probability to `1`. -/
 theorem momentOrderExpLaw_three_bounded (a : Bool) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw fun _ _ => 1)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw fun _ _ => 1)
       (fun (n : ℕ) ω => sampleBalancedArmMean id (featureLineVec (3 + 1 / ((n : ℝ) + 1)))
-        (sharpInstSample momentOrderExpLaw fun _ _ => 1) a n ω) atTop (fun _ => 1) := by
+        (expInstSample momentOrderExpLaw fun _ _ => 1) a n ω) atTop (fun _ => 1) := by
   have h := momentOrderExpLaw_tendstoInMeasure_of_bounded (f := fun _ _ => (1 : ℝ))
     (fun _ => measurable_const) (by norm_num : (0 : ℝ) < 3) (tendsto_featureLineVec_add_inv 3) a
     (C := 1) fun _ => by norm_num
@@ -267,20 +267,20 @@ theorem momentOrderExpLaw_three_bounded (a : Bool) :
 
 /-- **The effective sample size fraction at `t = 2`** tends to zero in probability. -/
 theorem momentOrderExpLaw_two_ess :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n ω => ess (balancingWeights fun j : Fin n =>
-        id (sharpInstSample momentOrderExpLaw sharpInstOutcome j ω).1 -
+        id (expInstSample momentOrderExpLaw expInstOutcome j ω).1 -
           featureLineVec (2 + 1 / ((n : ℝ) + 1))) / n) atTop (fun _ => 0) :=
-  momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero measurable_sharpInstOutcome le_rfl
+  momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero measurable_expInstOutcome le_rfl
     (tendsto_featureLineVec_add_inv 2)
 
 /-- **The effective sample size fraction at `t = 3`** tends to zero in probability. -/
 theorem momentOrderExpLaw_three_ess :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n ω => ess (balancingWeights fun j : Fin n =>
-        id (sharpInstSample momentOrderExpLaw sharpInstOutcome j ω).1 -
+        id (expInstSample momentOrderExpLaw expInstOutcome j ω).1 -
           featureLineVec (3 + 1 / ((n : ℝ) + 1))) / n) atTop (fun _ => 0) :=
-  momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero measurable_sharpInstOutcome
+  momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero measurable_expInstOutcome
     (by norm_num) (tendsto_featureLineVec_add_inv 3)
 
 /-- **Infinite variance at `t = 2`**: with `w* = exp((X - 2)/2)`, the function
@@ -289,8 +289,8 @@ theorem momentOrderExpLaw_two_influence :
     ¬ Integrable (fun z : (Fin 1 → ℝ) × Bool × ℝ =>
       (Real.exp (featureLineVec (1 / 2) ⬝ᵥ (z.1 - featureLineVec 2)) *
         (armIndObs true z * (z.2.2 - 5) - 2 * (z.1 0 - 2))) ^ 2)
-      ((sharpInstLaw momentOrderExpLaw sharpInstOutcome).map
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome 0)) := by
+      ((expInstLaw momentOrderExpLaw expInstOutcome).map
+        (expInstSample momentOrderExpLaw expInstOutcome 0)) := by
   have h := not_integrable_sq_influence_momentOrderExpLaw (le_refl (2 : ℝ)) 5 2
   rwa [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at h
 
@@ -303,7 +303,7 @@ theorem momentOrderExpLaw_two_balance :
   have hi := mem_interior_momentOrderExpLaw ht
   obtain ⟨δ, hδ, hmargin⟩ := exists_margin_of_mem_interior_map (ν := momentOrderExpLaw)
     (t := featureLineVec 2) measurable_id (by rw [Measure.map_id]; exact hi)
-  have hmin := isMinOn_sharpDualObjective_momentOrderExpLaw ht
+  have hmin := isMinOn_extDualObjective_momentOrderExpLaw ht
   rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at hmin
   have h := integral_feature_mul_exp_eq_zero_of_mgf (f := id) measurable_id hδ hmargin hmin
     (by norm_num : (0 : ℝ) < 1 / 4) (fun β hβ => integrable_exp_momentOrderExpLaw_of_le 2 (by
@@ -478,8 +478,8 @@ theorem featureLineVec_one_dotProduct (y : Fin 1 → ℝ) (t : ℝ) :
   simp [dotProduct, featureLineVec]
 
 /-- **The population dual minimizer of the heavy left law is `β* = 1`.** -/
-theorem isMinOn_sharpDualObjective_heavyLeftLaw :
-    IsMinOn (sharpDualObjective heavyLeftLaw id (featureLineVec heavyLeftTarget)) Set.univ
+theorem isMinOn_extDualObjective_heavyLeftLaw :
+    IsMinOn (extDualObjective heavyLeftLaw id (featureLineVec heavyLeftTarget)) Set.univ
       (featureLineVec 1) := by
   set t := heavyLeftTarget with ht
   have hw : Integrable (fun y : Fin 1 → ℝ =>
@@ -492,7 +492,7 @@ theorem isMinOn_sharpDualObjective_heavyLeftLaw :
     simp only [id, featureLineVec_one_dotProduct]
     exact integrable_heavyLeftLaw_of_bound (by fun_prop) _ fun y hy =>
       abs_mul_exp_le_of_le (U := 1 - t) (by change y 0 - t ≤ 1 - t; linarith)
-  refine isMinOn_sharpDualObjective_of_balance measurable_id hw
+  refine isMinOn_extDualObjective_of_balance measurable_id hw
     (fun k => by obtain rfl : k = 0 := Subsingleton.elim _ _; exact hk0) fun k => ?_
   obtain rfl : k = 0 := Subsingleton.elim _ _
   simp only [id, featureLineVec_one_dotProduct]
@@ -552,16 +552,16 @@ theorem not_integrable_exp_norm_heavyLeftLaw (t : ℝ) {s : ℝ} (hs : 0 < s) :
 /-- **Consistency on the heavy left law.** In the coin trial over the heavy left law with
 `Y(true) = 1 + 2X` at the target `t = heavyLeftTarget`, the weighted arm mean of arm `true` is
 consistent for `1 + 2t`, although `E[exp(s |X - t|)] = ∞` for every `s > 0`. -/
-theorem heavyLeftLaw_consistent_sharpInstOutcome :
+theorem heavyLeftLaw_consistent_expInstOutcome :
     IsConsistent (fun n ω => sampleBalancedArmMean id (featureLineVec heavyLeftTarget)
-      (sharpInstSample heavyLeftLaw sharpInstOutcome) true n ω) (1 + 2 * heavyLeftTarget)
-      (sharpInstLaw heavyLeftLaw sharpInstOutcome) := by
+      (expInstSample heavyLeftLaw expInstOutcome) true n ω) (1 + 2 * heavyLeftTarget)
+      (expInstLaw heavyLeftLaw expInstOutcome) := by
   have hβ : featureLineVec 1 ≠ 0 := fun h => by
     have := congrFun h 0
     simp [featureLineVec] at this
-  have h := momentOrderInst_consistent_of_directional_line measurable_sharpInstOutcome
-    mem_interior_heavyLeftLaw isMinOn_sharpDualObjective_heavyLeftLaw hβ one_pos
-    (integrable_directional_heavyLeftLaw one_pos) tendsto_const_nhds true sharpInstOutcome_true
+  have h := momentOrderInst_consistent_of_directional_line measurable_expInstOutcome
+    mem_interior_heavyLeftLaw isMinOn_extDualObjective_heavyLeftLaw hβ one_pos
+    (integrable_directional_heavyLeftLaw one_pos) tendsto_const_nhds true expInstOutcome_true
   have hv : 1 + featureLineVec 2 ⬝ᵥ featureLineVec heavyLeftTarget = 1 + 2 * heavyLeftTarget := by
     simp [featureLineVec, dotProduct]
   rwa [hv] at h

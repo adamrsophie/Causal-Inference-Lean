@@ -6,7 +6,7 @@ Authors: Adam R Sophie
 module
 
 public import CausalInference.NetworkMetaRegression.BridgeStandardization
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpCommonLimit
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpCommonLimit
 public import CausalInference.PopulationAdjustment.WeightedNormalityWaldTwoSample
 public import CausalInference.PopulationAdjustment.StandardizationConsistencyConditional
 

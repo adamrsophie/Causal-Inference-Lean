@@ -59,17 +59,17 @@ theorem integrable_oneSidedInstTarget_covLaw {h : (Fin 1 → ℝ) → ℝ} (hh :
     measurable_featureLineVec.aemeasurable]
   exact integrable_oneSidedInstTarget (hh.comp (continuous_pi fun _ => continuous_id))
 
-theorem continuous_sharpInstOutcome (a : Bool) : Continuous (sharpInstOutcome a) := by
+theorem continuous_expInstOutcome (a : Bool) : Continuous (expInstOutcome a) := by
   cases a
   · exact continuous_apply 0
   · exact continuous_const.add (continuous_const.mul (continuous_apply 0))
 
 theorem oneSidedInst_affine_false (x : Fin 1 → ℝ) :
-    sharpInstOutcome false x = 0 + featureLineVec 1 ⬝ᵥ x := by
-  simp [sharpInstOutcome, featureLineVec, dotProduct]
+    expInstOutcome false x = 0 + featureLineVec 1 ⬝ᵥ x := by
+  simp [expInstOutcome, featureLineVec, dotProduct]
 
 theorem oneSidedInst_contrast_zero :
-    ∫ x, linkContrast id (sharpInstOutcome false) (sharpInstOutcome false) x
+    ∫ x, linkContrast id (expInstOutcome false) (expInstOutcome false) x
       ∂oneSidedInstTarget.covLaw = 0 := by
   simp [linkContrast]
 
@@ -84,8 +84,8 @@ trial of `a = true` against `c = false`, the aggregate data trial is the same tr
 `b = c = false`, and the target is `oneSidedInstTarget`. -/
 noncomputable def oneSidedInstAnchoredSetting :
     AnchoredSetting ((Fin 1 → ℝ) × Bool) ((Fin 1 → ℝ) × Bool) ℝ (Fin 1 → ℝ) Bool :=
-  ⟨sharpInstTrial momentOrderExpLaw sharpInstOutcome,
-    sharpInstTrial momentOrderExpLaw sharpInstOutcome, oneSidedInstTarget, true, false, false⟩
+  ⟨expInstTrial momentOrderExpLaw expInstOutcome,
+    expInstTrial momentOrderExpLaw expInstOutcome, oneSidedInstTarget, true, false, false⟩
 
 instance oneSidedInstAnchoredSetting_ipd_isFiniteMeasure :
     IsFiniteMeasure oneSidedInstAnchoredSetting.ipdTrial.μ := by
@@ -100,10 +100,10 @@ instance oneSidedInstAnchoredSetting_target_isProbabilityMeasure :
   unfold oneSidedInstAnchoredSetting; infer_instance
 
 /-- **The anchored setting of the instances satisfies the identification assumptions** on the
-identity scale, with the conditional means `sharpInstOutcome` in both trials and the target. -/
+identity scale, with the conditional means `expInstOutcome` in both trials and the target. -/
 theorem oneSidedInstAnchoredSetting_identificationAssumptions :
-    oneSidedInstAnchoredSetting.IdentificationAssumptions id Set.univ sharpInstOutcome
-      sharpInstOutcome sharpInstOutcome where
+    oneSidedInstAnchoredSetting.IdentificationAssumptions id Set.univ expInstOutcome
+      expInstOutcome expInstOutcome where
   measurable_ipd := measurable_fst
   measurable_agd := measurable_fst
   measurable_target := measurable_featureLineVec
@@ -112,14 +112,14 @@ theorem oneSidedInstAnchoredSetting_identificationAssumptions :
   integrable_agd_b := (unboundedInst_memLp false).integrable one_le_two
   integrable_agd_c := (unboundedInst_memLp false).integrable one_le_two
   integrable_target t _ := oneSidedInstTarget_integrable t
-  isCondMean_ipd_a := (sharpInstTrial_hypotheses measurable_sharpInstOutcome true
-    (integrable_sharpInstOutcome_momentOrderExpLaw true)).2.2.2.2.2.2.1
-  isCondMean_ipd_c := (sharpInstTrial_hypotheses measurable_sharpInstOutcome false
-    (integrable_sharpInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
-  isCondMean_agd_b := (sharpInstTrial_hypotheses measurable_sharpInstOutcome false
-    (integrable_sharpInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
-  isCondMean_agd_c := (sharpInstTrial_hypotheses measurable_sharpInstOutcome false
-    (integrable_sharpInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
+  isCondMean_ipd_a := (expInstTrial_hypotheses measurable_expInstOutcome true
+    (integrable_expInstOutcome_momentOrderExpLaw true)).2.2.2.2.2.2.1
+  isCondMean_ipd_c := (expInstTrial_hypotheses measurable_expInstOutcome false
+    (integrable_expInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
+  isCondMean_agd_b := (expInstTrial_hypotheses measurable_expInstOutcome false
+    (integrable_expInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
+  isCondMean_agd_c := (expInstTrial_hypotheses measurable_expInstOutcome false
+    (integrable_expInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
   isCondMean_target t _ := oneSidedInstTarget_isCondMean t
   mem_ipd := Eventually.of_forall fun _ => ⟨trivial, trivial⟩
   mem_agd := Eventually.of_forall fun _ => ⟨trivial, trivial⟩
@@ -131,27 +131,27 @@ theorem oneSidedInstAnchoredSetting_identificationAssumptions :
   overlap_ipd := oneSidedInstTarget_absolutelyContinuous
   overlap_agd := oneSidedInstTarget_absolutelyContinuous
   integrable_ipd_contrast := integrable_oneSidedInstTarget_covLaw
-    ((continuous_sharpInstOutcome false).sub (continuous_sharpInstOutcome true))
+    ((continuous_expInstOutcome false).sub (continuous_expInstOutcome true))
   integrable_agd_contrast := integrable_oneSidedInstTarget_covLaw
-    ((continuous_sharpInstOutcome false).sub (continuous_sharpInstOutcome false))
+    ((continuous_expInstOutcome false).sub (continuous_expInstOutcome false))
 
 /-- The unanchored setting of the instances: both sources are the exponential coin trial, with
 `a = true` and `b = false`, and the target is `oneSidedInstTarget`. -/
 noncomputable def oneSidedInstUnanchoredSetting :
     UnanchoredSetting ((Fin 1 → ℝ) × Bool) ((Fin 1 → ℝ) × Bool) ℝ (Fin 1 → ℝ) Bool :=
-  ⟨(sharpInstTrial momentOrderExpLaw sharpInstOutcome).toPopulation,
-    (sharpInstTrial momentOrderExpLaw sharpInstOutcome).toPopulation, oneSidedInstTarget, true,
+  ⟨(expInstTrial momentOrderExpLaw expInstOutcome).toPopulation,
+    (expInstTrial momentOrderExpLaw expInstOutcome).toPopulation, oneSidedInstTarget, true,
     false⟩
 
 instance oneSidedInstUnanchoredSetting_sourceA_isFiniteMeasure :
     IsFiniteMeasure oneSidedInstUnanchoredSetting.sourceA.μ := by
   unfold oneSidedInstUnanchoredSetting
-  change IsFiniteMeasure (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ; infer_instance
+  change IsFiniteMeasure (expInstTrial momentOrderExpLaw expInstOutcome).μ; infer_instance
 
 instance oneSidedInstUnanchoredSetting_sourceB_isFiniteMeasure :
     IsFiniteMeasure oneSidedInstUnanchoredSetting.sourceB.μ := by
   unfold oneSidedInstUnanchoredSetting
-  change IsFiniteMeasure (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ; infer_instance
+  change IsFiniteMeasure (expInstTrial momentOrderExpLaw expInstOutcome).μ; infer_instance
 
 instance oneSidedInstUnanchoredSetting_target_isProbabilityMeasure :
     IsProbabilityMeasure oneSidedInstUnanchoredSetting.target.μ := by
@@ -160,20 +160,20 @@ instance oneSidedInstUnanchoredSetting_target_isProbabilityMeasure :
 /-- The density ratio weighted outcome of an arm is integrable in the exponential coin trial:
 the outcome is a continuous function of the covariate, integrable under the target law. -/
 theorem oneSidedInst_integrable_weighted (a : Bool) :
-    Integrable (fun ω => densityRatio (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).X oneSidedInstTarget.μ
-      oneSidedInstTarget.X ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).X ω) *
-        (sharpInstTrial momentOrderExpLaw sharpInstOutcome).Y a ω)
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ :=
-  (integrable_densityRatio_mul_iff (g := sharpInstOutcome a) measurable_fst
-    oneSidedInstTarget_absolutelyContinuous (measurable_sharpInstOutcome a)).2
-    (integrable_oneSidedInstTarget_covLaw (continuous_sharpInstOutcome a))
+    Integrable (fun ω => densityRatio (expInstTrial momentOrderExpLaw expInstOutcome).μ
+      (expInstTrial momentOrderExpLaw expInstOutcome).X oneSidedInstTarget.μ
+      oneSidedInstTarget.X ((expInstTrial momentOrderExpLaw expInstOutcome).X ω) *
+        (expInstTrial momentOrderExpLaw expInstOutcome).Y a ω)
+      (expInstTrial momentOrderExpLaw expInstOutcome).μ :=
+  (integrable_densityRatio_mul_iff (g := expInstOutcome a) measurable_fst
+    oneSidedInstTarget_absolutelyContinuous (measurable_expInstOutcome a)).2
+    (integrable_oneSidedInstTarget_covLaw (continuous_expInstOutcome a))
 
 /-- **The unanchored setting of the instances satisfies the identification assumptions** on the
-identity scale, with `m_a = sharpInstOutcome true` and `m_b = sharpInstOutcome false`. -/
+identity scale, with `m_a = expInstOutcome true` and `m_b = expInstOutcome false`. -/
 theorem oneSidedInstUnanchoredSetting_identificationAssumptions :
-    oneSidedInstUnanchoredSetting.IdentificationAssumptions Set.univ (sharpInstOutcome true)
-      (sharpInstOutcome false) where
+    oneSidedInstUnanchoredSetting.IdentificationAssumptions Set.univ (expInstOutcome true)
+      (expInstOutcome false) where
   measurable_sourceA := measurable_fst
   measurable_sourceB := measurable_fst
   measurable_target := measurable_featureLineVec
@@ -183,10 +183,10 @@ theorem oneSidedInstUnanchoredSetting_identificationAssumptions :
   integrable_target_b := oneSidedInstTarget_integrable false
   mem_a := trivial
   mem_b := trivial
-  isCondMean_a := (sharpInstTrial_hypotheses measurable_sharpInstOutcome true
-    (integrable_sharpInstOutcome_momentOrderExpLaw true)).2.2.2.2.2.2.1
-  isCondMean_b := (sharpInstTrial_hypotheses measurable_sharpInstOutcome false
-    (integrable_sharpInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
+  isCondMean_a := (expInstTrial_hypotheses measurable_expInstOutcome true
+    (integrable_expInstOutcome_momentOrderExpLaw true)).2.2.2.2.2.2.1
+  isCondMean_b := (expInstTrial_hypotheses measurable_expInstOutcome false
+    (integrable_expInstOutcome_momentOrderExpLaw false)).2.2.2.2.2.2.1
   structurallyInvariant_a := oneSidedInst_structurallyInvariant true
   structurallyInvariant_b := oneSidedInst_structurallyInvariant false
   overlap_a := oneSidedInstTarget_absolutelyContinuous
@@ -205,19 +205,19 @@ The weighted arm mean of arm `true` of the exponential coin trial at the reporte
 converges in probability to the target mean `E_Q[Y(true)] = 2`. -/
 theorem oneSidedInst_trial_armMean :
     IsConsistent (fun n ω => sampleBalancedArmMean id (oneSidedInstReported n)
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 2
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 2
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hint, hmin, hexp, ε, hε, hdir⟩ := oneSidedInst_weighting
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome true (integrable_sharpInstOutcome_momentOrderExpLaw true)
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome true (integrable_expInstOutcome_momentOrderExpLaw true)
   have h := sampleBalancedArmMean_isConsistent_trial_armMean_of_isMinOn_oneSided
     (W := fun _ => ()) (G := fun n _ => oneSidedInstReported n) (Q := oneSidedInstTarget)
     (s := true) hX hA hYo true hYa hrand
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_id hint hmin (by norm_num)
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_id hint hmin (by norm_num)
     hexp hε hdir measurable_const (indepFun_const_left _ _) (fun _ => measurable_const)
-    tendstoInMeasure_oneSidedInstReported hq hm hres2 hvar sharpInstOutcome_true
+    tendstoInMeasure_oneSidedInstReported hq hm hres2 hvar expInstOutcome_true
     measurable_featureLineVec oneSidedInstTarget_featureIntegrable
     oneSidedInstTarget_featureMean (oneSidedInstTarget_integrable true)
     (oneSidedInstTarget_isCondMean true)
@@ -229,23 +229,23 @@ the unanchored setting of the instances, with the target mean of `Y(false)` repo
 the weighted comparison `m̂_b - μ̂_true` at the reported moments converges in probability to
 `1/2 - 2 = -3/2`. -/
 theorem oneSidedInst_trial_unanchored :
-    IsConsistent (fun n ω => id (∫ x, sharpInstOutcome false x ∂oneSidedInstTarget.covLaw) -
+    IsConsistent (fun n ω => id (∫ x, expInstOutcome false x ∂oneSidedInstTarget.covLaw) -
       id (sampleBalancedArmMean id (oneSidedInstReported n)
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω)) (-3 / 2)
-      (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+        (expInstSample momentOrderExpLaw expInstOutcome) true n ω)) (-3 / 2)
+      (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hint, hmin, hexp, ε, hε, hdir⟩ := oneSidedInst_weighting
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome true (integrable_sharpInstOutcome_momentOrderExpLaw true)
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome true (integrable_expInstOutcome_momentOrderExpLaw true)
   have h := unanchoredBalancedEstimate_isConsistent_trial_of_isMinOn_oneSided
     (W := fun _ => ()) (G := fun n _ => oneSidedInstReported n)
-    (S := oneSidedInstUnanchoredSetting) (T := sharpInstTrial momentOrderExpLaw sharpInstOutcome)
-    (g := id) (mB := fun _ _ => ∫ x, sharpInstOutcome false x ∂oneSidedInstTarget.covLaw)
+    (S := oneSidedInstUnanchoredSetting) (T := expInstTrial momentOrderExpLaw expInstOutcome)
+    (g := id) (mB := fun _ _ => ∫ x, expInstOutcome false x ∂oneSidedInstTarget.covLaw)
     oneSidedInstUnanchoredSetting_identificationAssumptions hX hA hYo hYa hrand
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_id hint hmin (by norm_num)
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_id hint hmin (by norm_num)
     hexp hε hdir measurable_const (indepFun_const_left _ _) (fun _ => measurable_const)
-    tendstoInMeasure_oneSidedInstReported hq hm hres2 hvar sharpInstOutcome_true
+    tendstoInMeasure_oneSidedInstReported hq hm hres2 hvar expInstOutcome_true
     oneSidedInstTarget_featureIntegrable oneSidedInstTarget_featureMean
     (tendstoInMeasure_const _) continuousAt_id continuousAt_id
   have he : oneSidedInstUnanchoredSetting.target.marginalEffect id
@@ -260,27 +260,27 @@ comparison `(μ̂_false - μ̂_true) - d̂_bc` at the reported moments converges
 `-3/2`. -/
 theorem oneSidedInst_trial_anchored_identity :
     IsConsistent (fun n ω => (sampleBalancedArmMean id (oneSidedInstReported n)
-      (sharpInstSample momentOrderExpLaw sharpInstOutcome) false n ω - sampleBalancedArmMean id
-        (oneSidedInstReported n) (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) -
-          0) (-3 / 2) (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+      (expInstSample momentOrderExpLaw expInstOutcome) false n ω - sampleBalancedArmMean id
+        (oneSidedInstReported n) (expInstSample momentOrderExpLaw expInstOutcome) true n ω) -
+          0) (-3 / 2) (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hint, hmin, hexp, ε, hε, hdir⟩ := oneSidedInst_weighting
-  obtain ⟨hX, hA, -, hYt, hrt, hqt, hmA, hrA, hvA⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome true (integrable_sharpInstOutcome_momentOrderExpLaw true)
-  obtain ⟨-, -, -, hYf, hrf, hqf, hmC, hrC, hvC⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome false (integrable_sharpInstOutcome_momentOrderExpLaw false)
+  obtain ⟨hX, hA, -, hYt, hrt, hqt, hmA, hrA, hvA⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome true (integrable_expInstOutcome_momentOrderExpLaw true)
+  obtain ⟨-, -, -, hYf, hrf, hqf, hmC, hrC, hvC⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome false (integrable_expInstOutcome_momentOrderExpLaw false)
   have h := anchoredBalancedEstimate_isConsistent_identity_trial_of_isMinOn_oneSided
     (W := fun _ => ()) (G := fun n _ => oneSidedInstReported n)
-    (S := oneSidedInstAnchoredSetting) (T := sharpInstTrial momentOrderExpLaw sharpInstOutcome)
+    (S := oneSidedInstAnchoredSetting) (T := expInstTrial momentOrderExpLaw expInstOutcome)
     (dBC := fun _ _ => 0) oneSidedInstAnchoredSetting_identificationAssumptions hX hA hYt hYf
-    hrt hrf (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_id hint hmin (by norm_num)
+    hrt hrf (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_id hint hmin (by norm_num)
     hexp hε hdir measurable_const (indepFun_const_left _ _) (fun _ => measurable_const)
-    tendstoInMeasure_oneSidedInstReported hqt hqf hmA hmC hrA hrC hvA hvC sharpInstOutcome_true
+    tendstoInMeasure_oneSidedInstReported hqt hqf hmA hmC hrA hrC hvA hvC expInstOutcome_true
     oneSidedInst_affine_false oneSidedInstTarget_featureIntegrable
     oneSidedInstTarget_featureMean
-    (by change IsConsistent _ (∫ x, linkContrast id (sharpInstOutcome false)
-          (sharpInstOutcome false) x ∂oneSidedInstTarget.covLaw) _
+    (by change IsConsistent _ (∫ x, linkContrast id (expInstOutcome false)
+          (expInstOutcome false) x ∂oneSidedInstTarget.covLaw) _
         rw [oneSidedInst_contrast_zero]; exact tendstoInMeasure_const 0)
   have he : oneSidedInstAnchoredSetting.target.marginalEffect id oneSidedInstAnchoredSetting.a
       oneSidedInstAnchoredSetting.b = -3 / 2 := oneSidedInstTarget_marginalEffect
@@ -300,15 +300,15 @@ contrast `d̂_bc = 0` converges in probability to `E_Q[Y(false)] - E_Q[Y(true)] 
 theorem oneSidedInst_setting_anchored :
     IsConsistent (fun n => anchoredWeightedEstimate id
         (fun ω => balancingWeights fun i : Fin n =>
-          id (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).1 - oneSidedInstReported n)
-        (fun ω i => (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).2.1)
-        (fun ω i => (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).2.2) true false
-        (fun _ => 0)) (-3 / 2) (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+          id (expInstSample momentOrderExpLaw expInstOutcome i ω).1 - oneSidedInstReported n)
+        (fun ω i => (expInstSample momentOrderExpLaw expInstOutcome i ω).2.1)
+        (fun ω i => (expInstSample momentOrderExpLaw expInstOutcome i ω).2.2) true false
+        (fun _ => 0)) (-3 / 2) (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hint, hmin, hexp, ε, hε, hdir⟩ := oneSidedInst_weighting
-  obtain ⟨-, hA, -, hYt, hrt, hqt, -, hrA, hvA⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome true (integrable_sharpInstOutcome_momentOrderExpLaw true)
-  obtain ⟨-, -, -, hYf, hrf, hqf, -, hrC, hvC⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome false (integrable_sharpInstOutcome_momentOrderExpLaw false)
+  obtain ⟨-, hA, -, hYt, hrt, hqt, -, hrA, hvA⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome true (integrable_expInstOutcome_momentOrderExpLaw true)
+  obtain ⟨-, -, -, hYf, hrf, hqf, -, hrC, hvC⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome false (integrable_expInstOutcome_momentOrderExpLaw false)
   have h := anchoredWeightedEstimate_isConsistent_setting_of_isMinOn_oneSided (W := fun _ => ())
     (G := fun n _ => oneSidedInstReported n) (S := oneSidedInstAnchoredSetting)
     (dBC := fun _ _ => 0) (hS := oneSidedInstAnchoredSetting_identificationAssumptions)
@@ -317,17 +317,17 @@ theorem oneSidedInst_setting_anchored :
       change ω.2 = true ∨ ω.2 = false
       cases ω.2 <;> simp)
     (hra := hrt) (hrc := hrf) (hqa := hqt) (hqc := hqf)
-    (hR := isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (hRm := measurable_sharpInstSample measurable_sharpInstOutcome)
-    (hlaw := map_sharpInstSample measurable_sharpInstOutcome 0) (hφ := measurable_id)
+    (hR := isIIDSample_expInstSample measurable_expInstOutcome)
+    (hRm := measurable_expInstSample measurable_expInstOutcome)
+    (hlaw := map_expInstSample measurable_expInstOutcome 0) (hφ := measurable_id)
     (hint := hint) (hmin := hmin) (hr := by norm_num) (hexp := hexp) (hε := hε) (hdir := hdir)
     (hW := measurable_const) (hWR := indepFun_const_left _ _) (hG := fun _ => measurable_const)
     (htm := tendstoInMeasure_oneSidedInstReported) (hrA := hrA) (hrC := hrC) (hvA := hvA)
-    (hvC := hvC) (hafA := sharpInstOutcome_true) (hafC := oneSidedInst_affine_false)
+    (hvC := hvC) (hafA := expInstOutcome_true) (hafC := oneSidedInst_affine_false)
     (hQφ := oneSidedInstTarget_featureIntegrable) (ht := oneSidedInstTarget_featureMean)
     (hd := by
-      change IsConsistent _ (∫ x, linkContrast id (sharpInstOutcome false)
-        (sharpInstOutcome false) x ∂oneSidedInstTarget.covLaw) _
+      change IsConsistent _ (∫ x, linkContrast id (expInstOutcome false)
+        (expInstOutcome false) x ∂oneSidedInstTarget.covLaw) _
       rw [oneSidedInst_contrast_zero]; exact tendstoInMeasure_const 0)
   have he : oneSidedInstAnchoredSetting.target.marginalEffect id oneSidedInstAnchoredSetting.a
       oneSidedInstAnchoredSetting.b = -3 / 2 := oneSidedInstTarget_marginalEffect
@@ -340,34 +340,34 @@ against `c = false` and the target mean of `Y(false)` reported exactly, `m̂_b -
 weighted mean of the records labeled `true` at the reported moments converges in probability to
 `-3/2`. -/
 theorem oneSidedInst_setting_unanchored :
-    IsConsistent (fun n ω => id (∫ x, sharpInstOutcome false x ∂oneSidedInstTarget.covLaw) -
+    IsConsistent (fun n ω => id (∫ x, expInstOutcome false x ∂oneSidedInstTarget.covLaw) -
       id (weightedArmMean (balancingWeights fun i : Fin n =>
-        id (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).1 - oneSidedInstReported n)
-          (fun i => (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).2.1)
-          (fun i => (sharpInstSample momentOrderExpLaw sharpInstOutcome i ω).2.2) true))
-      (-3 / 2) (sharpInstLaw momentOrderExpLaw sharpInstOutcome) := by
+        id (expInstSample momentOrderExpLaw expInstOutcome i ω).1 - oneSidedInstReported n)
+          (fun i => (expInstSample momentOrderExpLaw expInstOutcome i ω).2.1)
+          (fun i => (expInstSample momentOrderExpLaw expInstOutcome i ω).2.2) true))
+      (-3 / 2) (expInstLaw momentOrderExpLaw expInstOutcome) := by
   obtain ⟨hint, hmin, hexp, ε, hε, hdir⟩ := oneSidedInst_weighting
-  obtain ⟨-, hA, -, hYt, hrt, hqt, -, hres2, hvar⟩ := sharpInstTrial_hypotheses
-    measurable_sharpInstOutcome true (integrable_sharpInstOutcome_momentOrderExpLaw true)
+  obtain ⟨-, hA, -, hYt, hrt, hqt, -, hres2, hvar⟩ := expInstTrial_hypotheses
+    measurable_expInstOutcome true (integrable_expInstOutcome_momentOrderExpLaw true)
   have h := unanchoredWeightedEstimate_isConsistent_setting_of_isMinOn_oneSided
     (W := fun _ => ()) (G := fun n _ => oneSidedInstReported n)
-    (S := oneSidedInstUnanchoredSetting) (T := sharpInstTrial momentOrderExpLaw sharpInstOutcome)
+    (S := oneSidedInstUnanchoredSetting) (T := expInstTrial momentOrderExpLaw expInstOutcome)
     (c := false) (g := id)
-    (mB := fun _ _ => ∫ x, sharpInstOutcome false x ∂oneSidedInstTarget.covLaw)
+    (mB := fun _ _ => ∫ x, expInstOutcome false x ∂oneSidedInstTarget.covLaw)
     (hS := oneSidedInstUnanchoredSetting_identificationAssumptions) (hsrc := rfl)
     (hac := by simp [oneSidedInstUnanchoredSetting]) (hA := hA) (hYa := hYt)
-    (hYc := (measurable_sharpInstOutcome false).comp measurable_fst)
+    (hYc := (measurable_expInstOutcome false).comp measurable_fst)
     (hAac := ae_of_all _ fun ω => by
       change ω.2 = true ∨ ω.2 = false
       cases ω.2 <;> simp)
     (hra := hrt) (hqa := hqt)
-    (hR := isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (hRm := measurable_sharpInstSample measurable_sharpInstOutcome)
-    (hlaw := map_sharpInstSample measurable_sharpInstOutcome 0) (hφ := measurable_id)
+    (hR := isIIDSample_expInstSample measurable_expInstOutcome)
+    (hRm := measurable_expInstSample measurable_expInstOutcome)
+    (hlaw := map_expInstSample measurable_expInstOutcome 0) (hφ := measurable_id)
     (hint := hint) (hmin := hmin) (hr := by norm_num) (hexp := hexp) (hε := hε) (hdir := hdir)
     (hW := measurable_const) (hWR := indepFun_const_left _ _) (hG := fun _ => measurable_const)
     (htm := tendstoInMeasure_oneSidedInstReported) (hres2 := hres2) (hvar := hvar)
-    (haff := sharpInstOutcome_true) (hQφ := oneSidedInstTarget_featureIntegrable)
+    (haff := expInstOutcome_true) (hQφ := oneSidedInstTarget_featureIntegrable)
     (ht := oneSidedInstTarget_featureMean) (hmB := tendstoInMeasure_const _)
     (hga := continuousAt_id) (hgb := continuousAt_id)
   have he : oneSidedInstUnanchoredSetting.target.marginalEffect id

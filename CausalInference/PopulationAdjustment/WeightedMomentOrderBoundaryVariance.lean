@@ -109,7 +109,7 @@ theorem tendstoInMeasure_ess_balancingWeights_div_zero (hO : IsIIDSample O P)
     (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {r : ℝ} (hr : 0 < r)
     (hmgf : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r →
       Integrable (fun z => Real.exp (β ⬝ᵥ (f z - t))) (P.map (O 0)))
@@ -285,8 +285,8 @@ theorem not_integrable_sq_influence_momentOrderExpLaw {t : ℝ} (ht : 2 ≤ t) (
     ¬ Integrable (fun z : (Fin 1 → ℝ) × Bool × ℝ =>
       (Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (z.1 - featureLineVec t)) *
         (armIndObs true z * (z.2.2 - μ) - κ * (z.1 0 - t))) ^ 2)
-      ((sharpInstLaw momentOrderExpLaw sharpInstOutcome).map
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome 0)) := by
+      ((expInstLaw momentOrderExpLaw expInstOutcome).map
+        (expInstSample momentOrderExpLaw expInstOutcome 0)) := by
   intro h
   have hm : Measurable fun z : (Fin 1 → ℝ) × Bool × ℝ =>
       (Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (z.1 - featureLineVec t)) *
@@ -294,9 +294,9 @@ theorem not_integrable_sq_influence_momentOrderExpLaw {t : ℝ} (ht : 2 ≤ t) (
     ((measurable_exp_dotProduct_sub measurable_fst _ _).mul
       (((measurable_armIndObs true).mul (measurable_snd.snd.sub_const μ)).sub
         ((((measurable_pi_apply 0).comp measurable_fst).sub_const t).const_mul κ))).pow_const 2
-  rw [map_sharpInstSample measurable_sharpInstOutcome 0, ipdLaw_sharpInstTrial,
+  rw [map_expInstSample measurable_expInstOutcome 0, ipdLaw_expInstTrial,
     integrable_map_measure hm.aestronglyMeasurable
-      (measurable_sharpInstRecord measurable_sharpInstOutcome).aemeasurable] at h
+      (measurable_expInstRecord measurable_expInstOutcome).aemeasurable] at h
   have hae := h.prod_left_ae
   rw [ae_iff_of_countable] at hae
   have hpos : ∀ b : Bool, halfLaw {b} ≠ 0 := fun b => by
@@ -304,11 +304,11 @@ theorem not_integrable_sq_influence_momentOrderExpLaw {t : ℝ} (ht : 2 ≤ t) (
   by_cases hκ : κ = 0
   · refine not_integrable_sq_mul_affine_momentOrderExpLaw ht (α := 2) two_ne_zero
       (1 + 2 * t - μ) ((hae true (hpos true)).congr (ae_of_all _ fun x => ?_))
-    simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, sharpInstOutcome, hκ]
+    simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, expInstOutcome, hκ]
     ring_nf
   · refine not_integrable_sq_mul_affine_momentOrderExpLaw ht (α := -κ) (neg_ne_zero.2 hκ) 0
       ((hae false (hpos false)).congr (ae_of_all _ fun x => ?_))
-    simp [sharpInstRecord, armIndObs, Trial.obsOutcome, sharpInstTrial, sharpInstOutcome]
+    simp [expInstRecord, armIndObs, Trial.obsOutcome, expInstTrial, expInstOutcome]
 
 end Influence
 
@@ -321,23 +321,23 @@ probability. -/
 theorem momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero {f : Bool → (Fin 1 → ℝ) → ℝ}
     (hf : ∀ a, Measurable (f a)) {t : ℝ} (ht : 2 ≤ t) {tn : ℕ → Fin 1 → ℝ}
     (htn : Tendsto tn atTop (𝓝 (featureLineVec t))) :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw f)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw f)
       (fun n ω => ess (balancingWeights fun j : Fin n =>
-        id (sharpInstSample momentOrderExpLaw f j ω).1 - tn n) / n) atTop (fun _ => 0) := by
+        id (expInstSample momentOrderExpLaw f j ω).1 - tn n) / n) atTop (fun _ => 0) := by
   have ht0 : 0 < t := by linarith
-  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_sharpInst hf (mem_interior_momentOrderExpLaw ht0)
-  have hcov : Measurable (sharpInstTrial momentOrderExpLaw f).obsOutcome :=
+  obtain ⟨δ, hδ, hmargin⟩ := exists_margin_expInst hf (mem_interior_momentOrderExpLaw ht0)
+  have hcov : Measurable (expInstTrial momentOrderExpLaw f).obsOutcome :=
     measurable_obsOutcome_bool measurable_snd ((hf true).comp measurable_fst)
       ((hf false).comp measurable_fst)
-  have hmin' : IsMinOn (sharpDualObjective ((sharpInstLaw momentOrderExpLaw f).map
-      (sharpInstSample momentOrderExpLaw f 0)) (fun z => id z.1) (featureLineVec t)) Set.univ
+  have hmin' : IsMinOn (extDualObjective ((expInstLaw momentOrderExpLaw f).map
+      (expInstSample momentOrderExpLaw f 0)) (fun z => id z.1) (featureLineVec t)) Set.univ
       (featureLineVec (1 - 1 / t)) := by
-    rw [map_sharpInstSample hf 0, sharpDualObjective_ipdLaw measurable_fst measurable_snd hcov
-      measurable_id _, sharpInstTrial_covLaw]
-    exact isMinOn_sharpDualObjective_momentOrderExpLaw ht0
+    rw [map_expInstSample hf 0, extDualObjective_ipdLaw measurable_fst measurable_snd hcov
+      measurable_id _, expInstTrial_covLaw]
+    exact isMinOn_extDualObjective_momentOrderExpLaw ht0
   have hr : (0 : ℝ) < 1 / (2 * t) := by positivity
   have h3 : 1 / (2 * t) < 1 / t := by rw [div_lt_div_iff₀ (by positivity) ht0]; linarith
-  refine tendstoInMeasure_ess_balancingWeights_div_zero (isIIDSample_sharpInstSample hf)
+  refine tendstoInMeasure_ess_balancingWeights_div_zero (isIIDSample_expInstSample hf)
     (f := fun z : (Fin 1 → ℝ) × Bool × ℝ => id z.1) (measurable_id.comp measurable_fst) hδ
     hmargin (tm := fun n _ => tn n)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
@@ -345,8 +345,8 @@ theorem momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero {f : Bool → (F
   · have hm : Measurable fun y : Fin 1 → ℝ => Real.exp (β ⬝ᵥ (y - featureLineVec t)) :=
       measurable_exp_dotProduct_sub measurable_id _ β
     simp only [id]
-    rw [map_sharpInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
-      sharpInstTrial_covLaw]
+    rw [map_expInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
+      expInstTrial_covLaw]
     refine integrable_exp_momentOrderExpLaw_of_le t ?_
     have h1 := apply_zero_le_of_norm_sub_le hβ
     have h2 : featureLineVec (1 - 1 / t) 0 = 1 - 1 / t := rfl
@@ -355,8 +355,8 @@ theorem momentOrderExpLaw_ess_balancingWeights_div_tendsto_zero {f : Bool → (F
         Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) ^ 2 :=
       (measurable_exp_dotProduct_sub measurable_id _ _).pow_const 2
     simp only [id]
-    rw [map_sharpInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
-      sharpInstTrial_covLaw]
+    rw [map_expInstSample hf 0, integrable_fst_ipdLaw_iff measurable_fst measurable_snd hcov hm,
+      expInstTrial_covLaw]
     rw [show (fun y : Fin 1 → ℝ =>
         Real.exp (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t)) ^ 2) = fun y =>
         Real.exp (2 * (featureLineVec (1 - 1 / t) ⬝ᵥ (y - featureLineVec t))) from

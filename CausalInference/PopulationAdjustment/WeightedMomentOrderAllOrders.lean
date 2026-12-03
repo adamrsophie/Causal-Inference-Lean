@@ -17,7 +17,7 @@ reported moments and the theorem for features in a proper affine subspace assume
 `E[exp(κ ‖φ(X) - t‖)] < ∞` for every `κ`. Their versions with a minimizer `β*` of the population
 dual objective and one moment of order `κ > 2 p ‖β*‖` imply them: under the interior condition,
 moments of all orders give such a minimizer and such a moment
-(`exists_isMinOn_sharpDualObjective_of_allOrders`). Each theorem `X` is restated here as
+(`exists_isMinOn_extDualObjective_of_allOrders`). Each theorem `X` is restated here as
 `X_of_allOrders`, with the same hypotheses and conclusion, and proved from `X_of_isMinOn`.
 
 The only additional step is that the covariate law is a probability measure when the law of the
@@ -78,7 +78,7 @@ variable {Ω₁ Ω₂ Ω₃ Ω 𝒳 ι 𝒲 : Type*} [MeasurableSpace Ω₁] [Me
 /-- **`anchoredWeightedEstimate_isConsistent_setting` as a corollary.** The hypotheses and the
 conclusion of `anchoredWeightedEstimate_isConsistent_setting`. Exponential moments of all orders
 give a minimizer `β*` of the population dual objective and a finite moment of some order `κ >
-2p‖β*‖` (`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+2p‖β*‖` (`exists_isMinOn_extDualObjective_of_allOrders`), and
 `anchoredWeightedEstimate_isConsistent_setting_of_isMinOn` applies. -/
 theorem anchoredWeightedEstimate_isConsistent_setting_of_allOrders
     {S : AnchoredSetting Ω₁ Ω₂ Ω₃ 𝒳 ι}
@@ -125,7 +125,7 @@ theorem anchoredWeightedEstimate_isConsistent_setting_of_allOrders
     isProbabilityMeasure_covLaw_of_map_eq (T := S.ipdTrial.twoArmView S.a S.c) hX hA'
       (measurable_obsOutcome_bool hA' hYa hYc) hR'm hlaw'
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact anchoredWeightedEstimate_isConsistent_setting_of_isMinOn (hS := hS) (hac := hac) (hA := hA)
     (hYa := hYa) (hYc := hYc) (hAac := hAac) (hra := hra) (hrc := hrc) (hqa := hqa) (hqc := hqc)
     (hR := hR) (hRm := hRm) (hlaw := hlaw) (hφ := hφ) (hint := hint) (hexp := hexp1) (hW := hW)
@@ -135,7 +135,7 @@ theorem anchoredWeightedEstimate_isConsistent_setting_of_allOrders
 /-- **`unanchoredWeightedEstimate_isConsistent_setting` as a corollary.** The hypotheses and the
 conclusion of `unanchoredWeightedEstimate_isConsistent_setting`. Exponential moments of all orders
 give a minimizer `β*` of the population dual objective and a finite moment of some order `κ >
-2p‖β*‖` (`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+2p‖β*‖` (`exists_isMinOn_extDualObjective_of_allOrders`), and
 `unanchoredWeightedEstimate_isConsistent_setting_of_isMinOn` applies. -/
 theorem unanchoredWeightedEstimate_isConsistent_setting_of_allOrders
     {S : UnanchoredSetting Ω₁ Ω₂ Ω₃ 𝒳 ι}
@@ -177,7 +177,7 @@ theorem unanchoredWeightedEstimate_isConsistent_setting_of_allOrders
     isProbabilityMeasure_covLaw_of_map_eq (T := T.twoArmView S.a c) hX hA'
       (measurable_obsOutcome_bool hA' hYa hYc) hR'm hlaw'
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact unanchoredWeightedEstimate_isConsistent_setting_of_isMinOn (hS := hS) (hsrc := hsrc)
     (hac := hac) (hA := hA) (hYa := hYa) (hYc := hYc) (hAac := hAac) (hra := hra) (hqa := hqa)
     (hR := hR) (hRm := hRm) (hlaw := hlaw) (hφ := hφ) (hint := hint) (hexp := hexp1) (hW := hW)
@@ -196,7 +196,7 @@ variable {Ω₁ Ξ 𝒳 𝒲 : Type*} [MeasurableSpace Ω₁] [MeasurableSpace �
 /-- **`commonLimit_reportedMoments_arm` as a corollary.** The hypotheses and the conclusion of
 `commonLimit_reportedMoments_arm`. Exponential moments of all orders give a minimizer `β*` of the
 population dual objective and a finite moment of some order `κ > 2p‖β*‖`
-(`exists_isMinOn_sharpDualObjective_of_allOrders`), and `commonLimit_reportedMoments_arm_of_isMinOn`
+(`exists_isMinOn_extDualObjective_of_allOrders`), and `commonLimit_reportedMoments_arm_of_isMinOn`
 applies. -/
 theorem commonLimit_reportedMoments_arm_of_allOrders
     [IsProbabilityMeasure T.μ] [IsProbabilityMeasure P]
@@ -216,7 +216,7 @@ theorem commonLimit_reportedMoments_arm_of_allOrders
         (fun _ => interactionDesign a t ⬝ᵥ ξ₀) := by
   have := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact commonLimit_reportedMoments_arm_of_isMinOn (hT := hT) (hY2 := hY2) (hφ := hφ) (hint := hint)
     (hexp := hexp1) (hreg := hreg) (hO := hO) (hOm := hOm) (hlaw := hlaw) (hW := hW) (hWO := hWO)
     (hG := hG) (htm := htm) (a := a) (hvar := hvar) (hmin := hmin) (hκ := hκ)
@@ -234,7 +234,7 @@ variable {Ω₁ Ω₂ Ξ 𝒳 ι 𝒲 : Type*} [MeasurableSpace Ω₁] [Measurab
 /-- **`commonLimit_reportedMoments_armMean` as a corollary.** The hypotheses and the conclusion of
 `commonLimit_reportedMoments_armMean`. Exponential moments of all orders give a minimizer `β*` of
 the population dual objective and a finite moment of some order `κ > 2p‖β*‖`
-(`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+(`exists_isMinOn_extDualObjective_of_allOrders`), and
 `commonLimit_reportedMoments_armMean_of_isMinOn` applies. -/
 theorem commonLimit_reportedMoments_armMean_of_allOrders
     [IsProbabilityMeasure T.μ] [IsProbabilityMeasure P]
@@ -258,7 +258,7 @@ theorem commonLimit_reportedMoments_armMean_of_allOrders
         sampleBalancedArmMean φ (G n (W ω)) O a n ω) atTop (fun _ => 0) := by
   have := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact commonLimit_reportedMoments_armMean_of_isMinOn (hT := hT) (hY2 := hY2) (hφ := hφ)
     (hint := hint) (hexp := hexp1) (hreg := hreg) (hO := hO) (hOm := hOm) (hlaw := hlaw) (hW := hW)
     (hWO := hWO) (hG := hG) (htm := htm) (a := a) (hvar := hvar) (hX₂ := hX₂) (hQφ := hQφ)
@@ -267,7 +267,7 @@ theorem commonLimit_reportedMoments_armMean_of_allOrders
 /-- **`commonLimit_reportedMoments_unanchored` as a corollary.** The hypotheses and the conclusion
 of `commonLimit_reportedMoments_unanchored`. Exponential moments of all orders give a minimizer `β*`
 of the population dual objective and a finite moment of some order `κ > 2p‖β*‖`
-(`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+(`exists_isMinOn_extDualObjective_of_allOrders`), and
 `commonLimit_reportedMoments_unanchored_of_isMinOn` applies. -/
 theorem commonLimit_reportedMoments_unanchored_of_allOrders [IsProbabilityMeasure T.μ]
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
@@ -297,7 +297,7 @@ theorem commonLimit_reportedMoments_unanchored_of_allOrders [IsProbabilityMeasur
         (fun _ => 0) := by
   have := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact commonLimit_reportedMoments_unanchored_of_isMinOn (hT := hT) (hY2 := hY2) (hφ := hφ)
     (hint := hint) (hexp := hexp1) (hreg := hreg) (hO := hO) (hOm := hOm) (hlaw := hlaw) (hW := hW)
     (hWO := hWO) (hG := hG) (htm := htm) (hvar := hvar) (hX₂ := hX₂) (hQφ := hQφ) (ht := ht)
@@ -307,7 +307,7 @@ theorem commonLimit_reportedMoments_unanchored_of_allOrders [IsProbabilityMeasur
 /-- **`commonLimit_reportedMoments_anchored` as a corollary.** The hypotheses and the conclusion of
 `commonLimit_reportedMoments_anchored`. Exponential moments of all orders give a minimizer `β*` of
 the population dual objective and a finite moment of some order `κ > 2p‖β*‖`
-(`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+(`exists_isMinOn_extDualObjective_of_allOrders`), and
 `commonLimit_reportedMoments_anchored_of_isMinOn` applies. -/
 theorem commonLimit_reportedMoments_anchored_of_allOrders [IsProbabilityMeasure T.μ]
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
@@ -342,7 +342,7 @@ theorem commonLimit_reportedMoments_anchored_of_allOrders [IsProbabilityMeasure 
         (fun _ => 0) := by
   have := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact commonLimit_reportedMoments_anchored_of_isMinOn (hT := hT) (hY2 := hY2) (hφ := hφ)
     (hint := hint) (hexp := hexp1) (hreg := hreg) (hO := hO) (hOm := hOm) (hlaw := hlaw) (hW := hW)
     (hWO := hWO) (hG := hG) (htm := htm) (hvar := hvar) (hX₂ := hX₂) (hQφ := hQφ) (ht := ht)
@@ -352,7 +352,7 @@ theorem commonLimit_reportedMoments_anchored_of_allOrders [IsProbabilityMeasure 
 /-- **`commonLimit_reportedMoments_anchored_identity` as a corollary.** The hypotheses and the
 conclusion of `commonLimit_reportedMoments_anchored_identity`. Exponential moments of all orders
 give a minimizer `β*` of the population dual objective and a finite moment of some order `κ >
-2p‖β*‖` (`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+2p‖β*‖` (`exists_isMinOn_extDualObjective_of_allOrders`), and
 `commonLimit_reportedMoments_anchored_identity_of_isMinOn` applies. -/
 theorem commonLimit_reportedMoments_anchored_identity_of_allOrders [IsProbabilityMeasure T.μ]
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q.μ] (hT : T.IsRandomizedTwoArm)
@@ -386,7 +386,7 @@ theorem commonLimit_reportedMoments_anchored_identity_of_allOrders [IsProbabilit
         (fun _ => 0) := by
   have := T.isProbabilityMeasure_covLaw hT.measurable_X
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hφ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hφ hint hexp
   exact commonLimit_reportedMoments_anchored_identity_of_isMinOn (hT := hT) (hY2 := hY2) (hφ := hφ)
     (hint := hint) (hexp := hexp1) (hreg := hreg) (hO := hO) (hOm := hOm) (hlaw := hlaw) (hW := hW)
     (hWO := hWO) (hG := hG) (htm := htm) (hvar := hvar) (hX₂ := hX₂) (hQφ := hQφ) (ht := ht)
@@ -403,7 +403,7 @@ variable {Ω₁ Ω 𝒳 𝒲 : Type*} [MeasurableSpace Ω₁] [MeasurableSpace �
 /-- **`sampleBalancedArmMean_isConsistent_trial_reparam` as a corollary.** The hypotheses and the
 conclusion of `sampleBalancedArmMean_isConsistent_trial_reparam`. Exponential moments of all orders
 give a minimizer `β*` of the population dual objective and a finite moment of some order `κ >
-2p‖β*‖` (`exists_isMinOn_sharpDualObjective_of_allOrders`), and
+2p‖β*‖` (`exists_isMinOn_extDualObjective_of_allOrders`), and
 `sampleBalancedArmMean_isConsistent_trial_reparam_of_isMinOn` applies. -/
 theorem sampleBalancedArmMean_isConsistent_trial_reparam_of_allOrders (hX : Measurable T.X)
     (hA : Measurable T.A) (hYo : Measurable T.obsOutcome) (a : Bool)
@@ -426,7 +426,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_reparam_of_allOrders (hX : Meas
     IsConsistent (fun n ω => sampleBalancedArmMean φ (G n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
   have := isProbabilityMeasure_covLaw_of_map_eq hX hA hYo hOm hlaw
   obtain ⟨βs, hmin, κ, hexp1, hκ⟩ :=
-    exists_isMinOn_sharpDualObjective_of_allOrders hψ hint hexp
+    exists_isMinOn_extDualObjective_of_allOrders hψ hint hexp
   exact sampleBalancedArmMean_isConsistent_trial_reparam_of_isMinOn (hX := hX) (hA := hA)
     (hYo := hYo) (a := a) (hYa := hYa) (hrand := hrand) (hO := hO) (hOm := hOm) (hlaw := hlaw)
     (hφ := hφ) (hψ := hψ) (hNM := hNM) (hrep := hrep) (hint := hint) (hexp := hexp1) (hW := hW)

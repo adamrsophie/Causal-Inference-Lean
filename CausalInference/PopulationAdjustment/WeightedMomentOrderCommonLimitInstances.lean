@@ -6,7 +6,7 @@ Authors: Adam R Sophie
 module
 
 public import CausalInference.PopulationAdjustment.WeightedMomentOrderCommonLimit
-public import CausalInference.PopulationAdjustment.CommonLimitFollowUpInstances
+public import CausalInference.PopulationAdjustment.CommonLimitInstances
 
 /-!
 # Instances of the common limit theorems under one exponential moment
@@ -60,13 +60,13 @@ some order `κ > 2 ‖β*‖` is finite. -/
 theorem lsInst_exists_isMinOn :
     commonLimitExampleMean ∈ interior (closedConvexHull ℝ
       (lsExampleTrial.covLaw.map commonLimitExampleFeature).support) ∧
-    ∃ βs, IsMinOn (sharpDualObjective lsExampleTrial.covLaw commonLimitExampleFeature
+    ∃ βs, IsMinOn (extDualObjective lsExampleTrial.covLaw commonLimitExampleFeature
       commonLimitExampleMean) Set.univ βs ∧ ∃ κ, Integrable (fun x => Real.exp (κ *
         ‖commonLimitExampleFeature x - commonLimitExampleMean‖)) lsExampleTrial.covLaw ∧
           2 * (1 : ℕ) * ‖βs‖ < κ := by
   have hint := mem_interior_map_of_margin (measurable_of_finite commonLimitExampleFeature)
     (by norm_num : (0 : ℝ) < 1 / 4) commonLimitExample_margin
-  exact ⟨hint, exists_isMinOn_sharpDualObjective_of_allOrders (measurable_of_finite _) hint
+  exact ⟨hint, exists_isMinOn_extDualObjective_of_allOrders (measurable_of_finite _) hint
     fun _ => Integrable.of_finite⟩
 
 /-- The outcome of the example has no residual about the regression, so its conditional

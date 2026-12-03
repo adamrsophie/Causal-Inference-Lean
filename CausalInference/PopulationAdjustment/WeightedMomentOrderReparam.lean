@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpReparam
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpReparam
 public import CausalInference.PopulationAdjustment.WeightedMomentOrderSetting
 
 /-!
@@ -73,7 +73,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_reparam_of_isMinOn (hX : Measur
     {M : Matrix (Fin q) (Fin p) ℝ} {N : Matrix (Fin p) (Fin q) ℝ} (hNM : N * M = 1)
     {c : Fin q → ℝ} (hrep : ∀ᵐ x ∂T.covLaw, φ x = c + M *ᵥ ψ x) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map ψ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw ψ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw ψ t) Set.univ βs)
     {κ : ℝ} (hexp : Integrable (fun x => Real.exp (κ * ‖ψ x - t‖)) T.covLaw)
     (hκ : 2 * p * ‖βs‖ < κ)
     {W : Ω → 𝒲} (hW : Measurable W) (hWO : IndepFun W (fun ω k => O k ω) P)
@@ -186,13 +186,13 @@ theorem not_mem_interior_collinearFeatures {𝒟 : Type*} [MeasurableSpace 𝒟]
 
 /-- **The collinear instance violates the full dimensional interior condition.** For the coin
 trial over the three point law, the target `(0, 0)` of the instance
-`sharpInst_collinear_consistent` is not in the interior of the closed convex hull of the support
+`expInst_collinear_consistent` is not in the interior of the closed convex hull of the support
 of the law of the collinear features, so the full dimensional consistency theorems do not apply
 to it. -/
 theorem not_mem_interior_collinearInst :
     (0 : Fin 2 → ℝ) ∉ interior (closedConvexHull ℝ
-      ((sharpInstTrial threePointLaw sharpInstOutcome).covLaw.map collinearFeatures).support) := by
-  rw [sharpInstTrial_covLaw]
+      ((expInstTrial threePointLaw expInstOutcome).covLaw.map collinearFeatures).support) := by
+  rw [expInstTrial_covLaw]
   exact not_mem_interior_collinearFeatures (ν := threePointLaw) measurable_id 0
 
 /-- **The collinear instance through the theorem of one exponential moment.** In the coin trial
@@ -204,20 +204,20 @@ mean converges in probability to `1`. -/
 theorem collinearInst_consistent_of_isMinOn :
     IsConsistent (fun n ω => sampleBalancedArmMean collinearFeatures
       ![1 / ((n : ℝ) + 1), 2 * (1 / ((n : ℝ) + 1))]
-      (sharpInstSample threePointLaw sharpInstOutcome) true n ω) 1
-      (sharpInstLaw threePointLaw sharpInstOutcome) := by
-  have hf := measurable_sharpInstOutcome
-  have hfi : Integrable (sharpInstOutcome true) threePointLaw :=
+      (expInstSample threePointLaw expInstOutcome) true n ω) 1
+      (expInstLaw threePointLaw expInstOutcome) := by
+  have hf := measurable_expInstOutcome
+  have hfi : Integrable (expInstOutcome true) threePointLaw :=
     integrable_threePointLaw (hf true)
-  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := sharpInstTrial_hypotheses hf true hfi
-  have hcov := sharpInstTrial_covLaw (lam := threePointLaw) (f := sharpInstOutcome)
+  obtain ⟨hX, hA, hYo, hYa, hrand, hq, hm, hres2, hvar⟩ := expInstTrial_hypotheses hf true hfi
+  have hcov := expInstTrial_covLaw (lam := threePointLaw) (f := expInstOutcome)
   have hi : ∀ k, Integrable (fun x : Fin 1 → ℝ => id x k) threePointLaw := fun k =>
     integrable_threePointLaw (measurable_pi_apply k)
   have hmean : ∀ k, ∫ x, id x k ∂threePointLaw = (0 : Fin 1 → ℝ) k := fun k => by
     have := congrFun integral_id_threePointLaw k
     have h2 : (∫ y, y ∂threePointLaw) k = ∫ y, y k ∂threePointLaw := eval_integral hi k
     simp only [id]; rw [← h2]; exact this
-  have hmin := isMinOn_sharpDualObjective_zero_of_integral_eq measurable_id hi hmean
+  have hmin := isMinOn_extDualObjective_zero_of_integral_eq measurable_id hi hmean
   have htn : Tendsto (fun n : ℕ => featureLineVec (1 / ((n : ℝ) + 1))) atTop
       (𝓝 (featureLineVec 0)) := tendsto_pi_nhds.2 fun _ => by
     simpa [featureLineVec] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
@@ -230,7 +230,7 @@ theorem collinearInst_consistent_of_isMinOn :
       (0 : Fin 2 → ℝ) + collinearDirection *ᵥ featureLineVec (1 / ((n : ℝ) + 1)) := fun n => by
     rw [← collinearFeatures_eq]; rfl
   have h := sampleBalancedArmMean_isConsistent_trial_reparam_of_isMinOn hX hA hYo true hYa hrand
-    (isIIDSample_sharpInstSample hf) (measurable_sharpInstSample hf) (map_sharpInstSample hf 0)
+    (isIIDSample_expInstSample hf) (measurable_expInstSample hf) (map_expInstSample hf 0)
     measurable_collinearFeatures measurable_id collinearLeftInverse_mul (c := 0)
     (ae_of_all _ collinearFeatures_eq) (t := 0)
     (by rw [Measure.map_id, hcov]; exact zero_mem_interior_threePointLaw)
@@ -240,7 +240,7 @@ theorem collinearInst_consistent_of_isMinOn :
     (fun _ => measurable_const) (fun n _ => ⟨_, rfl⟩)
     (tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
       (ae_of_all _ fun _ => htn')) hq hm hres2 hvar (a0 := 1) (b := featureLineVec 2)
-    sharpInstOutcome_true
+    expInstOutcome_true
   simp only [← hval] at h
   simpa using h
 

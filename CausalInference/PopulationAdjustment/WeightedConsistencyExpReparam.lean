@@ -5,7 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
-public import CausalInference.PopulationAdjustment.WeightedConsistencySharpInstances
+public import CausalInference.PopulationAdjustment.WeightedConsistencyExpInstances
 
 /-!
 # Lower dimensional features: reparametrization of entropy balancing
@@ -28,7 +28,7 @@ support and targets `c + M s` the weights coincide (`balancingWeights_affine`,
 condition for the law of `ψ(X)` in `ℝ^p` (the relative interior condition for `φ(X)`), all
 exponential moments, and reported targets in `E` converging to `c + M t`, the weighted arm mean
 with the features `φ` is consistent (`sampleBalancedArmMean_isConsistent_trial_reparam`).
-The instance `sharpInst_collinear_consistent` balances the two collinear features `(X, 2X)` of
+The instance `expInst_collinear_consistent` balances the two collinear features `(X, 2X)` of
 the three point law.
 
 ## Main results
@@ -36,7 +36,7 @@ the three point law.
 * `balancingWeights_mulVec`, `balancingWeights_affine`: invariance of the weights.
 * `sampleBalancedArmMean_affine`: invariance of the weighted arm mean.
 * `sampleBalancedArmMean_isConsistent_trial_reparam`: consistency for lower dimensional features.
-* `sharpInst_collinear_consistent`: two perfectly collinear features.
+* `expInst_collinear_consistent`: two perfectly collinear features.
 
 ## References
 
@@ -214,16 +214,16 @@ assignment is a fair coin, `Y(true) = 1 + 2X`, and the arm `true` is balanced on
 collinear features `(X, 2X)` at the reported targets `(1 / (n + 1), 2 / (n + 1)) → (0, 0)`. The
 features span a line, so the full dimensional interior condition fails; by the reparametrization
 the weighted arm mean converges in probability to `1`. -/
-theorem sharpInst_collinear_consistent :
+theorem expInst_collinear_consistent :
     IsConsistent (fun n ω => sampleBalancedArmMean collinearFeatures
       ![1 / ((n : ℝ) + 1), 2 * (1 / ((n : ℝ) + 1))]
-      (sharpInstSample threePointLaw sharpInstOutcome) true n ω) 1
-      (sharpInstLaw threePointLaw sharpInstOutcome) := by
+      (expInstSample threePointLaw expInstOutcome) true n ω) 1
+      (expInstLaw threePointLaw expInstOutcome) := by
   have key : ∀ (n : ℕ) ω, sampleBalancedArmMean collinearFeatures
       ![1 / ((n : ℝ) + 1), 2 * (1 / ((n : ℝ) + 1))]
-      (sharpInstSample threePointLaw sharpInstOutcome) true n ω =
+      (expInstSample threePointLaw expInstOutcome) true n ω =
       sampleBalancedArmMean id (featureLineVec (1 / ((n : ℝ) + 1)))
-        (sharpInstSample threePointLaw sharpInstOutcome) true n ω := fun n ω => by
+        (expInstSample threePointLaw expInstOutcome) true n ω := fun n ω => by
     have ht : ![1 / ((n : ℝ) + 1), 2 * (1 / ((n : ℝ) + 1))] =
         0 + collinearDirection *ᵥ featureLineVec (1 / ((n : ℝ) + 1)) := by
       rw [← collinearFeatures_eq]; rfl
@@ -231,7 +231,7 @@ theorem sharpInst_collinear_consistent :
     exact sampleBalancedArmMean_affine collinearLeftInverse_mul 0 _ _ true n ω
       fun i => collinearFeatures_eq _
   simp only [key]
-  exact sharpInst_threePoint_consistent
+  exact expInst_threePoint_consistent
 
 end Collinear
 

@@ -19,42 +19,42 @@ estimator `∫ z(a, x)ᵀξ̂ dQ_X` of a design `z`. No outcome model is assumed
 
 * **The weighted limit** is the arm regression averaged under the **tilted covariate law**
   `T_X^tilt`, the trial covariate law reweighted by the population tilt
-  `w₀(x) = exp(β₀ᵀ(φ(x) - t))` (`commonLimitFollowUpTilted`):
-  `μ̂_a → ∫ μ_a dT_X^tilt` (`commonLimitFollowUp_tendstoInMeasure_weighted`). The tilted law
-  has feature means `t` (`commonLimitFollowUp_integral_feature_tiltedCovLaw`).
+  `w₀(x) = exp(β₀ᵀ(φ(x) - t))` (`commonLimitTilted`):
+  `μ̂_a → ∫ μ_a dT_X^tilt` (`commonLimit_tendstoInMeasure_weighted`). The tilted law
+  has feature means `t` (`commonLimit_integral_feature_tiltedCovLaw`).
 * **The standardized limit** is the fitted surface at the projection coefficient
-  `ξ* = E[z zᵀ]⁻¹ E[z Y]` (`commonLimitFollowUpCoef`), averaged over the target covariate law:
+  `ξ* = E[z zᵀ]⁻¹ E[z Y]` (`commonLimitCoef`), averaged over the target covariate law:
   `∫ z(a, ·)ᵀξ̂ dQ_X → ∫ z(a, ·)ᵀξ* dQ_X`
-  (`commonLimitFollowUp_tendstoInMeasure_standardized`).
-* **The gap** (`commonLimitFollowUp_limits`): the difference of the two estimators converges in
+  (`commonLimit_tendstoInMeasure_standardized`).
+* **The gap** (`commonLimit_limits`): the difference of the two estimators converges in
   probability to
   `∫ (μ_a - z(a, ·)ᵀξ*) dT_X^tilt + (∫ z(a, ·)ᵀξ* dT_X^tilt - ∫ z(a, ·)ᵀξ* dQ_X)`,
   the tilted mean of the regression residual plus the difference of the tilted law and the target
   law on the fitted surface. The second term vanishes when the design functions of arm `a` are
   affine in the matched features and `Q_X` has feature means `t`
-  (`commonLimitFollowUp_gap_of_affine_design`).
-* **Zero gap** (`commonLimitFollowUp_zero_gap`): when the design is a correct model,
+  (`commonLimit_gap_of_affine_design`).
+* **Zero gap** (`commonLimit_zero_gap`): when the design is a correct model,
   `μ_a = z(a, ·)ᵀξ₀` for both arms, and the regression of arm `a` is affine in the features, both
   limits are `α + βᵀt`; with absolute constancy and overlap this is the target arm mean, as in
   `commonLimit_leastSquares_armMean`.
-* **When the weighted limit is the target mean** (`commonLimitFollowUp_weighted_iff`): under
+* **When the weighted limit is the target mean** (`commonLimit_weighted_iff`): under
   absolute constancy and overlap, the weighted estimator is consistent for `E_Q[Y(s)]` exactly when
   `∫ μ_a dT_X^tilt = ∫ μ_a dQ_X`.
 * For the interaction design `(1, φ(x), 1[a], 1[a]φ(x))` the design conditions follow from
-  the margin condition (`commonLimitFollowUp_interaction_limits`).
+  the margin condition (`commonLimit_interaction_limits`).
 
 ## Main definitions
 
-* `commonLimitFollowUpTilt`, `commonLimitFollowUpTilted`: the population tilt of a trial and the
+* `commonLimitTilt`, `commonLimitTilted`: the population tilt of a trial and the
   tilted covariate law.
-* `commonLimitFollowUpCoef`: the projection coefficient of the design.
+* `commonLimitCoef`: the projection coefficient of the design.
 
 ## Main results
 
-* `commonLimitFollowUp_tiltArmMean_eq`, `commonLimitFollowUp_tendstoInMeasure_weighted`,
-  `commonLimitFollowUp_tendstoInMeasure_standardized`, `commonLimitFollowUp_limits`.
-* `commonLimitFollowUp_gap_of_affine_design`, `commonLimitFollowUp_zero_gap`,
-  `commonLimitFollowUp_weighted_iff`, `commonLimitFollowUp_interaction_limits`.
+* `commonLimit_tiltArmMean_eq`, `commonLimit_tendstoInMeasure_weighted`,
+  `commonLimit_tendstoInMeasure_standardized`, `commonLimit_limits`.
+* `commonLimit_gap_of_affine_design`, `commonLimit_zero_gap`,
+  `commonLimit_weighted_iff`, `commonLimit_interaction_limits`.
 
 ## References
 
@@ -83,76 +83,76 @@ variable {Ω₁ 𝒳 : Type*} [MeasurableSpace Ω₁] [MeasurableSpace 𝒳] {p 
 
 /-- The **population tilt** `w₀(x) = exp(β₀ᵀ(φ(x) - t))` of a trial, with `β₀` the minimizer of
 the population dual objective of entropy balancing on the records of the trial. -/
-noncomputable def commonLimitFollowUpTilt (T : Trial Ω₁ 𝒳 Bool) (φ : 𝒳 → Fin p → ℝ) (t : Fin p → ℝ)
+noncomputable def commonLimitTilt (T : Trial Ω₁ 𝒳 Bool) (φ : 𝒳 → Fin p → ℝ) (t : Fin p → ℝ)
     (x : 𝒳) : ℝ :=
   tiltWeight φ t 0 (tiltMinimizer T.ipdLaw φ t) x
 
 /-- The **tilted covariate law** of a trial: the trial covariate law with density
 `w₀ / ∫ w₀ dT_X`. -/
-noncomputable def commonLimitFollowUpTilted (T : Trial Ω₁ 𝒳 Bool) (φ : 𝒳 → Fin p → ℝ)
+noncomputable def commonLimitTilted (T : Trial Ω₁ 𝒳 Bool) (φ : 𝒳 → Fin p → ℝ)
     (t : Fin p → ℝ) : Measure 𝒳 :=
   T.covLaw.withDensity fun x =>
-    ((commonLimitFollowUpTilt T φ t x / ∫ y, commonLimitFollowUpTilt T φ t y ∂T.covLaw).toNNReal :
+    ((commonLimitTilt T φ t x / ∫ y, commonLimitTilt T φ t y ∂T.covLaw).toNNReal :
       ℝ≥0∞)
 
 omit [MeasurableSpace 𝒳] in
 /-- A tilt is bounded above by `exp(p ‖β‖ B)` for features with `‖φ(x) - t‖ ≤ B`. -/
-theorem commonLimitFollowUp_tiltWeight_le {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) (β : Fin p → ℝ)
+theorem commonLimit_tiltWeight_le {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) (β : Fin p → ℝ)
     (x : 𝒳) : tiltWeight φ t 0 β x ≤ Real.exp (p * (‖β‖ * B)) :=
   (tiltWeight_mem_Icc (hB x) le_rfl).2
 
 /-- A tilt is measurable for measurable features. -/
-theorem commonLimitFollowUp_measurable_tiltWeight (hφ : Measurable φ) (β : Fin p → ℝ) :
+theorem commonLimit_measurable_tiltWeight (hφ : Measurable φ) (β : Fin p → ℝ) :
     Measurable (tiltWeight φ t 0 β) :=
   (measurable_const.add ((continuous_const.dotProduct continuous_id).measurable.comp
     (hφ.sub_const t))).exp
 
 /-- A tilt times a bounded measurable function is integrable under a finite measure. -/
-theorem commonLimitFollowUp_integrable_tiltWeight_mul {ν : Measure 𝒳} [IsFiniteMeasure ν]
+theorem commonLimit_integrable_tiltWeight_mul {ν : Measure 𝒳} [IsFiniteMeasure ν]
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) (β : Fin p → ℝ) {h : 𝒳 → ℝ}
     (hh : Integrable h ν) : Integrable (fun x => tiltWeight φ t 0 β x * h x) ν :=
   hh.bdd_mul (c := Real.exp (p * (‖β‖ * B)))
-    (commonLimitFollowUp_measurable_tiltWeight hφ β).aestronglyMeasurable
+    (commonLimit_measurable_tiltWeight hφ β).aestronglyMeasurable
     (ae_of_all _ fun x => by
       rw [Real.norm_eq_abs, abs_of_pos (tiltWeight_pos _ _ _ _ _)]
-      exact commonLimitFollowUp_tiltWeight_le hB β x)
+      exact commonLimit_tiltWeight_le hB β x)
 
 /-- The population tilt is positive. -/
-theorem commonLimitFollowUp_trialTilt_pos (x : 𝒳) : 0 < commonLimitFollowUpTilt T φ t x :=
+theorem commonLimit_trialTilt_pos (x : 𝒳) : 0 < commonLimitTilt T φ t x :=
   tiltWeight_pos _ _ _ _ _
 
 /-- The population tilt is integrable under a finite measure, for bounded measurable features. -/
-theorem commonLimitFollowUp_integrable_trialTilt {ν : Measure 𝒳} [IsFiniteMeasure ν]
+theorem commonLimit_integrable_trialTilt {ν : Measure 𝒳} [IsFiniteMeasure ν]
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) :
-    Integrable (commonLimitFollowUpTilt T φ t) ν := by
-  have h := commonLimitFollowUp_integrable_tiltWeight_mul (ν := ν) hφ hB
+    Integrable (commonLimitTilt T φ t) ν := by
+  have h := commonLimit_integrable_tiltWeight_mul (ν := ν) hφ hB
     (tiltMinimizer T.ipdLaw φ t) (integrable_const (1 : ℝ))
   simp only [mul_one] at h
   exact h
 
 /-- **The integral under the tilted covariate law** is the tilted ratio
 `∫ g dT_X^tilt = (∫ w₀ g dT_X) / ∫ w₀ dT_X`, for every function `g`. -/
-theorem commonLimitFollowUp_integral_tiltedCovLaw (hφ : Measurable φ) (g : 𝒳 → ℝ) :
-    ∫ x, g x ∂commonLimitFollowUpTilted T φ t =
-      (∫ x, commonLimitFollowUpTilt T φ t x * g x ∂T.covLaw) /
-        ∫ x, commonLimitFollowUpTilt T φ t x ∂T.covLaw := by
-  have hw : Measurable (commonLimitFollowUpTilt T φ t) :=
-    commonLimitFollowUp_measurable_tiltWeight hφ _
-  set Z := ∫ y, commonLimitFollowUpTilt T φ t y ∂T.covLaw with hZ
-  have hZ0 : 0 ≤ Z := integral_nonneg fun y => (commonLimitFollowUp_trialTilt_pos y).le
-  rw [commonLimitFollowUpTilted,
+theorem commonLimit_integral_tiltedCovLaw (hφ : Measurable φ) (g : 𝒳 → ℝ) :
+    ∫ x, g x ∂commonLimitTilted T φ t =
+      (∫ x, commonLimitTilt T φ t x * g x ∂T.covLaw) /
+        ∫ x, commonLimitTilt T φ t x ∂T.covLaw := by
+  have hw : Measurable (commonLimitTilt T φ t) :=
+    commonLimit_measurable_tiltWeight hφ _
+  set Z := ∫ y, commonLimitTilt T φ t y ∂T.covLaw with hZ
+  have hZ0 : 0 ≤ Z := integral_nonneg fun y => (commonLimit_trialTilt_pos y).le
+  rw [commonLimitTilted,
     integral_withDensity_eq_integral_smul (hw.div_const Z).real_toNNReal]
-  have e : ∀ x, (commonLimitFollowUpTilt T φ t x / Z).toNNReal • g x =
-      commonLimitFollowUpTilt T φ t x * g x / Z :=
+  have e : ∀ x, (commonLimitTilt T φ t x / Z).toNNReal • g x =
+      commonLimitTilt T φ t x * g x / Z :=
     fun x => by
       rw [NNReal.smul_def, smul_eq_mul,
-        Real.coe_toNNReal _ (div_nonneg (commonLimitFollowUp_trialTilt_pos x).le hZ0)]
+        Real.coe_toNNReal _ (div_nonneg (commonLimit_trialTilt_pos x).le hZ0)]
       ring
   simp_rw [e]
   rw [integral_div]
 
 /-- The law of the covariates of the records is the covariate law of the trial. -/
-theorem commonLimitFollowUp_ipdLaw_map_fst (hT : T.IsRandomizedTwoArm) :
+theorem commonLimit_ipdLaw_map_fst (hT : T.IsRandomizedTwoArm) :
     T.ipdLaw.map Prod.fst = T.covLaw := by
   have hYo : Measurable T.obsOutcome :=
     measurable_obsOutcome (A := T.A) (Y := T.Y) hT.measurable_A hT.measurable_Y
@@ -162,44 +162,44 @@ theorem commonLimitFollowUp_ipdLaw_map_fst (hT : T.IsRandomizedTwoArm) :
 
 /-- An integral of a function of the covariates of the records is an integral under the trial
 covariate law. -/
-theorem commonLimitFollowUp_integral_ipdLaw_fst (hT : T.IsRandomizedTwoArm) {f : 𝒳 → ℝ}
+theorem commonLimit_integral_ipdLaw_fst (hT : T.IsRandomizedTwoArm) {f : 𝒳 → ℝ}
     (hf : Measurable f) : ∫ z, f z.1 ∂T.ipdLaw = ∫ x, f x ∂T.covLaw := by
-  rw [← commonLimitFollowUp_ipdLaw_map_fst hT,
+  rw [← commonLimit_ipdLaw_map_fst hT,
     integral_map measurable_fst.aemeasurable hf.aestronglyMeasurable]
 
 /-- The margin condition for the trial covariate law is the margin condition for the law of the
 records. -/
-theorem commonLimitFollowUp_margin_ipdLaw (hT : T.IsRandomizedTwoArm) (hφ : Measurable φ)
+theorem commonLimit_margin_ipdLaw (hT : T.IsRandomizedTwoArm) (hφ : Measurable φ)
     {δ : ℝ} (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)}) :
     ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.ipdLaw.real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)} := fun v hv => by
   have hset : MeasurableSet {x : 𝒳 | δ ≤ v ⬝ᵥ (φ x - t)} :=
     measurableSet_le measurable_const
       ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t))
   have h := hmargin v hv
-  rwa [← commonLimitFollowUp_ipdLaw_map_fst hT, map_measureReal_apply measurable_fst hset] at h
+  rwa [← commonLimit_ipdLaw_map_fst hT, map_measureReal_apply measurable_fst hset] at h
 
 variable [IsProbabilityMeasure T.μ]
 
 /-- The normalizer `∫ w₀ dT_X` of the tilt is positive. -/
-theorem commonLimitFollowUp_integral_trialTilt_pos (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_integral_trialTilt_pos (hT : T.IsRandomizedTwoArm)
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) :
-    0 < ∫ x, commonLimitFollowUpTilt T φ t x ∂T.covLaw := by
+    0 < ∫ x, commonLimitTilt T φ t x ∂T.covLaw := by
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hT.measurable_X
   set β := tiltMinimizer T.ipdLaw φ t
-  have hlow : ∀ x, Real.exp (-(p * (‖β‖ * B))) ≤ commonLimitFollowUpTilt T φ t x := fun x =>
+  have hlow : ∀ x, Real.exp (-(p * (‖β‖ * B))) ≤ commonLimitTilt T φ t x := fun x =>
     (tiltWeight_mem_Icc (hB x) le_rfl).1
-  have hi : Integrable (commonLimitFollowUpTilt T φ t) T.covLaw :=
-    commonLimitFollowUp_integrable_trialTilt hφ hB
+  have hi : Integrable (commonLimitTilt T φ t) T.covLaw :=
+    commonLimit_integrable_trialTilt hφ hB
   calc (0 : ℝ) < Real.exp (-(p * (‖β‖ * B))) := Real.exp_pos _
     _ = ∫ _ : 𝒳, Real.exp (-(p * (‖β‖ * B))) ∂T.covLaw := by simp
     _ ≤ _ := integral_mono (integrable_const _) hi hlow
 
 /-- **The tilted covariate law balances the features**: `∫ φ_k dT_X^tilt = t_k`, by the
 population balance equations of the tilt. -/
-theorem commonLimitFollowUp_integral_feature_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_integral_feature_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
-    (k : Fin p) : ∫ x, φ x k ∂commonLimitFollowUpTilted T φ t = t k := by
+    (k : Fin p) : ∫ x, φ x k ∂commonLimitTilted T φ t = t k := by
   have : IsProbabilityMeasure T.ipdLaw := by
     rw [Trial.ipdLaw]
     exact (Measure.isProbabilityMeasure_map_iff (hT.measurable_X.prodMk (hT.measurable_A.prodMk
@@ -207,64 +207,64 @@ theorem commonLimitFollowUp_integral_feature_tiltedCovLaw (hT : T.IsRandomizedTw
         hT.measurable_Y))).aemeasurable).2 inferInstance
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hT.measurable_X
   have hbal := integral_tiltWeight_tiltMinimizer_mul_sub hφ hB hδ
-    (commonLimitFollowUp_margin_ipdLaw hT hφ hmargin) k
-  have hw := commonLimitFollowUp_measurable_tiltWeight (t := t) hφ (tiltMinimizer T.ipdLaw φ t)
+    (commonLimit_margin_ipdLaw hT hφ hmargin) k
+  have hw := commonLimit_measurable_tiltWeight (t := t) hφ (tiltMinimizer T.ipdLaw φ t)
   have hφk : Measurable fun x => φ x k := (measurable_pi_apply k).comp hφ
-  rw [commonLimitFollowUp_integral_ipdLaw_fst hT (f := fun x =>
+  rw [commonLimit_integral_ipdLaw_fst hT (f := fun x =>
     tiltWeight φ t 0 (tiltMinimizer T.ipdLaw φ t) x * (φ x k - t k))
     (hw.mul (hφk.sub_const _))] at hbal
-  change ∫ x, commonLimitFollowUpTilt T φ t x * (φ x k - t k) ∂T.covLaw = 0 at hbal
+  change ∫ x, commonLimitTilt T φ t x * (φ x k - t k) ∂T.covLaw = 0 at hbal
   have hφi : Integrable (fun x => φ x k) T.covLaw :=
     (integrable_const (B + ‖t‖)).mono' hφk.aestronglyMeasurable (ae_of_all _ fun x => by
       calc ‖φ x k‖ ≤ ‖φ x‖ := norm_le_pi_norm (φ x) k
         _ = ‖(φ x - t) + t‖ := by rw [sub_add_cancel]
         _ ≤ B + ‖t‖ := (norm_add_le _ _).trans (by linarith [hB x]))
-  have h1 : Integrable (fun x => commonLimitFollowUpTilt T φ t x * φ x k) T.covLaw :=
-    commonLimitFollowUp_integrable_tiltWeight_mul (ν := T.covLaw) hφ hB
+  have h1 : Integrable (fun x => commonLimitTilt T φ t x * φ x k) T.covLaw :=
+    commonLimit_integrable_tiltWeight_mul (ν := T.covLaw) hφ hB
       (tiltMinimizer T.ipdLaw φ t) hφi
-  have h2 : Integrable (commonLimitFollowUpTilt T φ t) T.covLaw :=
-    commonLimitFollowUp_integrable_trialTilt hφ hB
-  have e : ∀ x, commonLimitFollowUpTilt T φ t x * (φ x k - t k) =
-      commonLimitFollowUpTilt T φ t x * φ x k - t k * commonLimitFollowUpTilt T φ t x := fun x => by
+  have h2 : Integrable (commonLimitTilt T φ t) T.covLaw :=
+    commonLimit_integrable_trialTilt hφ hB
+  have e : ∀ x, commonLimitTilt T φ t x * (φ x k - t k) =
+      commonLimitTilt T φ t x * φ x k - t k * commonLimitTilt T φ t x := fun x => by
     ring
   simp_rw [e] at hbal
   rw [integral_sub h1 (h2.const_mul _), integral_const_mul, sub_eq_zero] at hbal
-  rw [commonLimitFollowUp_integral_tiltedCovLaw hφ, hbal,
-    mul_div_cancel_right₀ _ (commonLimitFollowUp_integral_trialTilt_pos hT hφ hB).ne']
+  rw [commonLimit_integral_tiltedCovLaw hφ, hbal,
+    mul_div_cancel_right₀ _ (commonLimit_integral_trialTilt_pos hT hφ hB).ne']
 
 /-- **The tilted law of an affine function of the features** is the affine function at `t`:
 `∫ (c + bᵀφ) dT_X^tilt = c + bᵀt`. -/
-theorem commonLimitFollowUp_integral_affine_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_integral_affine_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
     {f : 𝒳 → ℝ} {c : ℝ} {b : Fin p → ℝ} (haff : ∀ x, f x = c + b ⬝ᵥ φ x) :
-    ∫ x, f x ∂commonLimitFollowUpTilted T φ t = c + b ⬝ᵥ t := by
+    ∫ x, f x ∂commonLimitTilted T φ t = c + b ⬝ᵥ t := by
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hT.measurable_X
   set β := tiltMinimizer T.ipdLaw φ t
-  set Z := ∫ x, commonLimitFollowUpTilt T φ t x ∂T.covLaw with hZ
-  have hZ0 : Z ≠ 0 := (commonLimitFollowUp_integral_trialTilt_pos hT hφ hB).ne'
+  set Z := ∫ x, commonLimitTilt T φ t x ∂T.covLaw with hZ
+  have hZ0 : Z ≠ 0 := (commonLimit_integral_trialTilt_pos hT hφ hB).ne'
   have hφk : ∀ k, Measurable fun x => φ x k := fun k => (measurable_pi_apply k).comp hφ
   have hφi : ∀ k, Integrable (fun x => φ x k) T.covLaw := fun k =>
     (integrable_const (B + ‖t‖)).mono' (hφk k).aestronglyMeasurable (ae_of_all _ fun x => by
       calc ‖φ x k‖ ≤ ‖φ x‖ := norm_le_pi_norm (φ x) k
         _ = ‖(φ x - t) + t‖ := by rw [sub_add_cancel]
         _ ≤ B + ‖t‖ := (norm_add_le _ _).trans (by linarith [hB x]))
-  have h1 : ∀ k, Integrable (fun x => commonLimitFollowUpTilt T φ t x * φ x k) T.covLaw := fun k =>
-    commonLimitFollowUp_integrable_tiltWeight_mul hφ hB β (hφi k)
-  have h2 : Integrable (commonLimitFollowUpTilt T φ t) T.covLaw :=
-    commonLimitFollowUp_integrable_trialTilt hφ hB
-  have hk : ∀ k, ∫ x, commonLimitFollowUpTilt T φ t x * φ x k ∂T.covLaw = t k * Z := fun k => by
-    have h := commonLimitFollowUp_integral_feature_tiltedCovLaw hT hφ hB hδ hmargin k
-    rw [commonLimitFollowUp_integral_tiltedCovLaw hφ, div_eq_iff hZ0] at h
+  have h1 : ∀ k, Integrable (fun x => commonLimitTilt T φ t x * φ x k) T.covLaw := fun k =>
+    commonLimit_integrable_tiltWeight_mul hφ hB β (hφi k)
+  have h2 : Integrable (commonLimitTilt T φ t) T.covLaw :=
+    commonLimit_integrable_trialTilt hφ hB
+  have hk : ∀ k, ∫ x, commonLimitTilt T φ t x * φ x k ∂T.covLaw = t k * Z := fun k => by
+    have h := commonLimit_integral_feature_tiltedCovLaw hT hφ hB hδ hmargin k
+    rw [commonLimit_integral_tiltedCovLaw hφ, div_eq_iff hZ0] at h
     exact h
-  have e : ∀ x, commonLimitFollowUpTilt T φ t x * f x =
-      c * commonLimitFollowUpTilt T φ t x + ∑ k, b k * (commonLimitFollowUpTilt T φ t x * φ x k) :=
+  have e : ∀ x, commonLimitTilt T φ t x * f x =
+      c * commonLimitTilt T φ t x + ∑ k, b k * (commonLimitTilt T φ t x * φ x k) :=
         fun x => by
     rw [haff, dotProduct, mul_add, Finset.mul_sum]
     congr 1
     · ring
     · exact Finset.sum_congr rfl fun k _ => by ring
-  rw [commonLimitFollowUp_integral_tiltedCovLaw hφ]
+  rw [commonLimit_integral_tiltedCovLaw hφ]
   simp_rw [e]
   rw [integral_add (h2.const_mul c) (integrable_finsetSum _ fun k _ => (h1 k).const_mul _),
     integral_const_mul, integral_finsetSum _ fun k _ => (h1 k).const_mul _]
@@ -275,23 +275,23 @@ theorem commonLimitFollowUp_integral_affine_tiltedCovLaw (hT : T.IsRandomizedTwo
 
 /-- A function integrable under the trial covariate law is integrable under the tilted law, for
 bounded features. -/
-theorem commonLimitFollowUp_integrable_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_integrable_tiltedCovLaw (hT : T.IsRandomizedTwoArm)
     (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B) {g : 𝒳 → ℝ}
-    (hg : Integrable g T.covLaw) : Integrable g (commonLimitFollowUpTilted T φ t) := by
+    (hg : Integrable g T.covLaw) : Integrable g (commonLimitTilted T φ t) := by
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hT.measurable_X
-  have hw : Measurable (commonLimitFollowUpTilt T φ t) :=
-    commonLimitFollowUp_measurable_tiltWeight hφ _
-  set Z := ∫ y, commonLimitFollowUpTilt T φ t y ∂T.covLaw
-  have hZ0 : 0 < Z := commonLimitFollowUp_integral_trialTilt_pos hT hφ hB
-  rw [commonLimitFollowUpTilted,
+  have hw : Measurable (commonLimitTilt T φ t) :=
+    commonLimit_measurable_tiltWeight hφ _
+  set Z := ∫ y, commonLimitTilt T φ t y ∂T.covLaw
+  have hZ0 : 0 < Z := commonLimit_integral_trialTilt_pos hT hφ hB
+  rw [commonLimitTilted,
     integrable_withDensity_iff_integrable_smul (hw.div_const Z).real_toNNReal]
-  have h := (commonLimitFollowUp_integrable_tiltWeight_mul hφ hB
+  have h := (commonLimit_integrable_tiltWeight_mul hφ hB
     (tiltMinimizer T.ipdLaw φ t) hg).div_const Z
   refine h.congr (ae_of_all _ fun x => ?_)
   simp only
   rw [NNReal.smul_def, smul_eq_mul,
-    Real.coe_toNNReal _ (div_nonneg (commonLimitFollowUp_trialTilt_pos x).le hZ0.le)]
-  simp only [commonLimitFollowUpTilt]
+    Real.coe_toNNReal _ (div_nonneg (commonLimit_trialTilt_pos x).le hZ0.le)]
+  simp only [commonLimitTilt]
   ring
 
 end Tilt
@@ -309,7 +309,7 @@ any tilt `w_β` of bounded measurable features and any version `μ` of the regre
 under the tilt is `∫ w_β μ_a dT_X / ∫ w_β dT_X`. The observed outcome is replaced by its
 regression (tower property), and the arm indicator factors out by the independence of the
 covariates and the assignment. -/
-theorem commonLimitFollowUp_tiltArmMean_eq_ratio (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_tiltArmMean_eq_ratio (hT : T.IsRandomizedTwoArm)
     (hYi : ∀ a, Integrable (T.Y a) T.μ) {m : Bool → 𝒳 → ℝ}
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m) (hφ : Measurable φ) {B : ℝ}
     (hB : ∀ x, ‖φ x - t‖ ≤ B) (a : Bool) (β : Fin p → ℝ) :
@@ -321,7 +321,7 @@ theorem commonLimitFollowUp_tiltArmMean_eq_ratio (hT : T.IsRandomizedTwoArm)
     PointTreatment.integrable_obsOutcome (A := T.A) (Y := T.Y) hT.measurable_A hYi
   have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) :=
     hT.measurable_X.prodMk (hT.measurable_A.prodMk hYo)
-  have hw := commonLimitFollowUp_measurable_tiltWeight (t := t) hφ β
+  have hw := commonLimit_measurable_tiltWeight (t := t) hφ β
   set w := tiltWeight φ t 0 β
   set ind : Bool → ℝ := fun b => if b = a then 1 else 0
   have hind : Measurable ind := measurable_of_finite _
@@ -356,7 +356,7 @@ theorem commonLimitFollowUp_tiltArmMean_eq_ratio (hT : T.IsRandomizedTwoArm)
       simp only [g, ind, Real.norm_eq_abs]
       split_ifs
       · rw [one_mul, abs_of_pos (tiltWeight_pos _ _ _ _ _)]
-        exact commonLimitFollowUp_tiltWeight_le hB β c.1
+        exact commonLimit_tiltWeight_le hB β c.1
       · simp [(Real.exp_pos _).le]
     have hgY : Integrable (fun ω => g (C ω) * T.obsOutcome ω) T.μ :=
       hYoi.bdd_mul (hg.comp hC).aestronglyMeasurable (ae_of_all _ fun ω => hgb (C ω))
@@ -386,14 +386,14 @@ theorem commonLimitFollowUp_tiltArmMean_eq_ratio (hT : T.IsRandomizedTwoArm)
 
 /-- **The tilted arm mean at the population tilt is the arm regression averaged under the tilted
 covariate law.** -/
-theorem commonLimitFollowUp_tiltArmMean_eq (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_tiltArmMean_eq (hT : T.IsRandomizedTwoArm)
     (hYi : ∀ a, Integrable (T.Y a) T.μ) {m : Bool → 𝒳 → ℝ}
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m) (hφ : Measurable φ) {B : ℝ}
     (hB : ∀ x, ‖φ x - t‖ ≤ B) (a : Bool) :
     tiltArmMean T.ipdLaw φ t a (tiltMinimizer T.ipdLaw φ t) =
-      ∫ x, m a x ∂commonLimitFollowUpTilted T φ t := by
-  rw [commonLimitFollowUp_tiltArmMean_eq_ratio hT hYi hreg hφ hB,
-    commonLimitFollowUp_integral_tiltedCovLaw hφ]
+      ∫ x, m a x ∂commonLimitTilted T φ t := by
+  rw [commonLimit_tiltArmMean_eq_ratio hT hYi hreg hφ hB,
+    commonLimit_integral_tiltedCovLaw hφ]
   rfl
 
 variable {P : Measure Ξ} [IsProbabilityMeasure P] {O : ℕ → Ξ → 𝒳 × Bool × ℝ}
@@ -403,7 +403,7 @@ potential outcomes and any version `μ` of the regression `E[Y | X, A]`, for an 
 its records, bounded measurable features and the margin condition at `t` for the trial covariate
 law, the weighted arm mean converges in probability to `∫ μ_a dT_X^tilt`, the arm regression
 averaged under the tilted covariate law. -/
-theorem commonLimitFollowUp_tendstoInMeasure_weighted (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_tendstoInMeasure_weighted (hT : T.IsRandomizedTwoArm)
     (hYi : ∀ a, Integrable (T.Y a) T.μ) {m : Bool → 𝒳 → ℝ}
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m) (hO : IsIIDSample O P)
     (hlaw : P.map (O 0) = T.ipdLaw) (hφ : Measurable φ) {B : ℝ} (hB : ∀ x, ‖φ x - t‖ ≤ B)
@@ -411,7 +411,7 @@ theorem commonLimitFollowUp_tendstoInMeasure_weighted (hT : T.IsRandomizedTwoArm
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
     (a : Bool) :
     TendstoInMeasure P (sampleBalancedArmMean φ t O a) atTop
-      (fun _ => ∫ x, m a x ∂commonLimitFollowUpTilted T φ t) := by
+      (fun _ => ∫ x, m a x ∂commonLimitTilted T φ t) := by
   have hYo : Measurable T.obsOutcome :=
     measurable_obsOutcome (A := T.A) (Y := T.Y) hT.measurable_A hT.measurable_Y
   have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) :=
@@ -426,9 +426,9 @@ theorem commonLimitFollowUp_tendstoInMeasure_weighted (hT : T.IsRandomizedTwoArm
     exact PointTreatment.integrable_obsOutcome (A := T.A) (Y := T.Y) hT.measurable_A hYi
   have hm' : ∀ v : Fin p → ℝ, ‖v‖ = 1 →
       δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)} := by
-    rw [hlaw]; exact commonLimitFollowUp_margin_ipdLaw hT hφ hmargin
+    rw [hlaw]; exact commonLimit_margin_ipdLaw hT hφ hmargin
   have h := sampleBalancedArmMean_tendstoInMeasure hO hφ hB hδ hm' a hq hy
-  rw [hlaw, commonLimitFollowUp_tiltArmMean_eq hT hYi hreg hφ hB a] at h
+  rw [hlaw, commonLimit_tiltArmMean_eq hT hYi hreg hφ hB a] at h
   exact h
 
 end Weighted
@@ -443,20 +443,20 @@ variable {Ω₁ Ξ 𝒳 κ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ξ]
 
 /-- The **projection coefficient** `ξ* = E[z zᵀ]⁻¹ E[z Y]` of the design `z(A, X)` and the
 observed outcome of a trial: the coefficient of the best linear predictor of `Y` in the design. -/
-noncomputable def commonLimitFollowUpCoef (T : Trial Ω₁ 𝒳 Bool) (z : Bool → 𝒳 → κ → ℝ) : κ → ℝ :=
+noncomputable def commonLimitCoef (T : Trial Ω₁ 𝒳 Bool) (z : Bool → 𝒳 → κ → ℝ) : κ → ℝ :=
   (Matrix.of fun j k => ∫ ω, z (T.A ω) (T.X ω) j * z (T.A ω) (T.X ω) k ∂T.μ)⁻¹ *ᵥ
     fun j => ∫ ω, z (T.A ω) (T.X ω) j * T.obsOutcome ω ∂T.μ
 
 /-- **The least squares fit converges to the projection coefficient** with no outcome model, in
 a randomized trial whose potential outcomes and design coordinates of each arm have finite second
 moments and whose design second moment is positive definite. -/
-theorem commonLimitFollowUp_tendstoInMeasure_fit (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_tendstoInMeasure_fit (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
     (hG : (Matrix.of fun j k => ∫ ω, z (T.A ω) (T.X ω) j * z (T.A ω) (T.X ω) k ∂T.μ).PosDef)
     (hO : IsIIDSample O P) (hlaw : P.map (O 0) = T.ipdLaw) :
     TendstoInMeasure P (leastSquaresFit (recordDesign z) recordResponse O) atTop
-      (fun _ => commonLimitFollowUpCoef T z) := by
+      (fun _ => commonLimitCoef T z) := by
   have hYo : Measurable T.obsOutcome :=
     measurable_obsOutcome (A := T.A) (Y := T.Y) hT.measurable_A hT.measurable_Y
   have hD : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) :=
@@ -490,9 +490,9 @@ theorem commonLimitFollowUp_tendstoInMeasure_fit (hT : T.IsRandomizedTwoArm)
   exact h
 
 /-- **The standardized limit without an outcome model**: under the conditions of
-`commonLimitFollowUp_tendstoInMeasure_fit`, for a law `ν` under which the design coordinates of
+`commonLimit_tendstoInMeasure_fit`, for a law `ν` under which the design coordinates of
 arm `a` are integrable, `∫ z(a, x)ᵀξ̂ dν → ∫ z(a, x)ᵀξ* dν` in probability. -/
-theorem commonLimitFollowUp_tendstoInMeasure_standardized (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_tendstoInMeasure_standardized (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
     (hG : (Matrix.of fun j k => ∫ ω, z (T.A ω) (T.X ω) j * z (T.A ω) (T.X ω) k ∂T.μ).PosDef)
@@ -500,11 +500,11 @@ theorem commonLimitFollowUp_tendstoInMeasure_standardized (hT : T.IsRandomizedTw
     (hzν : ∀ j, Integrable (fun x => z a x j) ν) :
     TendstoInMeasure P (fun n ω => ∫ x, z a x ⬝ᵥ
         leastSquaresFit (recordDesign z) recordResponse O n ω ∂ν) atTop
-      (fun _ => ∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂ν) := by
-  obtain ⟨hm, hH, hdom, hcont⟩ := linearSurface_dominated (hz a) hzν (commonLimitFollowUpCoef T z)
+      (fun _ => ∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂ν) := by
+  obtain ⟨hm, hH, hdom, hcont⟩ := linearSurface_dominated (hz a) hzν (commonLimitCoef T z)
   exact tendstoInMeasure_integral_of_dominated (h := fun ξ x => z a x ⬝ᵥ ξ)
     (Eventually.of_forall hm) hH hdom hcont
-    (commonLimitFollowUp_tendstoInMeasure_fit hT hY2 hz hz2 hG hO hlaw)
+    (commonLimit_tendstoInMeasure_fit hT hY2 hz hz2 hG hO hlaw)
 
 end Standardized
 
@@ -521,7 +521,7 @@ variable {Ω₁ Ω₂ Ξ 𝒳 κ ι : Type*} [MeasurableSpace Ω₁] [Measurable
 omit [DecidableEq κ] in
 /-- A linear surface of design coordinates with finite second moments is integrable under the
 trial covariate law. -/
-theorem commonLimitFollowUp_integrable_surface_covLaw (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_integrable_surface_covLaw (hT : T.IsRandomizedTwoArm)
     (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ) (a : Bool) (ξ : κ → ℝ) :
     Integrable (fun x => z a x ⬝ᵥ ξ) T.covLaw := by
@@ -543,7 +543,7 @@ under which the design coordinates of arm `a` are integrable. Then
   `∫ z(a, ·)ᵀξ* dν`;
 * their difference converges in probability to
   `∫ (μ_a - z(a, ·)ᵀξ*) dT_X^tilt + (∫ z(a, ·)ᵀξ* dT_X^tilt - ∫ z(a, ·)ᵀξ* dν)`. -/
-theorem commonLimitFollowUp_limits (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ)
+theorem commonLimit_limits (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ)
     (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m)
     (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
@@ -553,34 +553,34 @@ theorem commonLimitFollowUp_limits (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, Mem
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
     {ν : Measure 𝒳} (a : Bool) (hzν : ∀ j, Integrable (fun x => z a x j) ν) :
     TendstoInMeasure P (sampleBalancedArmMean φ t O a) atTop
-        (fun _ => ∫ x, m a x ∂commonLimitFollowUpTilted T φ t) ∧
+        (fun _ => ∫ x, m a x ∂commonLimitTilted T φ t) ∧
       TendstoInMeasure P (fun n ω => ∫ x, z a x ⬝ᵥ
           leastSquaresFit (recordDesign z) recordResponse O n ω ∂ν) atTop
-        (fun _ => ∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂ν) ∧
+        (fun _ => ∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂ν) ∧
       TendstoInMeasure P (fun n ω => sampleBalancedArmMean φ t O a n ω - ∫ x, z a x ⬝ᵥ
           leastSquaresFit (recordDesign z) recordResponse O n ω ∂ν) atTop
-        (fun _ => ∫ x, (m a x - z a x ⬝ᵥ commonLimitFollowUpCoef T z)
-            ∂commonLimitFollowUpTilted T φ t +
-          (∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂commonLimitFollowUpTilted T φ t -
-            ∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂ν)) := by
+        (fun _ => ∫ x, (m a x - z a x ⬝ᵥ commonLimitCoef T z)
+            ∂commonLimitTilted T φ t +
+          (∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂commonLimitTilted T φ t -
+            ∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂ν)) := by
   have hYi : ∀ a, Integrable (T.Y a) T.μ := fun a => (hY2 a).integrable one_le_two
-  have hW := commonLimitFollowUp_tendstoInMeasure_weighted hT hYi hreg hO hlaw hφ hB hδ
+  have hW := commonLimit_tendstoInMeasure_weighted hT hYi hreg hO hlaw hφ hB hδ
     hmargin a
-  have hS := commonLimitFollowUp_tendstoInMeasure_standardized hT hY2 hz hz2 hG hO hlaw a hzν
+  have hS := commonLimit_tendstoInMeasure_standardized hT hY2 hz hz2 hG hO hlaw a hzν
   refine ⟨hW, hS, ?_⟩
   have hD := hW.sub hS
-  have hm : Integrable (m a) (commonLimitFollowUpTilted T φ t) :=
-    commonLimitFollowUp_integrable_tiltedCovLaw hT hφ hB
+  have hm : Integrable (m a) (commonLimitTilted T φ t) :=
+    commonLimit_integrable_tiltedCovLaw hT hφ hB
       ((hT.isCondMean hYi hreg a).integrable hT.measurable_X)
-  have hs : Integrable (fun x => z a x ⬝ᵥ commonLimitFollowUpCoef T z)
-      (commonLimitFollowUpTilted T φ t) :=
-    commonLimitFollowUp_integrable_tiltedCovLaw hT hφ hB
-      (commonLimitFollowUp_integrable_surface_covLaw hT hz hz2 a _)
-  have e : ∫ x, m a x ∂commonLimitFollowUpTilted T φ t -
-      ∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂ν =
-      ∫ x, (m a x - z a x ⬝ᵥ commonLimitFollowUpCoef T z) ∂commonLimitFollowUpTilted T φ t +
-        (∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂commonLimitFollowUpTilted T φ t -
-          ∫ x, z a x ⬝ᵥ commonLimitFollowUpCoef T z ∂ν) := by
+  have hs : Integrable (fun x => z a x ⬝ᵥ commonLimitCoef T z)
+      (commonLimitTilted T φ t) :=
+    commonLimit_integrable_tiltedCovLaw hT hφ hB
+      (commonLimit_integrable_surface_covLaw hT hz hz2 a _)
+  have e : ∫ x, m a x ∂commonLimitTilted T φ t -
+      ∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂ν =
+      ∫ x, (m a x - z a x ⬝ᵥ commonLimitCoef T z) ∂commonLimitTilted T φ t +
+        (∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂commonLimitTilted T φ t -
+          ∫ x, z a x ⬝ᵥ commonLimitCoef T z ∂ν) := by
     rw [integral_sub hm hs]; ring
   simp only [Pi.sub_def, e] at hD
   exact hD
@@ -588,7 +588,7 @@ theorem commonLimitFollowUp_limits (hT : T.IsRandomizedTwoArm) (hY2 : ∀ a, Mem
 omit [DecidableEq κ] [MeasurableSpace 𝒳] in
 /-- A linear surface of a design whose coordinates are affine in the features is affine in the
 features: `z(x)ᵀξ = cᵀξ + (∑ⱼ ξⱼ dⱼ)ᵀφ(x)` when `z(x)ⱼ = cⱼ + dⱼᵀφ(x)`. -/
-theorem commonLimitFollowUp_surface_affine {zz : 𝒳 → κ → ℝ} {c : κ → ℝ}
+theorem commonLimit_surface_affine {zz : 𝒳 → κ → ℝ} {c : κ → ℝ}
     {d : κ → Fin p → ℝ} (hzz : ∀ j x, zz x j = c j + d j ⬝ᵥ φ x) (ξ : κ → ℝ) (x : 𝒳) :
     zz x ⬝ᵥ ξ = c ⬝ᵥ ξ + (∑ j, ξ j • d j) ⬝ᵥ φ x := by
   simp only [dotProduct, hzz, add_mul, Finset.sum_add_distrib, Finset.sum_apply, Pi.smul_apply,
@@ -600,10 +600,10 @@ theorem commonLimitFollowUp_surface_affine {zz : 𝒳 → κ → ℝ} {c : κ �
 /-- **The second term of the gap vanishes for a design spanned by the features.** If every design
 coordinate of arm `a` is affine in the matched features, `z(a, x)ⱼ = cⱼ + dⱼᵀφ(x)`, and the target
 covariate law has feature means `t`, then the tilted law and the target law give every fitted
-surface `z(a, ·)ᵀξ` the same mean, and under the conditions of `commonLimitFollowUp_limits` the
+surface `z(a, ·)ᵀξ` the same mean, and under the conditions of `commonLimit_limits` the
 difference of the two estimators converges in probability to the tilted mean of the regression
 residual, `∫ (μ_a - z(a, ·)ᵀξ*) dT_X^tilt`. -/
-theorem commonLimitFollowUp_gap_of_affine_design (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_gap_of_affine_design (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m)
     (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
@@ -613,16 +613,16 @@ theorem commonLimitFollowUp_gap_of_affine_design (hT : T.IsRandomizedTwoArm)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
     {Q : Population Ω₂ 𝒳 ι} [IsProbabilityMeasure Q.μ] (ht : ∀ k, ∫ x, φ x k ∂Q.covLaw = t k)
     (a : Bool) {c : κ → ℝ} {d : κ → Fin p → ℝ} (hzaff : ∀ j x, z a x j = c j + d j ⬝ᵥ φ x) :
-    (∀ ξ : κ → ℝ, ∫ x, z a x ⬝ᵥ ξ ∂commonLimitFollowUpTilted T φ t = ∫ x, z a x ⬝ᵥ ξ ∂Q.covLaw) ∧
+    (∀ ξ : κ → ℝ, ∫ x, z a x ⬝ᵥ ξ ∂commonLimitTilted T φ t = ∫ x, z a x ⬝ᵥ ξ ∂Q.covLaw) ∧
       TendstoInMeasure P (fun n ω => sampleBalancedArmMean φ t O a n ω - ∫ x, z a x ⬝ᵥ
           leastSquaresFit (recordDesign z) recordResponse O n ω ∂Q.covLaw) atTop
-        (fun _ => ∫ x, (m a x - z a x ⬝ᵥ commonLimitFollowUpCoef T z)
-          ∂commonLimitFollowUpTilted T φ t) := by
+        (fun _ => ∫ x, (m a x - z a x ⬝ᵥ commonLimitCoef T z)
+          ∂commonLimitTilted T φ t) := by
   have hsame : ∀ ξ : κ → ℝ,
-      ∫ x, z a x ⬝ᵥ ξ ∂commonLimitFollowUpTilted T φ t = ∫ x, z a x ⬝ᵥ ξ ∂Q.covLaw := fun ξ => by
-    rw [commonLimitFollowUp_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin
-        (commonLimitFollowUp_surface_affine hzaff ξ),
-      integral_affine_covLaw hφ hB ht (commonLimitFollowUp_surface_affine hzaff ξ)]
+      ∫ x, z a x ⬝ᵥ ξ ∂commonLimitTilted T φ t = ∫ x, z a x ⬝ᵥ ξ ∂Q.covLaw := fun ξ => by
+    rw [commonLimit_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin
+        (commonLimit_surface_affine hzaff ξ),
+      integral_affine_covLaw hφ hB ht (commonLimit_surface_affine hzaff ξ)]
   have : IsProbabilityMeasure Q.covLaw := by unfold Population.covLaw; infer_instance
   have hzQ : ∀ j, Integrable (fun x => z a x j) Q.covLaw := fun j => by
     have hφk : ∀ k, Integrable (fun x => φ x k) Q.covLaw := fun k =>
@@ -633,19 +633,19 @@ theorem commonLimitFollowUp_gap_of_affine_design (hT : T.IsRandomizedTwoArm)
             _ ≤ B + ‖t‖ := (norm_add_le _ _).trans (by linarith [hB x]))
     simp only [hzaff, dotProduct]
     exact (integrable_const _).add (integrable_finsetSum _ fun k _ => (hφk k).const_mul _)
-  obtain ⟨-, -, hD⟩ := commonLimitFollowUp_limits hT hY2 hreg hz hz2 hG hO hlaw hφ hB hδ hmargin
+  obtain ⟨-, -, hD⟩ := commonLimit_limits hT hY2 hreg hz hz2 hG hO hlaw hφ hB hδ hmargin
     a hzQ
   simp only [hsame, sub_self, add_zero] at hD
   exact ⟨hsame, hD⟩
 
 /-- **The projection coefficient of a correct design is the regression coefficient**: if
 `E[Y | X, A] = z(A, X)ᵀξ₀` and the design second moment is positive definite, `ξ* = ξ₀`. -/
-theorem commonLimitFollowUp_trialProjectionCoef_eq (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_trialProjectionCoef_eq (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
     (hG : (Matrix.of fun j k => ∫ ω, z (T.A ω) (T.X ω) j * z (T.A ω) (T.X ω) k ∂T.μ).PosDef)
     {ξ₀ : κ → ℝ} (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome fun a x => z a x ⬝ᵥ ξ₀) :
-    commonLimitFollowUpCoef T z = ξ₀ := by
+    commonLimitCoef T z = ξ₀ := by
   have hzA : ∀ j, MemLp (fun ω => z (T.A ω) (T.X ω) j) 2 T.μ := fun j =>
     memLp_two_select (f := fun a ω => z a (T.X ω) j) hT.measurable_A
       (fun a => (hz a j).comp hT.measurable_X) fun a => hz2 a j
@@ -656,17 +656,17 @@ theorem commonLimitFollowUp_trialProjectionCoef_eq (hT : T.IsRandomizedTwoArm)
     (hT.measurable_X.prodMk hT.measurable_A) (w := fun q => z q.2 q.1) hw
     (hYo2.integrable one_le_two) (fun j k => (hzA j).integrable_mul (hzA k))
     (fun j => (hzA j).integrable_mul hYo2) hreg.2
-  rw [commonLimitFollowUpCoef, ← hnorm, mulVec_mulVec,
+  rw [commonLimitCoef, ← hnorm, mulVec_mulVec,
     nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hG.det_pos.ne'), one_mulVec]
 
 /-- **Zero gap for a correct design and an affine regression.** If the design is a correct
 model, `E[Y | X, A] = z(A, X)ᵀξ₀`, and the regression of arm `a` is affine in the matched
-features, `z(a, x)ᵀξ₀ = α + βᵀφ(x)`, then under the conditions of `commonLimitFollowUp_limits`,
+features, `z(a, x)ᵀξ₀ = α + βᵀφ(x)`, then under the conditions of `commonLimit_limits`,
 with a target covariate law of feature means `t`, the weighted and the standardized estimators
 both converge in probability to `α + βᵀt` and their difference to `0`. With absolute constancy
 of arm `a` and overlap, `α + βᵀt` is the target arm mean
 (`Trial.LinearOutcomeModel.isCondMean_target`), which is `commonLimit_leastSquares_armMean`. -/
-theorem commonLimitFollowUp_zero_gap (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_zero_gap (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hz : ∀ a j, Measurable fun x => z a x j)
     (hz2 : ∀ a j, MemLp (fun ω => z a (T.X ω) j) 2 T.μ)
     (hG : (Matrix.of fun j k => ∫ ω, z (T.A ω) (T.X ω) j * z (T.A ω) (T.X ω) k ∂T.μ).PosDef)
@@ -684,20 +684,20 @@ theorem commonLimitFollowUp_zero_gap (hT : T.IsRandomizedTwoArm)
       TendstoInMeasure P (fun n ω => sampleBalancedArmMean φ t O a n ω - ∫ x, z a x ⬝ᵥ
           leastSquaresFit (recordDesign z) recordResponse O n ω ∂Q.covLaw) atTop
         (fun _ => 0) := by
-  have hξ := commonLimitFollowUp_trialProjectionCoef_eq hT hY2 hz hz2 hG hreg
-  obtain ⟨hW, hS, -⟩ := commonLimitFollowUp_limits hT hY2 hreg hz hz2 hG hO hlaw hφ hB hδ
+  have hξ := commonLimit_trialProjectionCoef_eq hT hY2 hz hz2 hG hreg
+  obtain ⟨hW, hS, -⟩ := commonLimit_limits hT hY2 hreg hz hz2 hG hO hlaw hφ hB hδ
     hmargin a hzQ
-  rw [commonLimitFollowUp_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin haff] at hW
+  rw [commonLimit_integral_affine_tiltedCovLaw hT hφ hB hδ hmargin haff] at hW
   rw [hξ, integral_affine_covLaw hφ hB ht haff] at hS
   exact ⟨hW, hS, tendstoInMeasure_sub_zero_of_same_limit hW hS⟩
 
 /-- **When the weighted limit is the target mean.** In a randomized trial with integrable
 potential outcomes and regression `μ`, under the conditions of
-`commonLimitFollowUp_tendstoInMeasure_weighted`, with absolute constancy of arm `a` of the trial
+`commonLimit_tendstoInMeasure_weighted`, with absolute constancy of arm `a` of the trial
 and treatment `s` of the target, overlap and an integrable `Y(s)`, the weighted arm mean is
 consistent for the target mean `E_Q[Y(s)]` exactly when the tilted law and the target law give
 the regression of the arm the same mean, `∫ μ_a dT_X^tilt = ∫ μ_a dQ_X`. -/
-theorem commonLimitFollowUp_weighted_iff (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_weighted_iff (hT : T.IsRandomizedTwoArm)
     (hYi : ∀ a, Integrable (T.Y a) T.μ) (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m)
     (hO : IsIIDSample O P) (hlaw : P.map (O 0) = T.ipdLaw) (hφ : Measurable φ) {B : ℝ}
     (hB : ∀ x, ‖φ x - t‖ ≤ B) {δ : ℝ} (hδ : 0 < δ)
@@ -706,8 +706,8 @@ theorem commonLimitFollowUp_weighted_iff (hT : T.IsRandomizedTwoArm)
     (hYQ : Integrable (Q.Y s) Q.μ)
     (hsi : StructurallyInvariant T.μ T.X (T.Y a) Q.μ Q.X (Q.Y s)) (hov : Q.covLaw ≪ T.covLaw) :
     IsConsistent (sampleBalancedArmMean φ t O a) (Q.armMean s) P ↔
-      ∫ x, m a x ∂commonLimitFollowUpTilted T φ t = ∫ x, m a x ∂Q.covLaw := by
-  have hW := commonLimitFollowUp_tendstoInMeasure_weighted hT hYi hreg hO hlaw hφ hB hδ
+      ∫ x, m a x ∂commonLimitTilted T φ t = ∫ x, m a x ∂Q.covLaw := by
+  have hW := commonLimit_tendstoInMeasure_weighted hT hYi hreg hO hlaw hφ hB hδ
     hmargin a
   have hQ := (integral_covLaw_eq_armMean_of_trial hT.measurable_X hX₂ hYQ
     (hT.isCondMean hYi hreg a) hsi hov).2
@@ -730,33 +730,33 @@ variable {Ω₁ Ξ 𝒳 : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ξ] [M
 
 /-- **The two limits and their gap for the interaction design, from primitive conditions.** For
 the design `z(a, x) = (1, φ(x), 1[a], 1[a]φ(x))`, the design conditions of
-`commonLimitFollowUp_limits` follow from bounded measurable features and the margin condition, so
+`commonLimit_limits` follow from bounded measurable features and the margin condition, so
 only the randomization, finite second moments of the potential outcomes, the i.i.d. sample and a
 probability law `ν` remain; no outcome model is assumed. -/
-theorem commonLimitFollowUp_interaction_limits (hT : T.IsRandomizedTwoArm)
+theorem commonLimit_interaction_limits (hT : T.IsRandomizedTwoArm)
     (hY2 : ∀ a, MemLp (T.Y a) 2 T.μ) (hreg : IsOutcomeRegression T.μ T.A T.X T.obsOutcome m)
     (hO : IsIIDSample O P) (hlaw : P.map (O 0) = T.ipdLaw) (hφ : Measurable φ) {B : ℝ}
     (hB : ∀ x, ‖φ x - t‖ ≤ B) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ T.covLaw.real {x | δ ≤ v ⬝ᵥ (φ x - t)})
     (ν : Measure 𝒳) [IsProbabilityMeasure ν] (a : Bool) :
     TendstoInMeasure P (sampleBalancedArmMean φ t O a) atTop
-        (fun _ => ∫ x, m a x ∂commonLimitFollowUpTilted T φ t) ∧
+        (fun _ => ∫ x, m a x ∂commonLimitTilted T φ t) ∧
       TendstoInMeasure P (fun n ω => ∫ x, featureInteractionDesign φ a x ⬝ᵥ
           leastSquaresFit (recordDesign (featureInteractionDesign φ)) recordResponse O n ω ∂ν)
         atTop (fun _ => ∫ x, featureInteractionDesign φ a x ⬝ᵥ
-          commonLimitFollowUpCoef T (featureInteractionDesign φ) ∂ν) ∧
+          commonLimitCoef T (featureInteractionDesign φ) ∂ν) ∧
       TendstoInMeasure P (fun n ω => sampleBalancedArmMean φ t O a n ω -
           ∫ x, featureInteractionDesign φ a x ⬝ᵥ
             leastSquaresFit (recordDesign (featureInteractionDesign φ)) recordResponse O n ω ∂ν)
         atTop (fun _ => ∫ x, (m a x - featureInteractionDesign φ a x ⬝ᵥ
-            commonLimitFollowUpCoef T (featureInteractionDesign φ))
-            ∂commonLimitFollowUpTilted T φ t +
+            commonLimitCoef T (featureInteractionDesign φ))
+            ∂commonLimitTilted T φ t +
           (∫ x, featureInteractionDesign φ a x ⬝ᵥ
-              commonLimitFollowUpCoef T (featureInteractionDesign φ)
-              ∂commonLimitFollowUpTilted T φ t -
+              commonLimitCoef T (featureInteractionDesign φ)
+              ∂commonLimitTilted T φ t -
             ∫ x, featureInteractionDesign φ a x ⬝ᵥ
-              commonLimitFollowUpCoef T (featureInteractionDesign φ) ∂ν)) :=
-  commonLimitFollowUp_limits hT hY2 hreg (measurable_featureInteractionDesign hφ)
+              commonLimitCoef T (featureInteractionDesign φ) ∂ν)) :=
+  commonLimit_limits hT hY2 hreg (measurable_featureInteractionDesign hφ)
     (fun e k => MemLp.of_bound
       ((measurable_featureInteractionDesign hφ e k).comp hT.measurable_X).aestronglyMeasurable
       (1 + B + ‖t‖) (ae_of_all _ fun ω => by

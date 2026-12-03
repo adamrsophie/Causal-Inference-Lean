@@ -121,7 +121,7 @@ objective and let an integrable `H` dominate the tilts `exp(βᵀ(f - t))` of ev
 `F(β*) + c ≤ F(b)`. -/
 theorem exists_gap_on_sphere_of_envelope (hf : Measurable f) {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ ν.real {z | δ ≤ v ⬝ᵥ (f z - t)})
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective ν f t) Set.univ βs) {H : 𝒪 → ℝ}
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective ν f t) Set.univ βs) {H : 𝒪 → ℝ}
     (hH : Integrable H ν) {r : ℝ} (hr : 0 < r)
     (henv : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r → ∀ z, Real.exp (β ⬝ᵥ (f z - t)) ≤ H z) :
     ∃ c, 0 < c ∧ ∀ b : Fin p → ℝ, ‖b - βs‖ = r →
@@ -173,7 +173,7 @@ theorem tendstoInMeasure_dualMinimizer_of_envelope (hO : IsIIDSample O P) (hf : 
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {H : 𝒪 → ℝ} (hH : Integrable H (P.map (O 0))) {r₀ : ℝ} (hr₀0 : 0 < r₀)
     (henv : ∀ β : Fin p → ℝ, ‖β - βs‖ ≤ r₀ → ∀ z, Real.exp (β ⬝ᵥ (f z - t)) ≤ H z) :
     WithProbTendingToOne P (balancingFeasibleEvent f O tm) ∧
@@ -318,7 +318,7 @@ theorem tendstoInMeasure_dualMinimizer_of_isMinOn_oneSided (hO : IsIIDSample O P
     {f : 𝒪 → Fin p → ℝ} (hf : Measurable f) {t : Fin p → ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun z => Real.exp (s * ‖f z - t‖)) (P.map (O 0)))
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
@@ -338,7 +338,7 @@ theorem balancingDispersionVanishes_of_isMinOn_oneSided (hO : IsIIDSample O P)
     {δ : ℝ} (hδ : 0 < δ)
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 → δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (f z - t)})
     {tm : ℕ → Ω → Fin p → ℝ} (htm : TendstoInMeasure P tm atTop (fun _ => t))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) f t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective (P.map (O 0)) f t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun z => Real.exp (s * ‖f z - t‖)) (P.map (O 0)))
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (f z - t)))) (P.map (O 0))) :
@@ -486,7 +486,7 @@ theorem sampleBalancedArmMean_isConsistent_of_isMinOn_oneSided (hO : IsIIDSample
     (hmargin : ∀ v : Fin p → ℝ, ‖v‖ = 1 →
       δ ≤ (P.map (O 0)).real {z | δ ≤ v ⬝ᵥ (φ z.1 - t)})
     {βs : Fin p → ℝ}
-    (hmin : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
+    (hmin : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (s * ‖φ z.1 - t‖))
       (P.map (O 0))) {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun z : 𝒳 × Bool × ℝ => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (φ z.1 - t))))
@@ -535,7 +535,7 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_oneSided (hX : Measu
     (hO : IsIIDSample O P) (hOm : ∀ i, Measurable (O i)) (hlaw : P.map (O 0) = T.ipdLaw)
     {φ : 𝒳 → Fin p → ℝ} (hφ : Measurable φ) {t : Fin p → ℝ}
     (hint : t ∈ interior (closedConvexHull ℝ (T.covLaw.map φ).support))
-    {βs : Fin p → ℝ} (hmin : IsMinOn (sharpDualObjective T.covLaw φ t) Set.univ βs)
+    {βs : Fin p → ℝ} (hmin : IsMinOn (extDualObjective T.covLaw φ t) Set.univ βs)
     {s : ℝ} (hs : 0 < s) (hexp : Integrable (fun x => Real.exp (s * ‖φ x - t‖)) T.covLaw)
     {ε : ℝ} (hε : 0 < ε)
     (hdir : Integrable (fun x => Real.exp (2 * (1 + ε) * (βs ⬝ᵥ (φ x - t)))) T.covLaw)
@@ -576,8 +576,8 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_isMinOn_oneSided (hX : Measu
     hexp
   have hdir' := hlift _ (Real.measurable_exp.comp (measurable_const.mul
     ((continuous_const.dotProduct continuous_id).measurable.comp (hφ.sub_const t)))) hdir
-  have hmin' : IsMinOn (sharpDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
-    rw [hlaw, sharpDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
+  have hmin' : IsMinOn (extDualObjective (P.map (O 0)) (fun z => φ z.1) t) Set.univ βs := by
+    rw [hlaw, extDualObjective_ipdLaw hX hA hYo hφ t]; exact hmin
   have hq' : 0 < T.ipdLaw.real {z | z.2.1 = a} := by
     rw [Trial.ipdLaw, map_measureReal_apply hf
       (measurableSet_eq_fun measurable_snd.fst measurable_const)]

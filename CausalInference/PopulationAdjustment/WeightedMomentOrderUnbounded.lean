@@ -18,11 +18,11 @@ are instantiated here on a trial with an unbounded feature whose exponential mom
 are infinite.
 
 **The trial.** The coin trial over the standard exponential feature law
-(`sharpInstTrial momentOrderExpLaw sharpInstOutcome`): `X` is standard exponential, the
+(`expInstTrial momentOrderExpLaw expInstOutcome`): `X` is standard exponential, the
 assignment is a fair coin independent of `X`, and `Y(true) = 1 + 2X`, `Y(false) = X`. The
 regression is linear in the interaction design `z(a, x)` with the coefficients `ξ₀`: intercept
 `0`, main effect `1`, treatment effect `1`, interaction `1` (`commonLimitExampleCoef`). The trial
-is a randomized two arm trial (`isRandomizedTwoArm_sharpInstTrial`), the regression is the
+is a randomized two arm trial (`isRandomizedTwoArm_expInstTrial`), the regression is the
 outcome regression (`unboundedInst_regression`), and both potential outcomes are square
 integrable (`unboundedInst_memLp`).
 
@@ -47,7 +47,7 @@ exponential law (`unboundedInstTarget_absolutelyContinuous`), and both arms are 
 
 ## Main results
 
-* `isRandomizedTwoArm_sharpInstTrial`, `sharpInstTrial_isOutcomeRegression`.
+* `isRandomizedTwoArm_expInstTrial`, `expInstTrial_isOutcomeRegression`.
 * `unboundedInst_regression`, `unboundedInst_memLp`, `unboundedInst_variance`.
 * `unboundedInst_arm`, `unboundedInst_armMean`, `unboundedInst_unanchored`.
 -/
@@ -69,8 +69,8 @@ section CoinTrial
 variable {p : ℕ} {lam : Measure (Fin p → ℝ)} {f : Bool → (Fin p → ℝ) → ℝ}
 
 /-- **The coin trial is a randomized two arm trial** for measurable outcome functions. -/
-theorem isRandomizedTwoArm_sharpInstTrial [IsProbabilityMeasure lam]
-    (hf : ∀ a, Measurable (f a)) : (sharpInstTrial lam f).IsRandomizedTwoArm where
+theorem isRandomizedTwoArm_expInstTrial [IsProbabilityMeasure lam]
+    (hf : ∀ a, Measurable (f a)) : (expInstTrial lam f).IsRandomizedTwoArm where
   measurable_X := measurable_fst
   measurable_A := measurable_snd
   measurable_Y a := (hf a).comp measurable_fst
@@ -79,17 +79,17 @@ theorem isRandomizedTwoArm_sharpInstTrial [IsProbabilityMeasure lam]
       (Y := (id : Bool → Bool)) measurable_id measurable_id
     exact h.symm.comp measurable_id
       (measurable_id.prodMk ((hf false).prodMk (hf true)))
-  prob_pos := by rw [sharpInstTrial_prob_arm]; norm_num
-  prob_lt_one := by rw [sharpInstTrial_prob_arm]; norm_num
+  prob_pos := by rw [expInstTrial_prob_arm]; norm_num
+  prob_lt_one := by rw [expInstTrial_prob_arm]; norm_num
 
 /-- **The outcome functions are the outcome regression of the coin trial**: for measurable and
 integrable `f a`, `E[Y | X, A] = f A X`. -/
-theorem sharpInstTrial_isOutcomeRegression [IsProbabilityMeasure lam]
+theorem expInstTrial_isOutcomeRegression [IsProbabilityMeasure lam]
     (hf : ∀ a, Measurable (f a)) (hfi : ∀ a, Integrable (f a) lam) :
-    IsOutcomeRegression (sharpInstTrial lam f).μ (sharpInstTrial lam f).A
-      (sharpInstTrial lam f).X (sharpInstTrial lam f).obsOutcome f := by
+    IsOutcomeRegression (expInstTrial lam f).μ (expInstTrial lam f).A
+      (expInstTrial lam f).X (expInstTrial lam f).obsOutcome f := by
   refine ⟨hf, ?_⟩
-  set T := sharpInstTrial lam f
+  set T := expInstTrial lam f
   have hq : Measurable fun q : (Fin p → ℝ) × Bool => f q.2 q.1 :=
     measurable_from_prod_countable_left fun a => hf a
   have heq : T.obsOutcome = fun ω => (fun q : (Fin p → ℝ) × Bool => f q.2 q.1) (T.X ω, T.A ω) :=
@@ -130,7 +130,7 @@ theorem tendsto_unboundedInstReported :
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 theorem tendstoInMeasure_unboundedInstReported :
-    TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+    TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
       (fun n (_ : ℕ → (Fin 1 → ℝ) × Bool) => unboundedInstReported n) atTop
       (fun _ => featureLineVec (3 / 2)) :=
   tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
@@ -138,8 +138,8 @@ theorem tendstoInMeasure_unboundedInstReported :
 
 /-- The outcomes of the instance are the regression of the interaction design with the
 coefficients `commonLimitExampleCoef`: `z(true, x)ᵀξ₀ = 1 + 2x` and `z(false, x)ᵀξ₀ = x`. -/
-theorem featureInteractionDesign_dotProduct_sharpInstOutcome (a : Bool) (x : Fin 1 → ℝ) :
-    featureInteractionDesign id a x ⬝ᵥ commonLimitExampleCoef = sharpInstOutcome a x := by
+theorem featureInteractionDesign_dotProduct_expInstOutcome (a : Bool) (x : Fin 1 → ℝ) :
+    featureInteractionDesign id a x ⬝ᵥ commonLimitExampleCoef = expInstOutcome a x := by
   have hI : interactionIntercept commonLimitExampleCoef = 0 := by
     simp [interactionIntercept, commonLimitExampleCoef]
   have hE : interactionEffect commonLimitExampleCoef = 1 := by
@@ -149,44 +149,44 @@ theorem featureInteractionDesign_dotProduct_sharpInstOutcome (a : Bool) (x : Fin
   have hD : interactionModifier commonLimitExampleCoef = fun _ => 1 := funext fun j => by
     simp [interactionModifier, commonLimitExampleCoef]
   rw [featureInteractionDesign_dotProduct, hI, hE, hM, hD]
-  cases a <;> simp only [sharpInstOutcome, dotProduct, Fin.sum_univ_one, Bool.false_eq_true,
+  cases a <;> simp only [expInstOutcome, dotProduct, Fin.sum_univ_one, Bool.false_eq_true,
     ↓reduceIte, Pi.add_apply, Pi.zero_apply, id] <;> ring
 
-theorem integrable_sharpInstOutcome_momentOrderExpLaw (a : Bool) :
-    Integrable (sharpInstOutcome a) momentOrderExpLaw := by
+theorem integrable_expInstOutcome_momentOrderExpLaw (a : Bool) :
+    Integrable (expInstOutcome a) momentOrderExpLaw := by
   have hexp := (integrable_exp_momentOrderExpLaw_iff (3 / 2) (3 / 4)).2 (by norm_num)
   cases a
-  · rw [show sharpInstOutcome false = fun x => 0 + featureLineVec 1 ⬝ᵥ x from
-      funext fun x => by simp [sharpInstOutcome, featureLineVec, dotProduct]]
+  · rw [show expInstOutcome false = fun x => 0 + featureLineVec 1 ⬝ᵥ x from
+      funext fun x => by simp [expInstOutcome, featureLineVec, dotProduct]]
     exact integrable_affine_of_integrable_exp_pos (by norm_num) hexp 0 _
-  · rw [show sharpInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
-      funext sharpInstOutcome_true]
+  · rw [show expInstOutcome true = fun x => 1 + featureLineVec 2 ⬝ᵥ x from
+      funext expInstOutcome_true]
     exact integrable_affine_of_integrable_exp_pos (by norm_num) hexp 1 _
 
 /-- **The regression of the instance is the outcome regression**, linear in the interaction
 design. -/
 theorem unboundedInst_regression :
-    IsOutcomeRegression (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).A
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).X
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).obsOutcome
+    IsOutcomeRegression (expInstTrial momentOrderExpLaw expInstOutcome).μ
+      (expInstTrial momentOrderExpLaw expInstOutcome).A
+      (expInstTrial momentOrderExpLaw expInstOutcome).X
+      (expInstTrial momentOrderExpLaw expInstOutcome).obsOutcome
       fun a x => featureInteractionDesign id a x ⬝ᵥ commonLimitExampleCoef := by
-  have h := sharpInstTrial_isOutcomeRegression measurable_sharpInstOutcome
-    integrable_sharpInstOutcome_momentOrderExpLaw
+  have h := expInstTrial_isOutcomeRegression measurable_expInstOutcome
+    integrable_expInstOutcome_momentOrderExpLaw
   have he : (fun a x => featureInteractionDesign id a x ⬝ᵥ commonLimitExampleCoef) =
-      sharpInstOutcome := funext fun a => funext fun x =>
-    featureInteractionDesign_dotProduct_sharpInstOutcome a x
+      expInstOutcome := funext fun a => funext fun x =>
+    featureInteractionDesign_dotProduct_expInstOutcome a x
   rwa [he]
 
 /-- **Both potential outcomes of the instance are square integrable**: they are affine in the
 exponential covariate, whose coordinates are square integrable. -/
 theorem unboundedInst_memLp (a : Bool) :
-    MemLp ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).Y a) 2
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ := by
-  set T := sharpInstTrial momentOrderExpLaw sharpInstOutcome
+    MemLp ((expInstTrial momentOrderExpLaw expInstOutcome).Y a) 2
+      (expInstTrial momentOrderExpLaw expInstOutcome).μ := by
+  set T := expInstTrial momentOrderExpLaw expInstOutcome
   have hexp : Integrable (fun x => Real.exp (3 / 4 * ‖id x - featureLineVec (3 / 2)‖))
       T.covLaw := by
-    rw [sharpInstTrial_covLaw]
+    rw [expInstTrial_covLaw]
     exact (integrable_exp_momentOrderExpLaw_iff (3 / 2) (3 / 4)).2 (by norm_num)
   have hX : MemLp (fun ω => id (T.X ω) 0) 2 T.μ :=
     memLp_feature_of_integrable_exp_pos measurable_fst measurable_id (by norm_num) hexp 0
@@ -197,16 +197,16 @@ theorem unboundedInst_memLp (a : Bool) :
 /-- The outcomes of the instance have no residual about the regression, so the conditional
 variance is `0`. -/
 theorem unboundedInst_variance (a : Bool) :
-    (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ[fun ω =>
-      ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).Y a ω -
-        featureInteractionDesign id a ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).X ω)
+    (expInstTrial momentOrderExpLaw expInstOutcome).μ[fun ω =>
+      ((expInstTrial momentOrderExpLaw expInstOutcome).Y a ω -
+        featureInteractionDesign id a ((expInstTrial momentOrderExpLaw expInstOutcome).X ω)
           ⬝ᵥ commonLimitExampleCoef) ^ 2 |
-      MeasurableSpace.comap (sharpInstTrial momentOrderExpLaw sharpInstOutcome).X inferInstance]
-      ≤ᵐ[(sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ] fun _ => 0 := by
-  have h0 : (fun ω => ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).Y a ω -
-      featureInteractionDesign id a ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).X ω)
+      MeasurableSpace.comap (expInstTrial momentOrderExpLaw expInstOutcome).X inferInstance]
+      ≤ᵐ[(expInstTrial momentOrderExpLaw expInstOutcome).μ] fun _ => 0 := by
+  have h0 : (fun ω => ((expInstTrial momentOrderExpLaw expInstOutcome).Y a ω -
+      featureInteractionDesign id a ((expInstTrial momentOrderExpLaw expInstOutcome).X ω)
         ⬝ᵥ commonLimitExampleCoef) ^ 2) = 0 := funext fun ω => by
-    rw [featureInteractionDesign_dotProduct_sharpInstOutcome]; simp [sharpInstTrial]
+    rw [featureInteractionDesign_dotProduct_expInstOutcome]; simp [expInstTrial]
   rw [h0, condExp_zero]
   rfl
 
@@ -214,15 +214,15 @@ theorem unboundedInst_variance (a : Bool) :
 minimizer `β* = 1/3`, and the moment of order `κ = 3/4 > 2 β*`. -/
 theorem unboundedInst_weighting :
     featureLineVec (3 / 2) ∈ interior (closedConvexHull ℝ
-      ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).covLaw.map id).support) ∧
-    IsMinOn (sharpDualObjective (sharpInstTrial momentOrderExpLaw sharpInstOutcome).covLaw id
+      ((expInstTrial momentOrderExpLaw expInstOutcome).covLaw.map id).support) ∧
+    IsMinOn (extDualObjective (expInstTrial momentOrderExpLaw expInstOutcome).covLaw id
       (featureLineVec (3 / 2))) Set.univ (featureLineVec (1 - 1 / (3 / 2))) ∧
     Integrable (fun x => Real.exp (3 / 4 * ‖id x - featureLineVec (3 / 2)‖))
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).covLaw ∧
+      (expInstTrial momentOrderExpLaw expInstOutcome).covLaw ∧
     2 * (1 : ℕ) * ‖featureLineVec (1 - 1 / (3 / 2 : ℝ))‖ < 3 / 4 := by
-  rw [sharpInstTrial_covLaw, Measure.map_id]
+  rw [expInstTrial_covLaw, Measure.map_id]
   refine ⟨mem_interior_momentOrderExpLaw (by norm_num),
-    isMinOn_sharpDualObjective_momentOrderExpLaw (by norm_num),
+    isMinOn_extDualObjective_momentOrderExpLaw (by norm_num),
     (integrable_exp_momentOrderExpLaw_iff _ _).2 (by norm_num), ?_⟩
   rw [norm_featureLineVec]; norm_num [abs_of_pos]
 
@@ -230,27 +230,27 @@ theorem unboundedInst_designValue (a : Bool) :
     interactionDesign a (featureLineVec (3 / 2)) ⬝ᵥ commonLimitExampleCoef =
       if a then 4 else 3 / 2 := by
   change featureInteractionDesign id a (featureLineVec (3 / 2)) ⬝ᵥ _ = _
-  rw [featureInteractionDesign_dotProduct_sharpInstOutcome]
-  cases a <;> norm_num [sharpInstOutcome, featureLineVec]
+  rw [featureInteractionDesign_dotProduct_expInstOutcome]
+  cases a <;> norm_num [expInstOutcome, featureLineVec]
 
 /-- **An instance of `commonLimit_reportedMoments_arm_of_isMinOn` with an unbounded feature.**
 In the exponential coin trial, the weighted arm mean and the standardized estimate of arm `true`
 at the reported moments `tₙ → 3/2` both converge in probability to `4`. -/
 theorem unboundedInst_arm :
     IsConsistent (fun n ω => sampleBalancedArmMean id (unboundedInstReported n)
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 4
-        (sharpInstLaw momentOrderExpLaw sharpInstOutcome) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
-        (fun n ω => reportedMomentsArmFit id (sharpInstSample momentOrderExpLaw sharpInstOutcome)
+        (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 4
+        (expInstLaw momentOrderExpLaw expInstOutcome) ∧
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
+        (fun n ω => reportedMomentsArmFit id (expInstSample momentOrderExpLaw expInstOutcome)
           (unboundedInstReported n) true n ω) atTop (fun _ => 4) := by
   obtain ⟨hint, hmin, hexp, hκ⟩ := unboundedInst_weighting
   have h := commonLimit_reportedMoments_arm_of_isMinOn (W := fun _ => ())
     (G := fun n _ => unboundedInstReported n)
-    (isRandomizedTwoArm_sharpInstTrial measurable_sharpInstOutcome) unboundedInst_memLp
+    (isRandomizedTwoArm_expInstTrial measurable_expInstOutcome) unboundedInst_memLp
     measurable_id hint hmin hexp hκ unboundedInst_regression
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_const
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_const
     (indepFun_const_left _ _) (fun _ => measurable_const)
     tendstoInMeasure_unboundedInstReported true (unboundedInst_variance true)
   rw [unboundedInst_designValue] at h
@@ -261,7 +261,7 @@ theorem unboundedInst_arm :
 /-- The target population of the instance: the covariate is uniform on `[1, 2]` and the outcomes
 are those of the trial, `Y(true) = 1 + 2X`, `Y(false) = X`. -/
 noncomputable def unboundedInstTarget : Population ℝ (Fin 1 → ℝ) Bool :=
-  ⟨volume.restrict (Set.Icc 1 2), featureLineVec, fun a ω => sharpInstOutcome a (featureLineVec ω)⟩
+  ⟨volume.restrict (Set.Icc 1 2), featureLineVec, fun a ω => expInstOutcome a (featureLineVec ω)⟩
 
 instance : IsProbabilityMeasure unboundedInstTarget.μ :=
   ⟨by simp [unboundedInstTarget, Real.volume_Icc]; norm_num⟩
@@ -281,8 +281,8 @@ theorem integral_unboundedInstTarget_id :
 the exponential density is at least `exp(-2)`. -/
 theorem unboundedInstTarget_absolutelyContinuous :
     unboundedInstTarget.covLaw ≪
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).covLaw := by
-  rw [sharpInstTrial_covLaw, momentOrderExpLaw]
+      (expInstTrial momentOrderExpLaw expInstOutcome).covLaw := by
+  rw [expInstTrial_covLaw, momentOrderExpLaw]
   refine Measure.AbsolutelyContinuous.map ?_ measurable_featureLineVec
   refine Measure.AbsolutelyContinuous.mk fun S hS hS0 => ?_
   have hmS : Measurable (S.indicator (1 : ℝ → ℝ≥0∞)) := measurable_one.indicator hS
@@ -326,18 +326,18 @@ theorem unboundedInstTarget_integrable (a : Bool) :
   · exact integrableOn_Icc_one_two (continuous_const.add (continuous_const.mul continuous_id))
 
 /-- **Both arms are transported**: the regression of `Y(a)` on the covariate is
-`sharpInstOutcome a` in the trial and in the target. -/
+`expInstOutcome a` in the trial and in the target. -/
 theorem unboundedInst_structurallyInvariant (a : Bool) :
-    StructurallyInvariant (sharpInstTrial momentOrderExpLaw sharpInstOutcome).μ
-      (sharpInstTrial momentOrderExpLaw sharpInstOutcome).X
-      ((sharpInstTrial momentOrderExpLaw sharpInstOutcome).Y a)
+    StructurallyInvariant (expInstTrial momentOrderExpLaw expInstOutcome).μ
+      (expInstTrial momentOrderExpLaw expInstOutcome).X
+      ((expInstTrial momentOrderExpLaw expInstOutcome).Y a)
       unboundedInstTarget.μ unboundedInstTarget.X (unboundedInstTarget.Y a) := by
-  obtain ⟨-, -, -, -, -, -, hm, -, -⟩ := sharpInstTrial_hypotheses measurable_sharpInstOutcome a
-    (integrable_sharpInstOutcome_momentOrderExpLaw a)
-  refine ⟨sharpInstOutcome a, (Population.isCommonRegression_iff
-    (P := (sharpInstTrial momentOrderExpLaw sharpInstOutcome).toPopulation)
+  obtain ⟨-, -, -, -, -, -, hm, -, -⟩ := expInstTrial_hypotheses measurable_expInstOutcome a
+    (integrable_expInstOutcome_momentOrderExpLaw a)
+  refine ⟨expInstOutcome a, (Population.isCommonRegression_iff
+    (P := (expInstTrial momentOrderExpLaw expInstOutcome).toPopulation)
     (Q := unboundedInstTarget) a _).2 ⟨hm, ?_⟩⟩
-  exact Population.isCondMean_of_eq_comp measurable_featureLineVec (measurable_sharpInstOutcome a)
+  exact Population.isCondMean_of_eq_comp measurable_featureLineVec (measurable_expInstOutcome a)
     rfl (unboundedInstTarget_integrable a)
 
 theorem unboundedInstTarget_armMean_true : unboundedInstTarget.armMean true = 4 := by
@@ -357,24 +357,24 @@ probability to the target mean `E_Q[Y(true)] = 4`, and their difference converge
 to `0`. -/
 theorem unboundedInst_armMean :
     IsConsistent (fun n ω => sampleBalancedArmMean id (unboundedInstReported n)
-        (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) 4
-        (sharpInstLaw momentOrderExpLaw sharpInstOutcome) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
-        (fun n ω => reportedMomentsArmFit id (sharpInstSample momentOrderExpLaw sharpInstOutcome)
+        (expInstSample momentOrderExpLaw expInstOutcome) true n ω) 4
+        (expInstLaw momentOrderExpLaw expInstOutcome) ∧
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
+        (fun n ω => reportedMomentsArmFit id (expInstSample momentOrderExpLaw expInstOutcome)
           (unboundedInstReported n) true n ω) atTop (fun _ => 4) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
-        (fun n ω => reportedMomentsArmFit id (sharpInstSample momentOrderExpLaw sharpInstOutcome)
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
+        (fun n ω => reportedMomentsArmFit id (expInstSample momentOrderExpLaw expInstOutcome)
           (unboundedInstReported n) true n ω - sampleBalancedArmMean id (unboundedInstReported n)
-            (sharpInstSample momentOrderExpLaw sharpInstOutcome) true n ω) atTop
+            (expInstSample momentOrderExpLaw expInstOutcome) true n ω) atTop
         (fun _ => 0) := by
   obtain ⟨hint, hmin, hexp, hκ⟩ := unboundedInst_weighting
   have h := commonLimit_reportedMoments_armMean_of_isMinOn (W := fun _ => ())
     (G := fun n _ => unboundedInstReported n)
-    (isRandomizedTwoArm_sharpInstTrial measurable_sharpInstOutcome) unboundedInst_memLp
+    (isRandomizedTwoArm_expInstTrial measurable_expInstOutcome) unboundedInst_memLp
     measurable_id hint hmin hexp hκ unboundedInst_regression
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_const
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_const
     (indepFun_const_left _ _) (fun _ => measurable_const)
     tendstoInMeasure_unboundedInstReported true (unboundedInst_variance true)
     measurable_featureLineVec unboundedInstTarget_featureIntegrable
@@ -390,27 +390,27 @@ the identity link, the weighted and the standardized unanchored comparisons of `
 probability to `0`. -/
 theorem unboundedInst_unanchored :
     IsConsistent (fun n ω => id (unboundedInstTarget.armMean false) - id (sampleBalancedArmMean
-        id (unboundedInstReported n) (sharpInstSample momentOrderExpLaw sharpInstOutcome)
-          true n ω)) (-5 / 2) (sharpInstLaw momentOrderExpLaw sharpInstOutcome) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+        id (unboundedInstReported n) (expInstSample momentOrderExpLaw expInstOutcome)
+          true n ω)) (-5 / 2) (expInstLaw momentOrderExpLaw expInstOutcome) ∧
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
         (fun n ω => id (unboundedInstTarget.armMean false) - id (reportedMomentsArmFit id
-          (sharpInstSample momentOrderExpLaw sharpInstOutcome) (unboundedInstReported n)
+          (expInstSample momentOrderExpLaw expInstOutcome) (unboundedInstReported n)
             true n ω)) atTop (fun _ => -5 / 2) ∧
-      TendstoInMeasure (sharpInstLaw momentOrderExpLaw sharpInstOutcome)
+      TendstoInMeasure (expInstLaw momentOrderExpLaw expInstOutcome)
         (fun n ω => (id (unboundedInstTarget.armMean false) - id (reportedMomentsArmFit id
-          (sharpInstSample momentOrderExpLaw sharpInstOutcome) (unboundedInstReported n)
+          (expInstSample momentOrderExpLaw expInstOutcome) (unboundedInstReported n)
             true n ω)) - (id (unboundedInstTarget.armMean false) - id (sampleBalancedArmMean
-              id (unboundedInstReported n) (sharpInstSample momentOrderExpLaw sharpInstOutcome)
+              id (unboundedInstReported n) (expInstSample momentOrderExpLaw expInstOutcome)
                 true n ω))) atTop (fun _ => 0) := by
   obtain ⟨hint, hmin, hexp, hκ⟩ := unboundedInst_weighting
   have h := commonLimit_reportedMoments_unanchored_of_isMinOn (W := fun _ => ())
     (G := fun n _ => unboundedInstReported n) (a := true) (b := false)
     (mb := fun _ _ => unboundedInstTarget.armMean false) (g := id)
-    (isRandomizedTwoArm_sharpInstTrial measurable_sharpInstOutcome) unboundedInst_memLp
+    (isRandomizedTwoArm_expInstTrial measurable_expInstOutcome) unboundedInst_memLp
     measurable_id hint hmin hexp hκ unboundedInst_regression
-    (isIIDSample_sharpInstSample measurable_sharpInstOutcome)
-    (measurable_sharpInstSample measurable_sharpInstOutcome)
-    (map_sharpInstSample measurable_sharpInstOutcome 0) measurable_const
+    (isIIDSample_expInstSample measurable_expInstOutcome)
+    (measurable_expInstSample measurable_expInstOutcome)
+    (map_expInstSample measurable_expInstOutcome 0) measurable_const
     (indepFun_const_left _ _) (fun _ => measurable_const)
     tendstoInMeasure_unboundedInstReported (unboundedInst_variance true)
     measurable_featureLineVec unboundedInstTarget_featureIntegrable
