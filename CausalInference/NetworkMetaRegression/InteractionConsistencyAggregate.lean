@@ -175,13 +175,17 @@ end Identification
 
 section Spread
 
-/-- **The spread is a sum of squared differences**:
+/-- **The spread is a sum of squared differences**: for positive variances `s_j`,
 `2 D = ∑_j ∑_k (z_j - z_k)² / (s_j s_k)`. -/
-theorem two_mul_covariateSpread (z s : ι → ℝ) :
+theorem two_mul_covariateSpread {s : ι → ℝ} (hs : ∀ j, 0 < s j) (z : ι → ℝ) :
     2 * covariateSpread z s = ∑ j, ∑ k, (s j)⁻¹ * (s k)⁻¹ * (z j - z k) ^ 2 := by
   have e : ∀ j k, (s j)⁻¹ * (s k)⁻¹ * (z j - z k) ^ 2 =
       (s j)⁻¹ * z j ^ 2 * (s k)⁻¹ + (s j)⁻¹ * ((s k)⁻¹ * z k ^ 2) -
-        2 * ((s j)⁻¹ * z j) * ((s k)⁻¹ * z k) := fun j k => by ring
+        2 * ((s j)⁻¹ * z j) * ((s k)⁻¹ * z k) := fun j k => by
+    have := (hs j).ne'
+    have := (hs k).ne'
+    field_simp
+    ring
   simp only [e, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.sum_mul, covariateSpread, precisionSum, precisionFirst, precisionSecond]
   ring
@@ -195,7 +199,7 @@ theorem covariateSpread_pos_iff {s : ι → ℝ} (hs : ∀ j, 0 < s j) (z : ι �
   · intro h
     by_contra hz
     simp only [not_exists, not_not] at hz
-    have h2 := two_mul_covariateSpread z s
+    have h2 := two_mul_covariateSpread hs z
     have h0 : ∑ j, ∑ k, (s j)⁻¹ * (s k)⁻¹ * (z j - z k) ^ 2 = 0 :=
       Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun k _ => by simp [hz j k]
     linarith
@@ -208,7 +212,7 @@ theorem covariateSpread_pos_iff {s : ι → ℝ} (hs : ∀ j, 0 < s j) (z : ι �
       Finset.sum_pos' (fun j _ => Finset.sum_nonneg fun k _ => hnn j k)
         ⟨j, Finset.mem_univ _, Finset.sum_pos' (fun k _ => hnn j k)
           ⟨k, Finset.mem_univ _, hpos⟩⟩
-    linarith [two_mul_covariateSpread z s]
+    linarith [two_mul_covariateSpread hs z]
 
 end Spread
 

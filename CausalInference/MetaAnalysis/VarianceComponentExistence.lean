@@ -64,13 +64,16 @@ noncomputable def mlLogLik (v y : ι → ℝ) (β t : ℝ) : ℝ :=
 noncomputable def mlProfile (v y : ι → ℝ) (t : ℝ) : ℝ :=
   -(1 / 2) * ∑ i, Real.log (v i + t) - 1 / 2 * cochranQ (fun i => v i + t) y
 
-theorem mlLogLik_eq (v y : ι → ℝ) (β t : ℝ) :
+/-- The log likelihood with the inverse variance weights, for positive variances `vᵢ + t`. -/
+theorem mlLogLik_eq {v : ι → ℝ} (y : ι → ℝ) (β : ℝ) {t : ℝ} (hvt : ∀ i, 0 < v i + t) :
     mlLogLik v y β t = -(1 / 2) * ∑ i, Real.log (v i + t) -
       1 / 2 * ∑ i, ivWeight (fun i => v i + t) i * (y i - β) ^ 2 := by
   unfold mlLogLik
   simp only [ivWeight, Finset.sum_add_distrib, mul_add]
   have h : ∑ i, (y i - β) ^ 2 / (v i + t) = ∑ i, 1 / (v i + t) * (y i - β) ^ 2 :=
-    Finset.sum_congr rfl fun i _ => by ring
+    Finset.sum_congr rfl fun i _ => by
+      have := (hvt i).ne'
+      field_simp
   rw [h]
   ring
 
@@ -79,14 +82,14 @@ theorem mlLogLik_eq (v y : ι → ℝ) (β t : ℝ) :
 /-- **The profile bounds the likelihood**: `ℓ(β, t) ≤ -½ ∑ log(vᵢ + t) - ½ Q(t)`. -/
 theorem mlLogLik_le_profile [Nonempty ι] {v : ι → ℝ} (y : ι → ℝ) {t : ℝ}
     (hvt : ∀ i, 0 < v i + t) (β : ℝ) : mlLogLik v y β t ≤ mlProfile v y t := by
-  rw [mlLogLik_eq, mlProfile]
+  rw [mlLogLik_eq y β hvt, mlProfile]
   have := cochranQ_le hvt y β
   linarith
 
-/-- **The pooled estimate attains the profile.** -/
-theorem mlLogLik_ivwEstimate (v y : ι → ℝ) (t : ℝ) :
+/-- **The pooled estimate attains the profile**, for positive variances `vᵢ + t`. -/
+theorem mlLogLik_ivwEstimate {v : ι → ℝ} (y : ι → ℝ) {t : ℝ} (hvt : ∀ i, 0 < v i + t) :
     mlLogLik v y (ivwEstimate (fun i => v i + t) y) t = mlProfile v y t := by
-  rw [mlLogLik_eq, mlProfile, cochranQ]
+  rw [mlLogLik_eq y _ hvt, mlProfile, cochranQ]
 
 /-- The profile is the restricted log likelihood plus `½ log ∑ 1 / (vᵢ + t)`. -/
 theorem mlProfile_eq (v y : ι → ℝ) (t : ℝ) :
@@ -160,7 +163,7 @@ theorem exists_isMaxOn_mlLogLik [Nonempty ι] {v : ι → ℝ} (hv : ∀ i, 0 < 
   have h1 := mlLogLik_le_profile y (fun i => by linarith [hv i] : ∀ i, 0 < v i + p.2) p.1
   have h2 := isMaxOn_iff.1 hmax p.2 hp2
   change mlLogLik v y p.1 p.2 ≤ mlLogLik v y (ivwEstimate (fun i => v i + t) y) t
-  rw [mlLogLik_ivwEstimate]
+  rw [mlLogLik_ivwEstimate y fun i => by linarith [hv i, mem_Ici.1 ht]]
   exact h1.trans h2
 
 /-- **Equal estimates**: if every `yᵢ = c`, then `(c, 0)` maximizes the log likelihood on
@@ -216,7 +219,7 @@ theorem pos_of_isMaxOn_mlLogLik [Nonempty ι] {v : ι → ℝ} (hv : ∀ i, 0 < 
   have h1 : mlLogLik v y b₀ s ≤ mlLogLik v y β 0 :=
     isMaxOn_iff.1 hmax (b₀, s) ⟨mem_univ _, hs.1⟩
   have h2 : mlLogLik v y β 0 ≤ mlLogLik v y b₀ 0 := by
-    rw [mlLogLik_eq, mlLogLik_eq]
+    rw [mlLogLik_eq y β hv0, mlLogLik_eq y b₀ hv0]
     have hq := cochranQ_le hv0 y β
     have hb : ivwEstimate (fun i => v i + 0) y = b₀ := by simp [b₀]
     rw [cochranQ, hb] at hq
@@ -241,11 +244,12 @@ theorem sum_sq_sub_eq_regSxx_add [Nonempty ι] (y : ι → ℝ) (β : ℝ) :
 
 /-- **The log likelihood under equal variances**: for `vᵢ = c` and `u = c + t > 0`,
 `ℓ(β, t) = -(k/2) (log u + (S/k) / u) - k (ȳ - β)² / (2 u)`. -/
-theorem mlLogLik_equalVar [Nonempty ι] (c : ℝ) (y : ι → ℝ) (β t : ℝ) :
+theorem mlLogLik_equalVar [Nonempty ι] {c : ℝ} (y : ι → ℝ) (β : ℝ) {t : ℝ} (hct : 0 < c + t) :
     mlLogLik (fun _ : ι => c) y β t =
       -((Fintype.card ι : ℝ) / 2) * (Real.log (c + t) + regSxx y / Fintype.card ι / (c + t)) -
         Fintype.card ι * (regMean y - β) ^ 2 / (2 * (c + t)) := by
   have hk : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hu := hct.ne'
   have h := sum_sq_sub_eq_regSxx_add y β
   simp only [mlLogLik, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     ← Finset.sum_div, h]
@@ -267,10 +271,10 @@ theorem isMaxOn_mlLogLik_const_iff [Nonempty ι] {c : ℝ} (hc : 0 < c) (y : ι 
   have hval : ∀ β' t', 0 ≤ t' → mlLogLik (fun _ : ι => c) y β' t' ≤
       -((Fintype.card ι : ℝ) / 2) * (Real.log (c + t') + a / (c + t')) := by
     intro β' t' ht'
-    rw [mlLogLik_equalVar]
+    have hct : 0 < c + t' := by linarith
+    rw [mlLogLik_equalVar y β' hct]
     have : 0 ≤ Fintype.card ι * (regMean y - β') ^ 2 / (2 * (c + t')) := by
       have := sq_nonneg (regMean y - β')
-      have : 0 < c + t' := by linarith
       positivity
     linarith
   have hprof : ∀ t', 0 ≤ t' → -((Fintype.card ι : ℝ) / 2) * (Real.log (c + t') + a / (c + t')) ≤
@@ -282,7 +286,7 @@ theorem isMaxOn_mlLogLik_const_iff [Nonempty ι] {c : ℝ} (hc : 0 < c) (y : ι 
       nlinarith
   have hatstar : mlLogLik (fun _ : ι => c) y (regMean y) (max 0 (a - c)) =
       -((Fintype.card ι : ℝ) / 2) * (Real.log (max c a) + a / max c a) := by
-    rw [mlLogLik_equalVar, hstar, add_sub_cancel, sub_self]
+    rw [mlLogLik_equalVar y _ (by linarith [hu, hstar]), hstar, add_sub_cancel, sub_self]
     simp [ha]
   constructor
   · intro hmax
@@ -297,7 +301,7 @@ theorem isMaxOn_mlLogLik_const_iff [Nonempty ι] {c : ℝ} (hc : 0 < c) (y : ι 
     have ht' : t = max 0 (a - c) := by rw [hstar]; linarith
     refine ⟨?_, ht'⟩
     have hle := hge
-    rw [mlLogLik_equalVar, hut] at hle
+    rw [mlLogLik_equalVar y β (by linarith [hu, hut]), hut] at hle
     have hpos : 0 < Fintype.card ι * (regMean y - β) ^ 2 / (2 * max c a) ∨
         (regMean y - β) ^ 2 = 0 := by
       rcases eq_or_ne ((regMean y - β) ^ 2) 0 with h | h

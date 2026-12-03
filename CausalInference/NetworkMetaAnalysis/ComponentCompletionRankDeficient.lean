@@ -30,6 +30,9 @@ For a design `X` of any rank and a positive definite covariance `V`, the weighte
   is the statistic `networkQ` (`glsPinvFit_eq_glsEstimate`, `glsPinvQ_eq_networkQ`). For a
   rank deficient design the Gram matrix is singular, the matrix inverse takes the value `0`, and
   `networkQ X V y = yᵀ V⁻¹ y` whatever the design (`networkQ_of_not_injective`).
+* **Estimability.** A linear function `cᵀ β` takes one value at all solutions of the normal
+  equations (`IsEstimable`) exactly when `c` lies in the row space of `X` (`IsLinearEstimable`)
+  (`isEstimable_iff_isLinearEstimable`).
 
 ## Main definitions
 
@@ -42,6 +45,7 @@ For a design `X` of any rank and a positive definite covariance `V`, the weighte
 * `glsPinvHat_mul_design`, `glsPinvHat_mul_self`, `inv_mul_glsPinvHat`, `rank_glsPinvHat`,
   `trace_glsPinvHat`, `glsPinvHat_eq_of_range_eq`.
 * `glsPinvFit_eq_glsEstimate`, `glsPinvQ_eq_networkQ`, `networkQ_of_not_injective`.
+* `isEstimable_iff_isLinearEstimable`.
 
 ## References
 
@@ -307,6 +311,16 @@ theorem networkQ_of_not_injective {X : Matrix n p ℝ} (hX : ¬ Function.Injecti
   simp
 
 end Algebra
+
+omit [DecidableEq n] [DecidableEq p] in
+/-- **The two forms of estimability agree**: `cᵀ β` takes one value at all solutions of the
+normal equations `Xᵀ X b = Xᵀ y` for every data vector `y` exactly when `c = Xᵀ a` for some
+vector `a`. -/
+theorem isEstimable_iff_isLinearEstimable (X : Matrix n p ℝ) (c : p → ℝ) :
+    IsEstimable X c ↔ IsLinearEstimable X c := by
+  classical
+  rw [isEstimable_iff]
+  rfl
 
 end NetworkMetaAnalysis
 

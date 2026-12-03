@@ -103,14 +103,22 @@ theorem lintegral_twoPointLik : ∫⁻ b, twoPointLik b ∂twoPointPrior = 3 / 2
     ENNReal.div_eq_inv_mul, mul_comm]
 
 /-- **Two updates equal one update by the product**: on a two point prior, two experiments with
-the likelihood `(2, 1)` give the posterior of the likelihood `(4, 1)`. -/
+the likelihood `(2, 1)` give the posterior of the likelihood `(4, 1)`, whose marginal likelihood
+is `(4 + 1) / 2 = 5/2`. -/
 theorem normalizedPosterior_normalizedPosterior_example :
     normalizedPosterior (normalizedPosterior twoPointPrior twoPointLik) twoPointLik =
-      normalizedPosterior twoPointPrior fun b => twoPointLik b * twoPointLik b := by
-  refine normalizedPosterior_normalizedPosterior (measurable_of_finite _)
-    (measurable_of_finite _) ?_ ?_ <;> rw [lintegral_twoPointLik]
-  · norm_num
-  · exact ENNReal.div_ne_top (by norm_num) (by norm_num)
+      normalizedPosterior twoPointPrior (fun b => twoPointLik b * twoPointLik b) ∧
+      ∫⁻ b, twoPointLik b * twoPointLik b ∂twoPointPrior = 5 / 2 := by
+  refine ⟨?_, ?_⟩
+  · refine normalizedPosterior_normalizedPosterior (measurable_of_finite _)
+      (measurable_of_finite _) ?_ ?_ <;> rw [lintegral_twoPointLik]
+    · norm_num
+    · exact ENNReal.div_ne_top (by norm_num) (by norm_num)
+  · rw [twoPointPrior, lintegral_smul_measure, lintegral_add_measure, lintegral_dirac,
+      lintegral_dirac]
+    simp only [twoPointLik, ite_true, Bool.false_eq_true, ite_false]
+    rw [show (2 : ℝ≥0∞) * 2 + 1 * 1 = 5 by norm_num, smul_eq_mul, ENNReal.div_eq_inv_mul,
+      mul_one, ENNReal.div_eq_inv_mul, mul_comm]
 
 /-- **Complete dilution**: a constant likelihood `2` leaves the standard normal prior unchanged. -/
 theorem normalizedPosterior_const_example :
@@ -118,32 +126,49 @@ theorem normalizedPosterior_const_example :
   normalizedPosterior_const _ (by norm_num) (by norm_num)
 
 /-- **Reparametrization by `20%` dilution**: the posterior of `0.8 ε` under a standard normal
-prior on `ε` and a normal likelihood of `0.8 ε` is the image posterior. -/
+prior on `ε` and a normal likelihood of `0.8 ε` is the image posterior, and the image prior is
+`N(0, 16/25)`. -/
 theorem map_normalizedPosterior_comp_example :
     (normalizedPosterior (gaussianReal 0 1)
         ((gaussianPDF (1 / 10) (1 / 100 : ℝ).toNNReal) ∘ fun ε => 4 / 5 * ε)).map
         (fun ε => 4 / 5 * ε) =
       normalizedPosterior ((gaussianReal 0 1).map fun ε => 4 / 5 * ε)
-        (gaussianPDF (1 / 10) (1 / 100 : ℝ).toNNReal) :=
-  map_normalizedPosterior_comp (measurable_const.mul measurable_id) (measurable_gaussianPDF _ _)
+        (gaussianPDF (1 / 10) (1 / 100 : ℝ).toNNReal) ∧
+      (gaussianReal 0 1).map (fun ε => 4 / 5 * ε) = gaussianReal 0 (16 / 25 : ℝ).toNNReal := by
+  refine ⟨map_normalizedPosterior_comp (measurable_const.mul measurable_id)
+    (measurable_gaussianPDF _ _), ?_⟩
+  rw [gaussianReal_map_const_mul, mul_zero, mul_one]
+  congr 1
+  ext
+  norm_num
 
 /-- **A chain identifies the intermediate probability** when survival is `0.9` with and `0.6`
-without reperfusion, and does not when both are `0.9`. -/
+without reperfusion, where the predicted survival is `0.6 + 0.3 r`, and does not when both are
+`0.9`. -/
 theorem chainSurvival_injective_example :
-    Function.Injective (fun r => NetworkMetaAnalysis.EvidenceChain.chainSurvival r (9 / 10)
+    (∀ r, NetworkMetaAnalysis.EvidenceChain.chainSurvival r (9 / 10) (6 / 10) =
+      6 / 10 + 3 / 10 * r) ∧
+      Function.Injective (fun r => NetworkMetaAnalysis.EvidenceChain.chainSurvival r (9 / 10)
         (6 / 10)) ∧
       ¬ Function.Injective (fun r => NetworkMetaAnalysis.EvidenceChain.chainSurvival r (9 / 10)
         (9 / 10)) :=
-  ⟨(chainSurvival_injective_iff _ _).2 (by norm_num),
+  ⟨fun r => by simp only [NetworkMetaAnalysis.EvidenceChain.chainSurvival]; ring,
+    (chainSurvival_injective_iff _ _).2 (by norm_num),
     fun h => ((chainSurvival_injective_iff _ _).1 h) rfl⟩
 
 /-- **Sequential updating as one product**: two experiments with the likelihood `(2, 1)` on the
-two point prior, written as the recursion of `normalizedPosterior_prod` with `n = 1`. -/
+two point prior, written as the recursion of `normalizedPosterior_prod` with `n = 1`; the product
+likelihood is `(4, 1)`. -/
 theorem normalizedPosterior_prod_example :
     (Nat.rec (normalizedPosterior twoPointPrior twoPointLik)
         (fun j ν => normalizedPosterior ν ((fun _ : ℕ => twoPointLik) (j + 1))) 1 : Measure Bool) =
-      normalizedPosterior twoPointPrior fun b =>
-        ∏ k ∈ Finset.range 2, (fun _ : ℕ => twoPointLik) k b := by
+      normalizedPosterior twoPointPrior (fun b =>
+        ∏ k ∈ Finset.range 2, (fun _ : ℕ => twoPointLik) k b) ∧
+      ∀ b, ∏ k ∈ Finset.range 2, (fun _ : ℕ => twoPointLik) k b = if b then 4 else 1 := by
+  refine ⟨?_, fun b => ?_⟩
+  swap
+  · cases b <;> simp [twoPointLik]
+    norm_num
   refine normalizedPosterior_prod (fun _ => twoPointLik) (fun _ => measurable_of_finite _) 1
     (fun j hj => ?_) (fun j hj => ?_) <;>
   · obtain rfl : j = 0 := by omega
@@ -153,12 +178,14 @@ theorem normalizedPosterior_prod_example :
     | exact ENNReal.div_ne_top (by norm_num) (by norm_num)
     | norm_num
 
-/-- **Positive precision**: with the coefficients `(4/5, 0)` the precision is positive since the
-first coefficient is nonzero; with `(0, 0)` it is not. -/
+/-- **Positive precision**: with the coefficients `(4/5, 0)` the precision is `64 > 0`, since the
+first coefficient is nonzero; with `(0, 0)` it is `0`. -/
 theorem biasPrecision_pos_iff_example :
-    0 < biasPrecision ![4 / 5, 0] profileVar ∧ ¬ 0 < biasPrecision ![0, 0] profileVar := by
+    biasPrecision ![4 / 5, 0] profileVar = 64 ∧ biasPrecision ![0, 0] profileVar = 0 ∧
+      0 < biasPrecision ![4 / 5, 0] profileVar ∧ ¬ 0 < biasPrecision ![0, 0] profileVar := by
   have hv : ∀ k, 0 < profileVar k := fun k => by fin_cases k <;> norm_num [profileVar]
-  refine ⟨(biasPrecision_pos_iff hv).2 ⟨0, by norm_num⟩, fun h => ?_⟩
+  refine ⟨by norm_num [biasPrecision, profileVar, Fin.sum_univ_two],
+    by simp [biasPrecision], (biasPrecision_pos_iff hv).2 ⟨0, by norm_num⟩, fun h => ?_⟩
   obtain ⟨k, hk⟩ := (biasPrecision_pos_iff hv).1 h
   fin_cases k <;> simp at hk
 

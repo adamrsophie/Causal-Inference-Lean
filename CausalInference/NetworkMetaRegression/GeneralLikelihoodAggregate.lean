@@ -6,6 +6,7 @@ Authors: Adam R Sophie
 module
 
 public import CausalInference.NetworkMetaRegression.ReductionLikelihood
+public import CausalInference.NetworkMetaRegression.AggregateCountBinomial
 public import CausalInference.NetworkMetaAnalysis.Deviance
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Count
@@ -32,23 +33,19 @@ law.
   probability given `x` is `q(x)`, the number of events among `n` patients takes the value `s`
   with probability `(n choose s) θ^s (1 - θ)^(n - s)` with `θ = ∫ q dF`: the summary density is
   the binomial density at the aggregate event probability, which is the summary density `L(θ, s)`
-  of the aggregate factor of `MultilevelModel.likelihood`. Its logarithm is
-  `log (n choose s) + binomialLogLik n s θ` (`log_binomialMass`).
+  of the aggregate factor of `MultilevelModel.likelihood` (`binomialDensity`). Its logarithm is
+  `log (n choose s) + binomialLogLik n s θ` (`log_binomialDensity`).
 
 The finite product of measures with densities is the product measure with the product density
 (`pi_withDensity`), by Tonelli's theorem for products of functions of one coordinate
 (`lintegral_pi_prod`).
-
-## Main definitions
-
-* `binomialMass n θ s = (n choose s) θ^s (1 - θ)^(n - s)`.
 
 ## Main results
 
 * `lintegral_pi_prod`, `pi_withDensity`, `snd_compProd_eq_withDensity`,
   `map_pi_compProd_eq_pi`, `map_pi_compProd_eq_withDensity`, `map_pi_compProd_summary_apply`,
   `map_pi_compProd_summary_singleton`, `card_filter_card_filter_eq`,
-  `mem_Icc_of_count_withDensity`, `map_pi_compProd_card_singleton`, `log_binomialMass`.
+  `mem_Icc_of_count_withDensity`, `map_pi_compProd_card_singleton`.
 
 ## References
 
@@ -205,23 +202,6 @@ theorem map_pi_compProd_summary_singleton {n : ℕ} [Fintype 𝒴]
 
 /-! ### The number of events of a binary outcome -/
 
-/-- The **binomial mass** `(n choose s) θ^s (1 - θ)^(n - s)` of `s` events among `n` trials with
-event probability `θ`. -/
-noncomputable def binomialMass (n : ℕ) (θ : ℝ) (s : ℕ) : ℝ :=
-  n.choose s * θ ^ s * (1 - θ) ^ (n - s)
-
-/-- The logarithm of the binomial mass is `log (n choose s)` plus the binomial log likelihood
-`s log θ + (n - s) log (1 - θ)` of `NetworkMetaAnalysis.binomialLogLik`, for `0 < θ < 1` and
-`s ≤ n`. -/
-theorem log_binomialMass {n s : ℕ} (hs : s ≤ n) {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) :
-    Real.log (binomialMass n θ s) =
-      Real.log (n.choose s) + NetworkMetaAnalysis.binomialLogLik n s θ := by
-  have hc : (0 : ℝ) < n.choose s := by exact_mod_cast Nat.choose_pos hs
-  rw [binomialMass, Real.log_mul (by positivity) (pow_pos (by linarith) _).ne',
-    Real.log_mul hc.ne' (pow_pos h0 _).ne', Real.log_pow, Real.log_pow,
-    NetworkMetaAnalysis.binomialLogLik, Nat.cast_sub hs]
-  ring
-
 /-- There are `n choose s` binary vectors of length `n` with exactly `s` entries `true`. -/
 theorem card_filter_card_filter_eq (n s : ℕ) :
     (Finset.univ.filter fun y : Fin n → Bool =>
@@ -271,14 +251,14 @@ with event probability `q(x)` given `X = x` (`κ x` has density `q(x)` at `true`
 `1 - q(x)` at `false` with respect to the counting measure, which forces `q(x) ∈ [0, 1]` for
 `F`-almost every `x`), and let the pairs of the `n`
 patients be independent with law `F ⊗ κ`. Then the number of events takes the value `s` with
-probability `(n choose s) θ^s (1 - θ)^(n - s)`, `θ = ∫ q dF`. -/
+probability `(n choose s) θ^s (1 - θ)^(n - s)` (`binomialDensity`), `θ = ∫ q dF`. -/
 theorem map_pi_compProd_card_singleton {n : ℕ} (F : Measure 𝒳) [IsProbabilityMeasure F]
     {q : 𝒳 → ℝ} (hq : Measurable q) (κ : Kernel 𝒳 Bool) [IsMarkovKernel κ]
     (hκ : ∀ᵐ x ∂F, κ x = Measure.count.withDensity
       (fun b => ENNReal.ofReal (if b then q x else 1 - q x))) (s : ℕ) :
     (Measure.pi fun _ : Fin n => F ⊗ₘ κ).map
         (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) {s} =
-      ENNReal.ofReal (binomialMass n (∫ x, q x ∂F) s) := by
+      ENNReal.ofReal (binomialDensity n (∫ x, q x ∂F) s) := by
   set L : 𝒳 → Bool → ℝ≥0∞ := fun x b => ENNReal.ofReal (if b then q x else 1 - q x) with hLdef
   have hL : Measurable (Function.uncurry L) := by
     refine ENNReal.measurable_ofReal.comp (Measurable.ite ?_ (hq.comp measurable_fst)
@@ -327,8 +307,8 @@ theorem map_pi_compProd_card_singleton {n : ℕ} (F : Measure 𝒳) [IsProbabili
     rw [e]
     omega
   rw [Finset.sum_congr rfl hprod, Finset.sum_const, card_filter_card_filter_eq, nsmul_eq_mul,
-    binomialMass, mul_assoc, ENNReal.ofReal_mul (p := (n.choose s : ℝ)) (by positivity),
-    ENNReal.ofReal_natCast]
+    binomialDensity, Nat.floor_natCast, mul_assoc,
+    ENNReal.ofReal_mul (p := (n.choose s : ℝ)) (by positivity), ENNReal.ofReal_natCast]
 
 end NetworkMetaRegression
 

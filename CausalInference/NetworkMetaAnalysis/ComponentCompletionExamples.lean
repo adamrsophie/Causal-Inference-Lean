@@ -36,7 +36,9 @@ are recomputed.
 * **A rank deficient Q statistic.** In the network of `A + B` against `A` and `C + B` against `C`
   the additive design has rank `1` and the incidence matrix rank `2`; under the additive model
   `(Q_a - Q_s, Q_s) ~ χ²₁ ⊗ χ²₀` (`noReconnect_qLaw`). At `y = (1, 3)`, `Q_a = 2` and `Q_s = 0`,
-  while `networkQ` of the additive design is `10 = yᵀ y` (`noReconnect_glsPinvQ`).
+  while `networkQ` of the additive design is `10 = yᵀ y` (`noReconnect_glsPinvQ`). The effect
+  `γ_B` takes one value at all solutions of the normal equations of the additive design, the
+  effect `γ_A` does not (`noReconnect_isEstimable`).
 * **A P-score.** For two treatments with `θ = (1, 0)` and `V = 1`, the P-score of the first
   treatment is `Φ(1 / √2)`, the probability that it beats the second (`pScore_two_unit`).
 
@@ -46,7 +48,7 @@ are recomputed.
 * `triangleFit_networkQ`, `singleArms_not_identified`, `singleArms_not_isEstimable`,
   `twoArms_identified`,
   `patientData_armMean_sub`.
-* `noReconnect_qLaw`, `noReconnect_glsPinvQ`, `pScore_two_unit`.
+* `noReconnect_qLaw`, `noReconnect_glsPinvQ`, `noReconnect_isEstimable`, `pScore_two_unit`.
 
 ## References
 
@@ -493,6 +495,21 @@ theorem noReconnect_glsPinvQ :
     rw [networkQ_of_not_injective hV hX, inv_one, one_mulVec]
     simp [dotProduct, Fin.sum_univ_two]
     norm_num
+
+/-- **Estimability on the rank deficient additive design**: for the design
+`!![0, 1, 0; 0, 1, 0]`, the effect `γ_B` (`c = (0, 1, 0) = Xᵀ (1, 0)`) takes one value at all
+solutions of the normal equations, and the effect `γ_A` (`c = (1, 0, 0)`) does not. -/
+theorem noReconnect_isEstimable :
+    IsEstimable (componentDesign noReconnectTail noReconnectHead noReconnectComb) ![0, 1, 0] ∧
+      ¬ IsEstimable (componentDesign noReconnectTail noReconnectHead noReconnectComb)
+        ![1, 0, 0] := by
+  rw [isEstimable_iff_isLinearEstimable, isEstimable_iff_isLinearEstimable, noReconnect_design]
+  refine ⟨⟨![1, 0], ?_⟩, ?_⟩
+  · funext c
+    fin_cases c <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
+  · rintro ⟨a, ha⟩
+    have := congrFun ha 0
+    simp [mulVec, dotProduct, Fin.sum_univ_two] at this
 
 /-! ### A P-score -/
 

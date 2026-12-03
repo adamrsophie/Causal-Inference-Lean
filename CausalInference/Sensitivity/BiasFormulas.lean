@@ -27,7 +27,7 @@ causal contrast is the `U`-standardized difference
 
 * `unadjustedBias_eq`: the general bias formula of VanderWeele and Arah for the unadjusted
   difference in means, `γ₁ (π₁ - r) - γ₀ (π₀ - r)` with `γ_a = m a 1 - m a 0`.
-* `unadjustedBias_eq_of_no_interaction`: with no `A`-`U` interaction on the additive scale
+* `unadjustedBias_eq_of_no_interaction`: with no interaction of `A` and `U` on the additive scale
   (`γ₁ = γ₀ = γ`), the bias is `γ * (π₁ - π₀)`.
 * `cornfield_prevalence`: Cornfield's condition. If treatment has no effect within levels of `U`,
   `U` is coded as a risk factor, and the observed risk ratio exceeds one, then the prevalence

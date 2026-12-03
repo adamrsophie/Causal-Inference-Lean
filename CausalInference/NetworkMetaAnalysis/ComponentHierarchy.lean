@@ -19,6 +19,12 @@ better) and their covariance `V`.
   `σ_ij² = V_ii + V_jj - V_ij - V_ji` (`pScore`, `pairwiseSE`).
 * The **SUCRA** of an expected rank `e` is `(|T| - e) / (|T| - 1)` (`sucra`).
 
+Two values are conventions of the definitions. For a pair with `σ_ij = 0` the term of `j` in the
+P-score is `Φ(0) = 1 / 2`, since `x / 0 = 0` (`cdf_div_pairwiseSE_of_eq_zero` in
+`ComponentCompletionRanking`); `σ_ij = 0` exactly when `V_ii + V_jj - V_ij - V_ji ≤ 0`
+(`pairwiseSE_eq_zero_iff`). With one treatment the denominator `|T| - 1` is `0`, and the P-score
+and the SUCRA are `0` (`pScore_of_card_eq_one`, `sucra_one`).
+
 **Invariance and identification.** The rank and the P-score depend on the levels only through
 the relative effects `θ_i - θ_j` (`hierarchyRank_congr`, `pScore_congr`), so they are unchanged
 by a common shift of the levels. In the additive component model, when every relative effect
@@ -31,7 +37,8 @@ differences (`IsLinearEstimable.sub`), so the relative effects against `r` being
 of them estimable (`isEstimable_treatmentContrast_of_reference`).
 
 **Sums.** For at least two treatments the P-scores sum to `|T| / 2` (`sum_pScore`), using
-`Φ(x) + Φ(-x) = 1`. With distinct levels the ranks sum to `|T| (|T| + 1) / 2`
+`Φ(x) + Φ(-x) = 1`; a pair with `σ_ij = 0` contributes `Φ(0) + Φ(0) = 1` through the convention
+above. With distinct levels the ranks sum to `|T| (|T| + 1) / 2`
 (`sum_hierarchyRank`).
 
 **SUCRA and P-scores.** For random levels `θ` the expected rank of `i` is
@@ -76,16 +83,23 @@ variable {T : Type*} [Fintype T] [DecidableEq T]
 noncomputable def hierarchyRank (θ : T → ℝ) (i : T) : ℝ :=
   Fintype.card T - (Finset.univ.filter fun j => θ j < θ i).card
 
-/-- The standard error `√(V_ii + V_jj - V_ij - V_ji)` of the relative effect of `i` and `j`. -/
+/-- The standard error `√(V_ii + V_jj - V_ij - V_ji)` of the relative effect of `i` and `j`.
+It is `0` exactly when `V_ii + V_jj - V_ij - V_ji ≤ 0` (`pairwiseSE_eq_zero_iff`), since
+`Real.sqrt` is `0` on the nonpositive reals. -/
 noncomputable def pairwiseSE (V : Matrix T T ℝ) (i j : T) : ℝ :=
   Real.sqrt (V i i + V j j - V i j - V j i)
 
-/-- The **P-score** of treatment `i`: `(1 / (|T| - 1)) ∑_{j ≠ i} Φ((θ_i - θ_j) / σ_ij)`. -/
+/-- The **P-score** of treatment `i`: `(1 / (|T| - 1)) ∑_{j ≠ i} Φ((θ_i - θ_j) / σ_ij)`, for at
+least two treatments and `σ_ij ≠ 0`. Outside these cases the value is a convention: a pair with
+`σ_ij = 0` contributes the term `Φ(0) = 1 / 2` (`cdf_div_pairwiseSE_of_eq_zero`), whatever the
+order of `θ_i` and `θ_j`, and with one treatment the P-score is `0`, a division by `0`
+(`pScore_of_card_eq_one`). -/
 noncomputable def pScore (θ : T → ℝ) (V : Matrix T T ℝ) (i : T) : ℝ :=
   (∑ j ∈ Finset.univ.erase i, cdf (gaussianReal 0 1) ((θ i - θ j) / pairwiseSE V i j)) /
     (Fintype.card T - 1)
 
-/-- The **SUCRA** of the expected rank `e` among `n` treatments: `(n - e) / (n - 1)`. -/
+/-- The **SUCRA** of the expected rank `e` among `n` treatments: `(n - e) / (n - 1)`, for
+`n ≥ 2`. With one treatment it is `0`, a division by `0` (`sucra_one`). -/
 noncomputable def sucra (n : ℕ) (e : ℝ) : ℝ := (n - e) / (n - 1)
 
 /-- The **expected rank** of `i` built from the probabilities `π_ij` that `i` beats `j`:
@@ -199,7 +213,9 @@ theorem sum_erase_of_add_eq_one {f : T → T → ℝ} (h : ∀ i j, i ≠ j → 
   · have : IsEmpty T := Fintype.card_eq_zero_iff.1 hc
     simp
 
-/-- **The P-scores sum to half the number of treatments.** -/
+/-- **The P-scores sum to half the number of treatments**, for at least two treatments: the
+terms of `i` against `j` and of `j` against `i` sum to `Φ(x) + Φ(-x) = 1`; for a pair with
+`σ_ij = 0` this is `Φ(0) + Φ(0) = 1` through the convention of `pScore`. -/
 theorem sum_pScore (θ : T → ℝ) (V : Matrix T T ℝ) (hT : 2 ≤ Fintype.card T) :
     ∑ i, pScore θ V i = Fintype.card T / 2 := by
   have hsym : ∀ i j, pairwiseSE V i j = pairwiseSE V j i := fun i j => by

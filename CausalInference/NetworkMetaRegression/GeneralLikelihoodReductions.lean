@@ -35,7 +35,7 @@ contributes the integrated density `∫ f(η_{jk}(x), y) F_j(dx)`
   (`MultilevelModel.marginalLikelihood_ne_likelihood_poisson`).
 * **The number of events** (`MultilevelModel.map_card_singleton_eq_likelihood`): for a binary
   outcome, the reported number of events of an arm with aggregate data has the density
-  `MultilevelModel.likelihood` with the binomial summary density `binomialMass`.
+  `MultilevelModel.likelihood` with the binomial summary density `binomialDensity`.
 * **No covariate effects** (`MultilevelModel.marginalLikelihood_eq_armLikelihood`): with
   `β₁ = 0` and `β₂ = 0` the general likelihood is the arm based network likelihood
   `armLikelihood` for every family of covariate laws.
@@ -303,7 +303,7 @@ theorem map_card_singleton_eq_likelihood (f : ℝ → ℝ → ℝ) {ginv : ℝ �
     (n s : ℕ) :
     (Measure.pi fun _ : Fin n => F a.1.1 ⊗ₘ κ).map
         (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) {s} =
-      M.likelihood f (fun θ y => binomialMass n θ ⌊y⌋₊) ginv F [] [(a, (s : ℝ))] := by
+      M.likelihood f (binomialDensity n) ginv F [] [(a, (s : ℝ))] := by
   rw [map_pi_compProd_card_singleton (F a.1.1) (M.measurable_surface hginv _ _) κ
     (Filter.Eventually.of_forall hκ) s]
   simp [likelihood, armMean]

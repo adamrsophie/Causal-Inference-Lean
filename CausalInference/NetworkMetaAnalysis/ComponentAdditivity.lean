@@ -7,6 +7,7 @@ module
 
 public import CausalInference.NetworkMetaAnalysis.ComponentEstimation
 public import CausalInference.MetaAnalysis.CochranQLaw
+public import CausalInference.NetworkMetaAnalysis.LinearModelProjection
 
 /-!
 # Component network meta-analysis: the test of additivity
@@ -15,7 +16,8 @@ For a design `X` and a positive definite covariance `V`, the **Q statistic** is 
 least squares objective `Q = (y - X β̂)ᵀ V⁻¹ (y - X β̂)` at the estimate `β̂` (`networkQ`); when
 `X` has full column rank it is the minimum of the objective (`networkQ_le_glsObjective`), and
 the **hat matrix** `H = X (Xᵀ V⁻¹ X)⁻¹ Xᵀ V⁻¹` maps the data to the fitted means
-(`mulVec_glsEstimate_eq_glsHatMatrix`).
+(`mulVec_glsEstimate_eq_glsHatMatrix`). With `V = 1` it is the ordinary least squares hat matrix
+(`hatMatrix_eq_glsHatMatrix_one`).
 
 **Nested models.** Let `X₁ = X₂ M` with `X₂` of full column rank, so the column space of `X₁`
 lies in that of `X₂`. Then
@@ -31,21 +33,23 @@ difference `rank X₂ - rank X₁` of the ranks of the two designs
 (`multivariateGaussian_map_qDiff_rank`). With the symmetric square root `L` of `V`, `y = X₁ β + L z`
 for a standard Gaussian `z`, and `Q_diff = zᵀ P z` for the symmetric idempotent matrix
 `P = L Fᵀ V⁻¹ F L` with `F = H₂ - H₁`, whose rank is its trace `p₂ - p₁`
-(`rank_eq_trace_of_idempotent`). For the additive model against the standard model of a
+(`rank_eq_trace_of_mul_self`). For the additive model against the standard model of a
 connected network with an additive design of full column rank this is the test of additivity
 with `(|K| - 1) - |Comp|` degrees of freedom, the rank of the standard design minus that of the
 additive design (`multivariateGaussian_map_qDiff_componentDesign`).
 
 ## Main definitions
 
-* `networkQ`: the generalized least squares objective at the estimate.
+* `networkQ`: the generalized least squares objective at the estimate, the Q statistic of a
+  design of full column rank.
 * `glsHatMatrix`: the matrix of the fitted means.
 
 ## Main results
 
 * `networkQ_le_glsObjective`, `networkQ_eq_add_of_mul`, `networkQ_le_of_mul`,
-  `glsEstimate_glsHatMatrix_of_mul`, `networkQ_componentDesign_eq_add`.
-* `rank_eq_trace_of_idempotent`, `multivariateGaussian_map_qDiff`,
+  `glsEstimate_glsHatMatrix_of_mul`, `networkQ_componentDesign_eq_add`,
+  `hatMatrix_eq_glsHatMatrix_one`.
+* `multivariateGaussian_map_qDiff`,
   `multivariateGaussian_map_qDiff_rank`, `multivariateGaussian_map_qDiff_componentDesign`.
 
 ## References
@@ -70,8 +74,12 @@ open Matrix MeasureTheory ProbabilityTheory
 variable {n p q : Type*} [Fintype n] [Fintype p] [Fintype q] [DecidableEq n] [DecidableEq p]
   [DecidableEq q]
 
-/-- The **Q statistic** of the design `X`: the generalized least squares objective
-`(y - X β̂)ᵀ V⁻¹ (y - X β̂)` at the estimate `β̂`. -/
+/-- The **Q statistic** of a design `X` of full column rank: the generalized least squares
+objective `(y - X β̂)ᵀ V⁻¹ (y - X β̂)` at the estimate `β̂ = glsEstimate X V y`, its minimum over
+`β` (`networkQ_le_glsObjective`). For a design that is not of full column rank `Xᵀ V⁻¹ X` is
+singular, `glsEstimate` is `0` and `networkQ X V y = yᵀ V⁻¹ y` (`networkQ_of_not_injective`),
+which is not the Q statistic of the model; the statistic for a design of any rank is `glsPinvQ`,
+equal to `networkQ` at full column rank (`glsPinvQ_eq_networkQ`). -/
 noncomputable def networkQ (X : Matrix n p ℝ) (V : Matrix n n ℝ) (y : n → ℝ) : ℝ :=
   glsObjective X V y (glsEstimate X V y)
 
@@ -82,6 +90,11 @@ noncomputable def glsHatMatrix (X : Matrix n p ℝ) (V : Matrix n n ℝ) : Matri
 theorem mulVec_glsEstimate_eq_glsHatMatrix (X : Matrix n p ℝ) (V : Matrix n n ℝ)
     (y : n → ℝ) : X *ᵥ glsEstimate X V y = glsHatMatrix X V *ᵥ y := by
   rw [glsEstimate, glsHatMatrix, mulVec_mulVec]
+
+/-- The ordinary least squares hat matrix `X (Xᵀ X)⁻¹ Xᵀ` is the generalized least squares hat
+matrix at `V = 1`. -/
+theorem hatMatrix_eq_glsHatMatrix_one (X : Matrix n p ℝ) : hatMatrix X = glsHatMatrix X 1 :=
+  rfl
 
 /-- **The Q statistic is the minimum of the objective** for a design of full column rank. -/
 theorem networkQ_le_glsObjective {X : Matrix n p ℝ} {V : Matrix n n ℝ} (hV : V.PosDef)
@@ -152,18 +165,6 @@ end Nested
 /-! ### The chi-square law of the difference of the Q statistics -/
 
 section Law
-
-/-- **The rank of an idempotent matrix is its trace.** -/
-theorem rank_eq_trace_of_idempotent {ι : Type*} [Fintype ι] {P : Matrix ι ι ℝ}
-    (h : P * P = P) : (P.rank : ℝ) = P.trace := by
-  classical
-  have he : IsIdempotentElem (Matrix.toLin' P) := by
-    change Matrix.toLin' P * Matrix.toLin' P = Matrix.toLin' P
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, h]
-  have ht := (LinearMap.IsIdempotentElem.isProj_range _ he).trace
-  rw [Matrix.trace_toLin'_eq] at ht
-  rw [ht, Matrix.rank]
-  rfl
 
 variable {V : Matrix n n ℝ}
 
@@ -283,7 +284,7 @@ theorem multivariateGaussian_map_qDiff (hV : V.PosDef) (hX₁ : Function.Injecti
     rw [h1, hAF, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hVinv,
       Matrix.mul_one, hF, Matrix.trace_sub, trace_glsHatMatrix hV hX₂, trace_glsHatMatrix hV hX₁]
   have hrank : P.rank = Fintype.card q - Fintype.card p := by
-    have hr := rank_eq_trace_of_idempotent hPP
+    have hr := rank_eq_trace_of_mul_self hPP
     rw [htrace] at hr
     have hle : Fintype.card p ≤ Fintype.card q := by
       have : (0 : ℝ) ≤ (Fintype.card q : ℝ) - Fintype.card p := hr ▸ Nat.cast_nonneg _

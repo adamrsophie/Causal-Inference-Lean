@@ -5,6 +5,7 @@ Authors: Adam R Sophie
 -/
 module
 
+public import CausalInference.NetworkMetaAnalysis.ComponentInteraction
 public import CausalInference.NetworkMetaAnalysis.InconsistencyModel
 
 /-!
@@ -30,6 +31,8 @@ Numerical instances of the results of `NetworkMetaAnalysis.InconsistencyModel`.
   indirect estimate `2` with variance `2`; a network variance above the direct variance gives a
   negative value.
 * `networkQ_reducedDesign_triangle_example`, `sub_backCalcEstimate_triangle_example`.
+* `networkQ_triangle_example`: with unit variances and `y = (1, 3, 0)`, the unrelated mean
+  effects model has `Q = 0` and the consistency model has `Q = 4/3`.
 
 ## References
 
@@ -168,6 +171,48 @@ theorem networkQ_reducedDesign_triangle_example :
             glsEstimate 1 1 ![1, 3, 0] - reducedDesign triangleTail triangleHead 0 *ᵥ
               glsEstimate (reducedDesign triangleTail triangleHead 0) 1 ![1, 3, 0])) :=
   networkQ_reducedDesign_eq_add triangleTail triangleHead 0 PosDef.one ![1, 3, 0]
+
+/-- **The two Q statistics in the triangle** with unit variances and `y = (1, 3, 0)`: the
+unrelated mean effects model fits exactly, `Q = 0`, and the consistency model, with the fitted
+basic parameters `(5/3, 7/3)`, has `Q = 4/3`. The loop inconsistency is `1 + 0 - 3 = -2`, and
+`4/3 = (-2)² / 3`. -/
+theorem networkQ_triangle_example :
+    networkQ (1 : Matrix (Fin 3) (Fin 3) ℝ) 1 ![1, 3, 0] = 0 ∧
+      networkQ (reducedDesign triangleTail triangleHead 0) 1 ![1, 3, 0] = 4 / 3 := by
+  have hI : glsEstimate (1 : Matrix (Fin 3) (Fin 3) ℝ) 1 ![1, 3, 0] = ![1, 3, 0] :=
+    glsEstimate_eq_of_normal (by simp) (by simp)
+  refine ⟨by rw [networkQ, hI, glsObjective]; simp, ?_⟩
+  have hM : reducedDesign triangleTail triangleHead 0 = triangleDesign *
+      Matrix.of fun (i : Fin 2) (k : {k : Fin 3 // k ≠ 0}) =>
+        if k.1 = i.succ then (1 : ℝ) else 0 := by
+    ext e ⟨k, hk⟩
+    fin_cases e <;> fin_cases k <;> first | exact (hk rfl).elim | simp [reducedDesign,
+      incidenceMatrix, triangleTail, triangleHead, triangleDesign, Matrix.mul_apply,
+      Fin.sum_univ_two]
+  have hN : triangleDesign = reducedDesign triangleTail triangleHead 0 *
+      Matrix.of fun (k : {k : Fin 3 // k ≠ 0}) (i : Fin 2) =>
+        if k.1 = i.succ then (1 : ℝ) else 0 := by
+    ext e i
+    rw [Matrix.mul_apply, Finset.sum_eq_single ⟨i.succ, Fin.succ_ne_zero i⟩]
+    · fin_cases e <;> fin_cases i <;> simp [reducedDesign, incidenceMatrix, triangleTail,
+        triangleHead, triangleDesign]
+    · intro b _ hb
+      rw [of_apply]
+      split_ifs with h
+      · exact absurd (Subtype.ext h) hb
+      · rw [mul_zero]
+    · simp
+  rw [networkQ_eq_of_mul_of_mul PosDef.one
+    ((reducedDesign_injective_iff _ _ 0).2 comparisonGraph_triangle_connected)
+    triangleDesign_injective hM hN]
+  have hβ : glsEstimate triangleDesign 1 ![1, 3, 0] = ![5 / 3, 7 / 3] := by
+    refine glsEstimate_eq_of_normal (isUnit_gram_inv PosDef.one triangleDesign_injective) ?_
+    funext k
+    fin_cases k <;> simp [triangleDesign, mulVec, dotProduct, Fin.sum_univ_three,
+      Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  rw [networkQ, hβ, glsObjective]
+  simp [triangleDesign, mulVec, dotProduct, Fin.sum_univ_three]
+  norm_num
 
 /-- **Direct minus back-calculated** with unit variances and `y = (1, 3, 0)`: the difference is
 the loop inconsistency estimate `1 - (3 - 0) = -2`. -/

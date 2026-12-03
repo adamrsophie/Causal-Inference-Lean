@@ -219,7 +219,7 @@ theorem map_card_singleton_logistic :
     (fun x => Real.sigmoid_nonneg (x 0)) (fun x => Real.sigmoid_le_one (x 0))
   rw [map_pi_compProd_card_singleton halfLaw measurable_sigmoid_zero _
     (Filter.Eventually.of_forall (eventKernel_apply measurable_sigmoid_zero)),
-    integral_sigmoid_halfLaw, binomialMass]
+    integral_sigmoid_halfLaw, binomialDensity, Nat.floor_natCast]
   norm_num
 
 /-- **The outcome of a patient with an unreported covariate.** With the covariate equally likely

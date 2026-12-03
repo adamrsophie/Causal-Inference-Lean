@@ -40,23 +40,26 @@ namespace MetaAnalysis
 
 open Filter Topology Set PopulationAdjustment
 
-/-- **Equal estimates**: `(2, 0)` is a maximizer for `y = (2, 2)` and `v = (1, 2)`. -/
+/-- **Equal estimates**: `(2, 0)` is a maximizer for `y = (2, 2)` and `v = (1, 2)`, with the
+maximum `-½ (log 1 + log 2) = -½ log 2`. -/
 theorem isMaxOn_mlLogLik_const_example :
     IsMaxOn (fun p : ℝ × ℝ => mlLogLik ![1, 2] (fun _ : Fin 2 => 2) p.1 p.2) (univ ×ˢ Ici 0)
-      (2, 0) :=
-  isMaxOn_mlLogLik_const (fun i => by fin_cases i <;> norm_num) 2
+      (2, 0) ∧ mlLogLik ![1, 2] (fun _ : Fin 2 => 2) 2 0 = -(1 / 2) * Real.log 2 :=
+  ⟨isMaxOn_mlLogLik_const (fun i => by fin_cases i <;> norm_num) 2,
+    by simp [mlLogLik, Fin.sum_univ_two]⟩
 
 /-- **The positivity criterion**: for `y = (0, 4)` and unit variances the pooled estimate is
 `2`, `∑ (yᵢ - 2)² = 8 > 2 = ∑ 1`, and a maximizer with `t > 0` exists. -/
 theorem exists_pos_isMaxOn_mlLogLik_example :
-    ∃ β t, 0 < t ∧ IsMaxOn (fun p : ℝ × ℝ => mlLogLik (fun _ : Fin 2 => 1) ![0, 4] p.1 p.2)
-      (univ ×ˢ Ici 0) (β, t) := by
+    ivwEstimate (fun _ : Fin 2 => (1 : ℝ)) ![0, 4] = 2 ∧
+      ∃ β t, 0 < t ∧ IsMaxOn (fun p : ℝ × ℝ => mlLogLik (fun _ : Fin 2 => 1) ![0, 4] p.1 p.2)
+        (univ ×ˢ Ici 0) (β, t) := by
   have hv : ∀ i : Fin 2, (0 : ℝ) < (fun _ => 1) i := fun _ => one_pos
   have hb : ivwEstimate (fun _ : Fin 2 => (1 : ℝ)) ![0, 4] = 2 := by
     simp [ivwEstimate, weightedMean, ivWeight, Fin.sum_univ_two]
     norm_num
   obtain ⟨β, t, ht, hmax⟩ := exists_isMaxOn_mlLogLik hv ![0, 4]
-  refine ⟨β, t, pos_of_isMaxOn_mlLogLik hv ?_ ht hmax, hmax⟩
+  refine ⟨hb, β, t, pos_of_isMaxOn_mlLogLik hv ?_ ht hmax, hmax⟩
   rw [hb]
   simp [Fin.sum_univ_two]
   norm_num
@@ -84,11 +87,14 @@ theorem isMaxOn_mlLogLik_const_iff_example :
   · rw [hS1]; norm_num
 
 /-- **The extended domain**: variances `(1, 2)`, the smallest attained once, so the log
-likelihood at `β = y₀` is unbounded above on `t > -1`. -/
+likelihood at `β = y₀ = 0` is unbounded above on `t > -1`; at `t = 0` its value is
+`-½ (log 2 + 1/2)`. -/
 theorem not_bddAbove_mlLogLik_example :
     ¬ BddAbove ((fun t => mlLogLik ![1, 2] ![0, 1] ((![0, 1] : Fin 2 → ℝ) 0) t) ''
-      Ioi (-(![1, 2] : Fin 2 → ℝ) 0)) :=
-  not_bddAbove_mlLogLik (i₀ := 0) (fun i hi => by fin_cases i <;> simp_all) _
+      Ioi (-(![1, 2] : Fin 2 → ℝ) 0)) ∧
+      mlLogLik ![1, 2] ![0, 1] 0 0 = -(1 / 2) * (Real.log 2 + 1 / 2) :=
+  ⟨not_bddAbove_mlLogLik (i₀ := 0) (fun i hi => by fin_cases i <;> simp_all) _,
+    by simp [mlLogLik, Fin.sum_univ_two]⟩
 
 /-- **Two clusters** of sizes `2` and `3`: `d = 1` is strictly worse than `(ȳ, 0)`, and
 `(ȳ, 0)` is a maximizer. -/
@@ -109,7 +115,11 @@ theorem oneWayLogLik_example (μ : Fin 2 → ℝ) :
 
 /-- **Unimodality**: `f(x) = x²` with `f' = 2x` and `f'' = 2` has the unique minimizer `0`. -/
 theorem existsUnique_isMinOn_of_deriv2_pos_example :
-    (∃! x : ℝ, ∀ y, x ^ 2 ≤ y ^ 2) ∧ ∀ x : ℝ, 2 * x = 0 → ∀ y, x ^ 2 ≤ y ^ 2 := by
+    (∃! x : ℝ, ∀ y, x ^ 2 ≤ y ^ 2) ∧ (∀ x : ℝ, 2 * x = 0 → ∀ y, x ^ 2 ≤ y ^ 2) ∧
+      {x : ℝ | ∀ y, x ^ 2 ≤ y ^ 2} = {0} := by
+  have hset : {x : ℝ | ∀ y, x ^ 2 ≤ y ^ 2} = {0} := Set.ext fun x =>
+    ⟨fun h => (pow_eq_zero_iff two_ne_zero).1 (le_antisymm (by simpa using h 0) (sq_nonneg x)),
+      fun h y => by rw [Set.mem_singleton_iff.1 h, zero_pow two_ne_zero]; exact sq_nonneg y⟩
   have hf : ∀ x : ℝ, HasDerivAt (fun x => x ^ 2) (2 * x) x := fun x => by
     simpa using hasDerivAt_pow 2 x
   have h2 : ∀ x : ℝ, 2 * x = 0 → HasDerivAt (fun x => 2 * x) 2 x ∧ (0 : ℝ) < 2 := fun x _ =>
@@ -120,7 +130,9 @@ theorem existsUnique_isMinOn_of_deriv2_pos_example :
       funext x; simp [Real.norm_eq_abs, sq_abs]
     rw [this]
     exact (tendsto_pow_atTop two_ne_zero).comp h
-  exact existsUnique_isMinOn_of_deriv2_pos hf (continuous_const.mul continuous_id) h2 hcoer
+  exact ⟨(existsUnique_isMinOn_of_deriv2_pos hf (continuous_const.mul continuous_id) h2
+    hcoer).1, (existsUnique_isMinOn_of_deriv2_pos hf (continuous_const.mul continuous_id) h2
+    hcoer).2, hset⟩
 
 /-- **The maximizers have `d = 0`**: for the two clusters of `oneWayLogLik_example`, every
 maximizer over the means and `d ≥ 0` has `d = 0`. -/

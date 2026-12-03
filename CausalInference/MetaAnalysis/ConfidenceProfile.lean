@@ -188,9 +188,10 @@ noncomputable def biasResidual (c v x : ι → ℝ) : ℝ :=
 noncomputable def biasedNormalLik (c v x : ι → ℝ) (ε : ℝ) : ℝ :=
   ∏ k, gaussianPDFReal (c k * ε) (v k).toNNReal (x k)
 
-/-- **Completing the square**: if `P ≠ 0`, then
+/-- **Completing the square**: if `vₖ > 0` and `P ≠ 0`, then
 `∑ (xₖ - cₖ ε)² / vₖ = P (ε - m)² + R` for every `ε`. -/
-theorem sum_sq_biased_eq {c v : ι → ℝ} (hP : biasPrecision c v ≠ 0) (x : ι → ℝ) (ε : ℝ) :
+theorem sum_sq_biased_eq {c v : ι → ℝ} (hv : ∀ k, 0 < v k) (hP : biasPrecision c v ≠ 0)
+    (x : ι → ℝ) (ε : ℝ) :
     ∑ k, (x k - c k * ε) ^ 2 / v k =
       biasPrecision c v * (ε - biasMean c v x) ^ 2 + biasResidual c v x := by
   have hPm : biasPrecision c v * biasMean c v x = ∑ k, c k * x k / v k := by
@@ -200,6 +201,8 @@ theorem sum_sq_biased_eq {c v : ι → ℝ} (hP : biasPrecision c v ≠ 0) (x : 
     rw [biasPrecision, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
+    have := (hv k).ne'
+    field_simp
     ring
   rw [hexp, biasResidual, ← hPm]
   ring
@@ -236,7 +239,7 @@ theorem biasedNormalLik_eq {c v : ι → ℝ} (hv : ∀ k, 0 < v k) (hP : 0 < bi
     Real.coe_toNNReal _ hV.le]
   rw [Finset.prod_mul_distrib, ← Real.exp_sum]
   have hsum : ∑ k, -(x k - c k * ε) ^ 2 / (2 * v k) = -(P * (ε - m) ^ 2 + R) / 2 := by
-    rw [← sum_sq_biased_eq hP.ne' x ε, ← Finset.sum_neg_distrib, Finset.sum_div]
+    rw [← sum_sq_biased_eq hv hP.ne' x ε, ← Finset.sum_neg_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun k _ => ?_
     have := (hv k).ne'
     field_simp

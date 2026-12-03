@@ -79,12 +79,16 @@ theorem consistentSet_triangle_example :
   norm_num
 
 /-- **Consistent main effects and interactions**: the level contrasts of `θ = (0, 1, 3)` and
-`φ = (0, 2, -1)` are consistent at every covariate value. -/
+`φ = (0, 2, -1)` are consistent at every covariate value, and the effect of `2` against `0` at
+`x` is `3 - x`. -/
 theorem isConsistent_effectAt_example (x : ℝ) :
     NetworkMetaAnalysis.IsConsistent
       (effectAt (fun (a b : Fin 3) => ![0, 1, 3] b - ![0, 1, 3] a)
-      (fun (a b : Fin 3) => ![0, 2, -1] b - ![0, 2, -1] a) x) :=
-  isConsistent_effectAt_iff.2 ⟨isConsistent_sub _, isConsistent_sub _⟩ x
+      (fun (a b : Fin 3) => ![0, 2, -1] b - ![0, 2, -1] a) x) ∧
+      effectAt (fun (a b : Fin 3) => ![0, 1, 3] b - ![0, 1, 3] a)
+        (fun (a b : Fin 3) => ![0, 2, -1] b - ![0, 2, -1] a) x 0 2 = 3 - x :=
+  ⟨isConsistent_effectAt_iff.2 ⟨isConsistent_sub _, isConsistent_sub _⟩ x,
+    by simp [effectAt]; ring⟩
 
 /-- **Four treatments**: `2 C(3, 2) = 6` independent equations. -/
 theorem finrank_consistent_prod_add_example :
@@ -145,9 +149,17 @@ theorem variance_mixedDesign_example (β : Fin 2 → ℝ) :
 theorem variance_mixedDesign_lt_example :
     precisionSum unitVar /
         (covariateSpread threeCovariates unitVar + precisionSum unitVar * precisionSum unitSlopeVar)
-      < precisionSum unitVar / covariateSpread threeCovariates unitVar :=
-  variance_mixedDesign_lt (fun _ => one_pos) (fun _ => one_pos)
-    ⟨0, 1, by norm_num [threeCovariates]⟩
+      = 1 / 3 ∧ precisionSum unitVar / covariateSpread threeCovariates unitVar = 1 / 2 ∧
+    precisionSum unitVar /
+        (covariateSpread threeCovariates unitVar + precisionSum unitVar * precisionSum unitSlopeVar)
+      < precisionSum unitVar / covariateSpread threeCovariates unitVar := by
+  have hw : precisionSum unitSlopeVar = 1 := by simp [precisionSum, unitSlopeVar]
+  refine ⟨?_, ?_, variance_mixedDesign_lt (fun _ => one_pos) (fun _ => one_pos)
+    ⟨0, 1, by norm_num [threeCovariates]⟩⟩
+  · rw [precisionSum_unitVar, covariateSpread_threeCovariates, hw]
+    norm_num
+  · rw [precisionSum_unitVar, covariateSpread_threeCovariates]
+    norm_num
 
 /-- **Equal mean covariates**: with all mean covariates `1` the aggregate design is not of full
 column rank, and the parameter vectors `(1, 0)` and `(0, 1)` give the same aggregate means. -/
@@ -162,13 +174,14 @@ theorem not_injective_aggregateDesign_example :
 /-- **Inconsistent interactions**: `Δβ = 1/2 ≠ 0`, so the interactions are not consistent and the
 effects are consistent at one covariate value at most. -/
 theorem subsingleton_consistentSet_example :
+    loopInconsistency loopInteraction = 1 / 2 ∧
     ¬ NetworkMetaAnalysis.IsConsistent loopInteraction ∧
       {x : ℝ | NetworkMetaAnalysis.IsConsistent
         (effectAt (K := Fin 3) loopMain loopInteraction x)}.Subsingleton := by
   have hβ : ¬ NetworkMetaAnalysis.IsConsistent loopInteraction := fun h => by
     have := (isConsistent_iff_loopInconsistency loopInteraction_mem).1 h
     norm_num [loopInconsistency, loopInteraction] at this
-  exact ⟨hβ, subsingleton_consistentSet hβ⟩
+  exact ⟨by norm_num [loopInconsistency, loopInteraction], hβ, subsingleton_consistentSet hβ⟩
 
 /-- **Consistent interactions, inconsistent main effects**: with the consistent interactions of
 `φ = (0, 2, -1)` and the main effects `loopMain` with `Δd = 1`, no covariate value gives
@@ -183,15 +196,21 @@ theorem consistentSet_eq_empty_example :
   have := h0 1 2 0
   norm_num [effectAt, loopMain] at this
 
-/-- **Distinct mean covariates** `0, 1, 2` give a positive spread. -/
-theorem covariateSpread_pos_example : 0 < covariateSpread threeCovariates unitVar :=
-  (covariateSpread_pos_iff (fun _ => one_pos) _).2 ⟨0, 1, by norm_num [threeCovariates]⟩
+/-- **Distinct mean covariates** `0, 1, 2` give the positive spread `6`. -/
+theorem covariateSpread_pos_example :
+    covariateSpread threeCovariates unitVar = 6 ∧ 0 < covariateSpread threeCovariates unitVar :=
+  ⟨covariateSpread_threeCovariates,
+    (covariateSpread_pos_iff (fun _ => one_pos) _).2 ⟨0, 1, by norm_num [threeCovariates]⟩⟩
 
 /-- **One within trial slope** identifies both coefficients even when all mean covariates are
-equal. -/
+equal: the slope row gives `0` at `(1, 0)` and `1` at `(0, 1)`, two vectors with the same
+aggregate means (`not_injective_aggregateDesign_example`). -/
 theorem injective_mixedDesign_example :
-    Function.Injective (mixedDesign (κ := Fin 1) (fun _ : Fin 3 => (1 : ℝ))).mulVec :=
-  injective_mixedDesign _
+    Function.Injective (mixedDesign (κ := Fin 1) (fun _ : Fin 3 => (1 : ℝ))).mulVec ∧
+      (mixedDesign (κ := Fin 1) (fun _ : Fin 3 => (1 : ℝ)) *ᵥ ![1, 0]) (Sum.inr 0) = 0 ∧
+      (mixedDesign (κ := Fin 1) (fun _ : Fin 3 => (1 : ℝ)) *ᵥ ![0, 1]) (Sum.inr 0) = 1 :=
+  ⟨injective_mixedDesign _, by simp [mulVec, dotProduct, Fin.sum_univ_two],
+    by simp [mulVec, dotProduct, Fin.sum_univ_two]⟩
 
 /-- **Two individuals** with covariates `0` and `2`, mean `1`: the mean predictor
 `δ + β_a · 1` does not involve `β_w`. -/

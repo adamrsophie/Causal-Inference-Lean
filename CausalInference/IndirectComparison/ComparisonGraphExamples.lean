@@ -18,17 +18,18 @@ The fictional examples of Jansen, Schmid and Salanti (2012), with treatments `a 
 * `comparisonGraph_severity_balanced`: severity modifies the effects (log odds ratios `0.5`,
   `0.6` of `b` and `0.5`, `0.8` of `c` against `a`, for nonsevere and severe), but it is balanced
   across comparisons: the indirect estimate is the target `0.10`.
-* `comparisonGraph_severity_confounded`: one `a`-`b` and three `a`-`c` studies in nonsevere
-  patients, three and one in severe patients: the indirect estimate is `0`, a bias of `-0.10`,
-  as the linear bias formula gives; stratifying by severity recovers `0.10`.
-* `comparisonGraph_mixed`: nonsevere `a`-`b` and `a`-`c` studies and severe `b`-`c` studies:
-  indirect `0`, direct `0.2`, inconsistency `-0.2`; the indirect estimate of `c` against `a`
-  through `b` is `0.7` against the direct `0.5`; any combination lies in `[0, 0.2]`.
-* `comparisonGraph_history`: twelve `a`-`b` and twelve `a`-`c` studies classified by marker
-  status, severity and treatment history. The marker, the only modifier, is balanced, so the
-  unadjusted indirect estimate is the target `0.10` (`indirectContrast_eq_target_of_map_fst_eq`);
-  stratifying by severity, by the marker, or by the marker and history gives `0.10`; stratifying
-  by history alone, a collider, gives `0.165` among treated studies and `0.12375` overall.
+* `comparisonGraph_severity_confounded`: one study comparing `a` with `b` and three comparing `a`
+  with `c` in nonsevere patients, three and one in severe patients: the indirect estimate is `0`, a
+  bias of `-0.10`, as the linear bias formula gives; stratifying by severity recovers `0.10`.
+* `comparisonGraph_mixed`: nonsevere studies comparing `a` with `b` and `a` with `c`, severe studies
+  comparing `b` with `c`: indirect `0`, direct `0.2`, inconsistency `-0.2`; the indirect estimate of
+  `c` against `a` through `b` is `0.7` against the direct `0.5`; any combination lies in `[0, 0.2]`.
+* `comparisonGraph_history`: twelve studies comparing `a` with `b` and twelve comparing `a` with
+  `c`, classified by marker status, severity and treatment history. The marker, the only modifier,
+  is balanced, so the unadjusted indirect estimate is the target `0.10`
+  (`indirectContrast_eq_target_of_map_fst_eq`); stratifying by severity, by the marker, or by the
+  marker and history gives `0.10`; stratifying by history alone, a collider, gives `0.165` among
+  treated studies and `0.12375` overall.
 * `comparisonGraph_collider_trial`: a single trial in which treatment and marker are independent
   but dependent among patients with an adverse event (ratio `0.625`) and without one (`2.5`).
 
@@ -67,10 +68,10 @@ theorem comparisonGraph_severity_balanced :
   constructor <;>
     norm_num [indirectContrast, pooledContrast_eq_sum, boolLaw, severityModel]
 
-/-- **Imbalanced severity biases**: with severe fractions `3/4` among the `a`-`b` and `1/4` among
-the `a`-`c` studies the indirect estimate is `0`; the linear bias formula with interactions `0.1`
-and `0.3` gives the bias `-0.1`; stratification by severity with the target weights recovers
-`0.1`. -/
+/-- **Imbalanced severity biases**: with severe fractions `3/4` among the studies comparing `a` with
+`b` and `1/4` among those comparing `a` with `c`, the indirect estimate is `0`; the linear bias
+formula with interactions `0.1` and `0.3` gives the bias `-0.1`; stratification by severity with the
+target weights recovers `0.1`. -/
 theorem comparisonGraph_severity_confounded :
     indirectContrast severityModel (boolLaw (3 / 4) (by norm_num) (by norm_num))
         (boolLaw (1 / 4) (by norm_num) (by norm_num)) 0 1 2 = 0 ∧
@@ -97,10 +98,11 @@ theorem comparisonGraph_severity_confounded :
     · intro s₀ _
       cases s₀ <;> norm_num [stratumMass, boolLaw]
 
-/-- **Inconsistency in a loop**: the `a`-`b` and `a`-`c` studies enroll nonsevere patients, the
-`b`-`c` studies severe ones. The indirect estimate is `0`, the direct one `0.2`, and the
-inconsistency `-0.2`; through `b`, the indirect estimate of `c` against `a` is `0.7` while the
-direct one is `0.5`; any combination of direct and indirect lies in `[0, 0.2]`. -/
+/-- **Inconsistency in a loop**: the studies comparing `a` with `b` and `a` with `c` enroll
+nonsevere patients, those comparing `b` with `c` severe ones. The indirect estimate is `0`, the
+direct one `0.2`, and the inconsistency `-0.2`; through `b`, the indirect estimate of `c` against
+`a` is `0.7` while the direct one is `0.5`; any combination of direct and indirect lies in
+`[0, 0.2]`. -/
 theorem comparisonGraph_mixed :
     indirectContrast severityModel (boolLaw 0 le_rfl zero_le_one)
         (boolLaw 0 le_rfl zero_le_one) 0 1 2 = 0 ∧
@@ -128,7 +130,8 @@ theorem comparisonGraph_mixed :
 
 /-! ### Treatment history as a collider -/
 
-/-- Number of `a`-`b` studies by marker status, severity and treatment history (twelve in all). -/
+/-- Number of studies comparing `a` with `b`, by marker status, severity and treatment history
+(twelve in all). -/
 def historyCountAB : Bool → Bool → Bool → ℝ
   | false, false, false => 2
   | true, false, true => 2
@@ -136,7 +139,8 @@ def historyCountAB : Bool → Bool → Bool → ℝ
   | true, true, true => 4
   | _, _, _ => 0
 
-/-- Number of `a`-`c` studies by marker status, severity and treatment history (twelve in all). -/
+/-- Number of studies comparing `a` with `c`, by marker status, severity and treatment history
+(twelve in all). -/
 def historyCountAC : Bool → Bool → Bool → ℝ
   | false, false, false => 4
   | true, false, true => 4
@@ -150,13 +154,13 @@ theorem historyCountAB_nonneg (m s h : Bool) : 0 ≤ historyCountAB m s h := by
 theorem historyCountAC_nonneg (m s h : Bool) : 0 ≤ historyCountAC m s h := by
   cases m <;> cases s <;> cases h <;> norm_num [historyCountAC]
 
-/-- The covariate law of the `a`-`b` studies on (marker, (severity, history)). -/
+/-- The covariate law of the studies comparing `a` with `b`, on (marker, (severity, history)). -/
 noncomputable def historyLawAB : FiniteDist (Bool × Bool × Bool) where
   mass x := historyCountAB x.1 x.2.1 x.2.2 / 12
   nonneg x := div_nonneg (historyCountAB_nonneg _ _ _) (by norm_num)
   sum_eq_one := by simp [Fintype.sum_prod_type, historyCountAB]; norm_num
 
-/-- The covariate law of the `a`-`c` studies. -/
+/-- The covariate law of the studies comparing `a` with `c`. -/
 noncomputable def historyLawAC : FiniteDist (Bool × Bool × Bool) where
   mass x := historyCountAC x.1 x.2.1 x.2.2 / 12
   nonneg x := div_nonneg (historyCountAC_nonneg _ _ _) (by norm_num)

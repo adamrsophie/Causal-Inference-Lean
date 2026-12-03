@@ -102,10 +102,10 @@ theorem stratumContrast_of_factor (θ : K → C → ℝ) (q : FiniteDist C) (s :
   · simp [hx]
 
 /-- **Stratification removes the bias.** Suppose that the conditional effects of `b` and of `c`
-against `a` depend on the covariate only through the summary `s`, and that every stratum of
-positive target mass is present among both the `a`-`b` and the `a`-`c` studies. Weighting the
-stratified indirect comparisons by the target law of `s` gives the target, however differently
-the covariate is distributed in the two sets of studies. -/
+against `a` depend on the covariate only through the summary `s`, and that every stratum of positive
+target mass is present among both the studies comparing `a` with `b` and those comparing `a` with
+`c`. Weighting the stratified indirect comparisons by the target law of `s` gives the target,
+however differently the covariate is distributed in the two sets of studies. -/
 theorem stratifiedContrast_eq_target [Fintype S] (θ : K → C → ℝ) (qab qac π : FiniteDist C)
     (s : C → S) (a b c : K) {τb τc : S → ℝ} (hb : ∀ x, θ b x - θ a x = τb (s x))
     (hc : ∀ x, θ c x - θ a x = τc (s x))
@@ -134,7 +134,8 @@ end Stratified
 /-! ### Inconsistency and mixed estimates -/
 
 /-- The inconsistency of the loop `a`, `b`, `c`: the indirect estimate of `c` against `b` through
-`a` minus the direct estimate from the `b`-`c` studies with covariate law `qbc`. -/
+`a` minus the direct estimate from the studies comparing `b` with `c`, with covariate law
+`qbc`. -/
 noncomputable def inconsistency (θ : K → C → ℝ) (qab qac qbc : FiniteDist C) (a b c : K) : ℝ :=
   indirectContrast θ qab qac a b c - pooledContrast θ qbc b c
 

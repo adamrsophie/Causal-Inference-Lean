@@ -86,18 +86,25 @@ theorem sum_competingRiskProb_example :
   norm_num
   ring
 
-/-- **Three ordered categories** under the standard normal distribution function with cutoffs
+/-- **Three ordered categories** under the standard normal distribution function `Φ` with cutoffs
 `c₁ = 0 ≤ c₂ = 1`: the probabilities are nonnegative, sum to `1`, and do not change under a
-common shift by `2`. -/
+common shift by `2`; the lowest category has probability `Φ(-θ)` and the highest `1 - Φ(1 - θ)`.
+-/
 theorem probitCategoryProb_example (θ : ℝ) :
     (∀ j, 0 ≤ probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1) 2 θ j) ∧
       ∑ j ∈ Finset.range 3, probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1)
         2 θ j = 1 ∧
       probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1 + 2) 2 (θ + 2) 1 =
-        probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1) 2 θ 1 :=
+        probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1) 2 θ 1 ∧
+      probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1) 2 θ 0 =
+        cdf (gaussianReal 0 1) (-θ) ∧
+      probitCategoryProb (cdf (gaussianReal 0 1)) (fun i => (i : ℝ) - 1) 2 θ 2 =
+        1 - cdf (gaussianReal 0 1) (1 - θ) :=
   ⟨probitCategoryProb_nonneg (monotone_cdf _) (cdf_nonneg _) (cdf_le_one _)
       (fun a b h => by simpa using (Nat.cast_le (α := ℝ)).2 h) 2 θ,
-    sum_probitCategoryProb _ _ 2 θ, probitCategoryProb_add _ _ 2 θ 2 1⟩
+    sum_probitCategoryProb _ _ 2 θ, probitCategoryProb_add _ _ 2 θ 2 1,
+    by norm_num [probitCategoryProb, probitCumulative],
+    by norm_num [probitCategoryProb, probitCumulative]⟩
 
 /-- The point `θ = 1` in one dimension. -/
 noncomputable def leveragePoint : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ => 1
@@ -122,7 +129,8 @@ theorem devianceInformationCriterion_example :
 theorem effectiveParameters_normalContribution_example :
     effectiveParameters (Measure.dirac leveragePoint)
       (fun θ : EuclideanSpace ℝ (Fin 1) => (3 - θ 0) ^ 2 / 2) = 0 := by
-  rw [effectiveParameters_normalContribution 0 (memLp_dirac (by simp)), variance_dirac,
+  rw [effectiveParameters_normalContribution 0 (memLp_dirac (by simp)) 3 two_pos,
+    variance_dirac,
     zero_div]
 
 /-- **Three arm trial**: one previous effect, `m = 1`. The coefficient `1/2` solves the normal
@@ -146,16 +154,22 @@ theorem multiArm_example :
   · rw [residualVariance_eq_conditionalVariance ((h _).2 (by norm_num)), hcv]
 
 /-- **The Poisson deviance is the unit deviance of the log link**: at `y = 2` and `μ = 1` it is
-nonnegative and equals the unit deviance. -/
+`4 log 2 - 2`, nonnegative, and equal to the unit deviance. -/
 theorem poissonDeviance_unitDeviance_example :
-    0 ≤ poissonDeviance 2 1 ∧ poissonDeviance 2 1 = GLM.unitDeviance exp Set.univ 2 1 :=
-  ⟨poissonDeviance_nonneg (by norm_num) one_pos,
+    poissonDeviance 2 1 = 4 * Real.log 2 - 2 ∧ 0 ≤ poissonDeviance 2 1 ∧
+      poissonDeviance 2 1 = GLM.unitDeviance exp Set.univ 2 1 :=
+  ⟨by rw [poissonDeviance, div_one]; ring, poissonDeviance_nonneg (by norm_num) one_pos,
     poissonDeviance_eq_unitDeviance (by norm_num) one_pos⟩
 
 /-- **Each cause is possible**: with hazards `1` and `2` over the time `1`, the second cause has
-positive probability. -/
-theorem competingRiskProb_pos_example : 0 < competingRiskProb ![(1 : ℝ), 2] 1 1 :=
-  competingRiskProb_pos (fun l => by fin_cases l <;> norm_num) one_pos 1
+the positive probability `2 (1 - e^{-3}) / 3`. -/
+theorem competingRiskProb_pos_example :
+    competingRiskProb ![(1 : ℝ), 2] 1 1 = 2 * (1 - exp (-3)) / 3 ∧
+      0 < competingRiskProb ![(1 : ℝ), 2] 1 1 := by
+  refine ⟨?_, competingRiskProb_pos (fun l => by fin_cases l <;> norm_num) one_pos 1⟩
+  simp only [competingRiskProb, Fin.sum_univ_two]
+  norm_num
+  ring
 
 end NetworkMetaAnalysis
 

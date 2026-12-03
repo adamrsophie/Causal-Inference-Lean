@@ -278,17 +278,19 @@ theorem devianceInformationCriterion_sum_sq_add {P : Measure (EuclideanSpace ℝ
   have hs2 : s a ^ 2 = 1 := by rcases hs a with h | h <;> simp [h]
   rw [mul_pow, hs2, one_mul, sq_sqrt h0, posteriorMeanDeviance]
 
-/-- **The leverage of a normal contribution** `(y - θ_i)² / v` is `Var_π(θ_i) / v`, the ratio of
-the posterior variance to the sampling variance. -/
+/-- **The leverage of a normal contribution** `(y - θ_i)² / v` with sampling variance `v > 0` is
+`Var_π(θ_i) / v`, the ratio of the posterior variance to the sampling variance. -/
 theorem effectiveParameters_normalContribution {P : Measure (EuclideanSpace ℝ ι)}
     [IsProbabilityMeasure P] (i : ι) (hθ : MemLp (fun θ : EuclideanSpace ℝ ι => θ i) 2 P)
-    (y v : ℝ) :
+    (y : ℝ) {v : ℝ} (hv : 0 < v) :
     effectiveParameters P (fun θ => (y - θ i) ^ 2 / v) = Var[fun θ => θ i; P] / v := by
   have h := integral_sub_mul_sub_eq hθ hθ y y
   rw [covariance_self hθ.aemeasurable] at h
   simp only [effectiveParameters, posteriorMeanDeviance, posteriorMean, PiLp.toLp_apply]
   rw [integral_div, show (fun θ : EuclideanSpace ℝ ι => (y - θ i) ^ 2) =
     fun θ => (θ i - y) * (θ i - y) from funext fun θ => by ring, h]
+  have := hv.ne'
+  field_simp
   ring
 
 end Leverage

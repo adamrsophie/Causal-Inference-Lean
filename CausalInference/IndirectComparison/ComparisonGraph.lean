@@ -17,9 +17,9 @@ mean `θ t c` at covariate value `c`, so the conditional relative effect of `t` 
 `linkContrast id (θ s) (θ t) c = θ t c - θ s c`. Studies comparing `s` with `t` have covariate law
 `q`, and their pooled relative effect is the mean conditional effect under `q`
 (`pooledContrast`). The indirect comparison of `c` with `b` through the common comparator `a`
-subtracts the pooled `a`-`b` effect from the pooled `a`-`c` effect (`indirectContrast`); its
-target in a population with covariate law `π` is the mean conditional effect of `c` against `b`
-under `π`.
+subtracts the pooled effect of `b` against `a` from the pooled effect of `c` against `a`
+(`indirectContrast`); its target in a population with covariate law `π` is the mean conditional
+effect of `c` against `b` under `π`.
 
 In the vocabulary of directed acyclic graphs (Jansen, Schmid and Salanti, 2012) the node of the
 comparison type points to the node of the relative effect, and a covariate whose law differs
@@ -48,8 +48,8 @@ between comparison types and that modifies the relative effect opens a back-door
 * `forall_indirectContrast_eq_iff_of_shared`: when the conditional effect of `c` against `b` is
   the same at every covariate value (shared modification of the effects against `a`), the
   indirect comparison is unbiased for every such model exactly when the two covariate laws agree;
-  the target law no longer matters, but an imbalance between the `a`-`b` and `a`-`c` studies
-  still biases.
+  the target law no longer matters, but an imbalance between the studies comparing `a` with `b`
+  and those comparing `a` with `c` still biases.
 
 ## References
 
@@ -73,8 +73,8 @@ the conditional effect `θ t c - θ s c`. -/
 noncomputable def pooledContrast (θ : K → C → ℝ) (q : FiniteDist C) (s t : K) : ℝ :=
   q.expect (linkContrast id (θ s) (θ t))
 
-/-- The indirect comparison of `c` with `b` through `a`: the pooled `a`-`c` effect minus the
-pooled `a`-`b` effect. -/
+/-- The indirect comparison of `c` with `b` through `a`: the pooled effect of `c` against `a`
+minus the pooled effect of `b` against `a`. -/
 noncomputable def indirectContrast (θ : K → C → ℝ) (qab qac : FiniteDist C) (a b c : K) : ℝ :=
   pooledContrast θ qac a c - pooledContrast θ qab a b
 
@@ -149,9 +149,10 @@ theorem indirectContrast_sub_target_eq_of_map_fst_eq (θ : K → X × W → ℝ)
   exact anchoredBias_eq_of_map_fst_eq h₁ h₂ (m _) (m _) (hmap _ _ eab) (hmap _ _ eac)
     (hmap _ _ eπ)
 
-/-- **A prognostic covariate that is not an effect modifier does not bias**, however imbalanced:
-if the conditional effects depend on `x` alone and the laws of `x` in the `a`-`b` and `a`-`c`
-studies equal the target law of `x`, the indirect comparison has no bias. -/
+/-- **A prognostic covariate that is not an effect modifier does not bias**, however imbalanced: if
+the conditional effects depend on `x` alone and the laws of `x` in the studies comparing `a` with
+`b` and in those comparing `a` with `c` equal the target law of `x`, the indirect comparison has no
+bias. -/
 theorem indirectContrast_eq_target_of_map_fst_eq (θ : K → X × W → ℝ) (a b c : K)
     {τb τc : X → ℝ} (hb : ∀ x w, θ b (x, w) - θ a (x, w) = τb x)
     (hc : ∀ x w, θ c (x, w) - θ a (x, w) = τc x) {qab qac π : FiniteDist (X × W)}
@@ -193,8 +194,8 @@ theorem indirectContrast_sub_target_linear (μ β : K → ℝ) (m ρ : C → ℝ
 
 /-- **Unbiased for every model iff the covariate laws are those of the target.** Let `a`, `b`,
 `c` be distinct. The indirect comparison equals the target for every choice of the conditional
-means `θ` exactly when the covariate laws of the `a`-`b` and of the `a`-`c` studies both equal
-the target law. -/
+means `θ` exactly when the covariate laws of the studies comparing `a` with `b` and of those
+comparing `a` with `c` both equal the target law. -/
 theorem forall_indirectContrast_eq_iff {a b c : K}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (qab qac π : FiniteDist C) :
     (∀ θ : K → C → ℝ, indirectContrast θ qab qac a b c = pooledContrast θ π b c) ↔
@@ -228,8 +229,8 @@ theorem indirectContrast_sub_target_of_shared (θ : K → C → ℝ) (qab qac π
 /-- **Under shared modification, unbiased iff the two study laws agree.** Let `a ≠ b` and
 `a ≠ c`. Among the
 models in which the conditional effect of `c` against `b` is a constant, the indirect comparison
-is unbiased for all of them exactly when the covariate laws of the `a`-`b` and `a`-`c` studies
-agree. -/
+is unbiased for all of them exactly when the covariate laws of the studies comparing `a` with
+`b` and of those comparing `a` with `c` agree. -/
 theorem forall_indirectContrast_eq_iff_of_shared {a b c : K}
     (hab : a ≠ b) (hac : a ≠ c) (qab qac π : FiniteDist C) :
     (∀ θ : K → C → ℝ, (∃ d, ∀ x, θ c x - θ b x = d) →

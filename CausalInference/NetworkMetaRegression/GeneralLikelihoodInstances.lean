@@ -27,24 +27,24 @@ public import CausalInference.NetworkMetaRegression.BridgeExamples
 
 **Relations to the count laws.**
 
-* `binomialMass_eq_binomialDensity`: the two binomial masses agree at natural counts.
 * `map_eventKernel_eq_bernoulliKernel`: `eventKernel q`, read through `true ↦ 1`, `false ↦ 0`,
   is `bernoulliKernel q`.
-* `map_card_pi_compProd_eventKernel`: the number of events under `eventKernel q` has the law
-  `Bin(n, ∫ q dF)`, the law of the count `∑ Yᵢ` under `bernoulliKernel q`
-  (`map_card_eventKernel_eq_map_sum_bernoulliKernel`).
+* `map_card_eventKernel_eq_map_sum_bernoulliKernel`: the number of events under
+  `F ⊗ eventKernel q` has the law of the count `∑ Yᵢ` under `F ⊗ bernoulliKernel q`, hence the
+  law `Bin(n, ∫ q dF)` (`map_card_pi_compProd_eventKernel`, from
+  `map_sum_pi_compProd_bernoulli`).
 * `poissonDens_eq_poissonKernel`: `poissonDens` is the mass of `poissonKernel`.
-* `stratumLaw_eq_count_withDensity`, `snd_compProd_categoricalKernel_eq`: the categorical law of
-  `snd_compProd_categorical` is `stratumLaw` of the integrated probabilities.
+* `stratumLaw_eq_count_withDensity`: the categorical law of `snd_compProd_categorical` is
+  `stratumLaw` of the integrated probabilities, as in `snd_compProd_categoricalKernel`.
 
 ## Main results
 
 * `map_pi_compProd_summary_apply_both`, `reductionModel_marginalLikelihood`,
-  `poissonWitnessModel_card_singleton`, `binomialMass_eq_binomialDensity`,
+  `poissonWitnessModel_card_singleton`,
   `eventKernel_apply_eq_bernoulliMeasure`, `map_eventKernel_eq_bernoulliKernel`,
-  `map_card_pi_compProd_eventKernel`, `map_card_eventKernel_eq_map_sum_bernoulliKernel`,
+  `map_card_eventKernel_eq_map_sum_bernoulliKernel`, `map_card_pi_compProd_eventKernel`,
   `poissonDens_eq_poissonMeasure`, `poissonDens_eq_poissonKernel`,
-  `stratumLaw_eq_count_withDensity`, `snd_compProd_categoricalKernel_eq`.
+  `stratumLaw_eq_count_withDensity`.
 
 ## References
 
@@ -62,13 +62,7 @@ namespace NetworkMetaRegression
 open MeasureTheory ProbabilityTheory EffectMeasure
 open scoped ENNReal NNReal unitInterval
 
-/-! ### The binomial masses and kernels -/
-
-/-- The binomial mass of `GeneralLikelihoodAggregate` is `binomialDensity` at a natural count.
-This holds by unfolding. -/
-theorem binomialMass_eq_binomialDensity (n : ℕ) (θ : ℝ) (s : ℕ) :
-    binomialMass n θ s = binomialDensity n θ s := by
-  rw [binomialMass, binomialDensity, Nat.floor_natCast]
+/-! ### The binary outcome kernel and the Bernoulli kernel -/
 
 /-- The binary outcome kernel at `x` is the Bernoulli law on `{true, false}` with parameter
 `q(x) ∈ [0, 1]`. -/
@@ -105,23 +99,11 @@ theorem map_eventKernel_eq_bernoulliKernel {𝒳 : Type*} [MeasurableSpace 𝒳]
   rw [eventKernel_apply_eq_bernoulliMeasure hq h01, map_bernoulliMeasure, bernoulliKernel_apply]
   rfl
 
-/-- **The number of events is binomial.** If the event probability `q(x) ∈ [0, 1]` is
-measurable and the pairs of `n` patients are independent with law `F ⊗ eventKernel q`, the
-number of events has the law `Bin(n, ∫ q dF)`. -/
-theorem map_card_pi_compProd_eventKernel {𝒳 : Type*} [MeasurableSpace 𝒳] (F : Measure 𝒳)
-    [IsProbabilityMeasure F] {q : 𝒳 → ℝ} (hq : Measurable q) (h01 : ∀ x, q x ∈ I) (n : ℕ) :
-    haveI := isMarkovKernel_eventKernel hq (fun x => (h01 x).1) (fun x => (h01 x).2)
-    (Measure.pi fun _ : Fin n => F ⊗ₘ eventKernel q).map
-        (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) =
-      Bin(n, ⟨∫ x, q x ∂F, integral_mem_unitInterval hq h01⟩) := by
-  have := isMarkovKernel_eventKernel hq (fun x => (h01 x).1) (fun x => (h01 x).2)
-  rw [Measure.ext_iff_singleton]
-  intro s
-  rw [map_pi_compProd_card_singleton F hq _
-    (Filter.Eventually.of_forall (eventKernel_apply hq)) s, binomial_singleton, binomialMass]
-
-/-- **The two forms of the binomial count agree.** The number of events of `n` patients under
-`F ⊗ eventKernel q` and the count `∑ Yᵢ` under `F ⊗ bernoulliKernel q` have the same law. -/
+/-- **The number of events is the sum of the indicators.** The number of events of `n`
+patients under `F ⊗ eventKernel q` and the count `∑ Yᵢ` under `F ⊗ bernoulliKernel q` have the
+same law: reading the outcome through `true ↦ 1`, `false ↦ 0` turns `eventKernel q` into
+`bernoulliKernel q` (`map_eventKernel_eq_bernoulliKernel`) and the number of events into the sum
+of the outcomes. -/
 theorem map_card_eventKernel_eq_map_sum_bernoulliKernel {𝒳 : Type*} [MeasurableSpace 𝒳]
     (F : Measure 𝒳) [IsProbabilityMeasure F] {q : 𝒳 → ℝ} (hq : Measurable q)
     (h01 : ∀ x, q x ∈ I) (n : ℕ) :
@@ -130,8 +112,41 @@ theorem map_card_eventKernel_eq_map_sum_bernoulliKernel {𝒳 : Type*} [Measurab
         (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) =
       (Measure.pi fun _ : Fin n => F ⊗ₘ bernoulliKernel q hq h01).map
         (fun z => ∑ i, (z i).2) := by
-  rw [map_card_pi_compProd_eventKernel F hq h01 n,
-    (map_sum_pi_compProd_bernoulli F hq h01 n).2]
+  have := isMarkovKernel_eventKernel hq (fun x => (h01 x).1) (fun x => (h01 x).2)
+  set ι : Bool → ℕ := fun b => if b then 1 else 0 with hιdef
+  have hι : Measurable ι := measurable_of_countable _
+  have hk : (eventKernel q).map ι = bernoulliKernel q hq h01 := by
+    ext1 x
+    rw [Kernel.map_apply _ hι]
+    exact map_eventKernel_eq_bernoulliKernel hq h01 x
+  have hcomp : F ⊗ₘ bernoulliKernel q hq h01 = (F ⊗ₘ eventKernel q).map (Prod.map id ι) := by
+    rw [← hk, Measure.compProd_map hι]
+  have hpi : (Measure.pi fun _ : Fin n => F ⊗ₘ eventKernel q).map
+      (fun z i => Prod.map id ι (z i)) =
+      Measure.pi fun _ : Fin n => F ⊗ₘ bernoulliKernel q hq h01 := by
+    rw [Measure.pi_map_pi (fun _ => (measurable_id.prodMap hι).aemeasurable)]
+    exact congrArg Measure.pi (funext fun _ => hcomp.symm)
+  have hcount : (fun z : Fin n → 𝒳 × Bool =>
+      (Finset.univ.filter fun i => (z i).2 = true).card) =
+      (fun w : Fin n → 𝒳 × ℕ => ∑ i, (w i).2) ∘ (fun z i => Prod.map id ι (z i)) := by
+    funext z
+    rw [Finset.card_filter]
+    rfl
+  have hmeas : Measurable fun (z : Fin n → 𝒳 × Bool) i => Prod.map id ι (z i) :=
+    measurable_pi_iff.2 fun i => (measurable_id.prodMap hι).comp (measurable_pi_apply i)
+  rw [hcount, ← Measure.map_map (by fun_prop) hmeas, hpi]
+
+/-- **The number of events is binomial.** If the event probability `q(x) ∈ [0, 1]` is
+measurable and the pairs of `n` patients are independent with law `F ⊗ eventKernel q`, the
+number of events has the law `Bin(n, ∫ q dF)`. -/
+theorem map_card_pi_compProd_eventKernel {𝒳 : Type*} [MeasurableSpace 𝒳] (F : Measure 𝒳)
+    [IsProbabilityMeasure F] {q : 𝒳 → ℝ} (hq : Measurable q) (h01 : ∀ x, q x ∈ I) (n : ℕ) :
+    haveI := isMarkovKernel_eventKernel hq (fun x => (h01 x).1) (fun x => (h01 x).2)
+    (Measure.pi fun _ : Fin n => F ⊗ₘ eventKernel q).map
+        (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) =
+      Bin(n, ⟨∫ x, q x ∂F, integral_mem_unitInterval hq h01⟩) :=
+  (map_card_eventKernel_eq_map_sum_bernoulliKernel F hq h01 n).trans
+    (map_sum_pi_compProd_bernoulli F hq h01 n).2
 
 /-! ### The Poisson mass -/
 
@@ -159,20 +174,6 @@ theorem stratumLaw_eq_count_withDensity {K : Type*} [Fintype K] [MeasurableSpace
   intro k
   rw [stratumLaw_singleton, withDensity_apply _ (measurableSet_singleton k),
     Measure.restrict_singleton, Measure.count_singleton, one_smul, lintegral_dirac]
-
-/-- **The integrated categorical law through `snd_compProd_categorical`.** For measurable
-category probabilities `π_k(x)` that are weights for every `x`, the category of a patient drawn
-from `F` under `categoricalKernel π` has the law `stratumLaw θ`, `θ_k = ∫ π_k dF`. This is
-`snd_compProd_categoricalKernel`, derived from `snd_compProd_categorical` and
-`stratumLaw_eq_count_withDensity`. -/
-theorem snd_compProd_categoricalKernel_eq {𝒳 K : Type*} [MeasurableSpace 𝒳] [Fintype K]
-    [MeasurableSpace K] [MeasurableSingletonClass K] (F : Measure 𝒳) [IsProbabilityMeasure F]
-    {π : K → 𝒳 → ℝ} (hπ : ∀ k, Measurable (π k)) (hw : ∀ x, IsWeights fun k => π k x) :
-    (F ⊗ₘ categoricalKernel π hπ hw).snd = stratumLaw fun k => ∫ x, π k x ∂F := by
-  rw [stratumLaw_eq_count_withDensity]
-  exact snd_compProd_categorical F (π := fun x k => π k x) hπ (fun x k => (hw x).1 k) _
-    (Filter.Eventually.of_forall fun x => by
-      rw [categoricalKernel_apply, stratumLaw_eq_count_withDensity])
 
 /-! ### Instances -/
 
@@ -258,9 +259,9 @@ theorem poissonWitnessModel_card_singleton (f : ℝ → ℝ → ℝ) :
     (Measure.pi fun _ : Fin 2 => halfLaw ⊗ₘ
         eventKernel (poissonWitnessModel.surface Real.sigmoid (poissonWitnessModel.μ ()) ())).map
         (fun z => (Finset.univ.filter fun i => (z i).2 = true).card) {1} =
-      poissonWitnessModel.likelihood f (fun θ y => binomialMass 2 θ ⌊y⌋₊) Real.sigmoid
+      poissonWitnessModel.likelihood f (binomialDensity 2) Real.sigmoid
         (fun _ => halfLaw) [] [(poissonWitnessArm, ((1 : ℕ) : ℝ))] ∧
-    poissonWitnessModel.likelihood f (fun θ y => binomialMass 2 θ ⌊y⌋₊) Real.sigmoid
+    poissonWitnessModel.likelihood f (binomialDensity 2) Real.sigmoid
         (fun _ => halfLaw) [] [(poissonWitnessArm, ((1 : ℕ) : ℝ))] = ENNReal.ofReal (15 / 32) := by
   have := isMarkovKernel_eventKernel measurable_poissonWitnessModel_surface
     (fun _ => Real.sigmoid_nonneg _) (fun _ => Real.sigmoid_le_one _)
@@ -278,9 +279,9 @@ theorem poissonWitnessModel_card_singleton (f : ℝ → ℝ → ℝ) :
     norm_num
   simp only [MultilevelModel.likelihood, List.map_nil, List.prod_nil, one_mul, List.map_cons,
     List.prod_cons, mul_one]
-  change ENNReal.ofReal (binomialMass 2
+  change ENNReal.ofReal (binomialDensity 2
     (poissonWitnessModel.armMean Real.sigmoid (poissonWitnessModel.μ ()) halfLaw ()) _) = _
-  rw [hmean, Nat.cast_one, Nat.floor_one, binomialMass]
+  rw [hmean, Nat.cast_one, binomialDensity, Nat.floor_one]
   norm_num
 
 end NetworkMetaRegression
