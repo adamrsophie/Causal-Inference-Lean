@@ -357,8 +357,29 @@ theorem condExp_nearestArmSampleAttError [IsProbabilityMeasure μ]
     nearestTreatedMean_sum_inl]
   rfl
 
-set_option maxHeartbeats 350000 in
--- Elaborating both product law instances and the Fubini step requires extra heartbeats.
+private theorem integral_nearest_control_product_le {q : Measure Ω} [IsProbabilityMeasure q]
+    (hW : Measurable W) (hM : 0 < M) {c : ℝ} (hc : 0 < c)
+    (hmass : HasIntervalMassLowerBound (q.map W) c) (x : I) :
+    (∫ v : Fin M → Ω, nearestSampleDistance hM x (fun l => W (v l))
+      ∂Measure.pi (fun _ : Fin M => q)) ≤ 1 / (c * (M + 1)) := by
+  let ν := q.map W
+  let : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff hW.aemeasurable).2 inferInstance
+  have hind : iIndepFun (fun l (v : Fin M → Ω) => W (v l)) (Measure.pi fun _ => q) :=
+    iIndepFun_pi (X := fun _ => W) (fun _ => hW.aemeasurable)
+  have hlaw (l : Fin M) : HasLaw (fun v : Fin M → Ω => W (v l)) ν (Measure.pi fun _ => q) :=
+    (⟨hW.aemeasurable, rfl⟩ : HasLaw W ν q).comp
+      (measurePreserving_eval (fun _ : Fin M => q) l).hasLaw
+  exact integral_nearestSampleDistance_interval_le hM hind hlaw hc hmass x
+
+private theorem norm_nearestSampleDistance_interval_le (hM : 0 < M) (x : I)
+    (v : Fin M → I) : ‖nearestSampleDistance hM x v‖ ≤ 1 := by
+  obtain ⟨l, hl⟩ := exists_nearestSampleDistance_eq hM x v
+  rw [hl, Real.norm_eq_abs, abs_of_nonneg dist_nonneg]
+  change |(x : ℝ) - v l| ≤ 1
+  exact abs_le.mpr ⟨by linarith [x.2.1, (v l).2.2],
+    by linarith [x.2.2, (v l).2.1]⟩
+
 private theorem integral_nearest_arm_discrepancy [IsProbabilityMeasure μ]
     (hW : Measurable W) (ha : ∀ a : Bool, μ (A ⁻¹' {a}) ≠ 0)
     (hM : 0 < M) {c : ℝ} (hc : 0 < c)
@@ -383,13 +404,8 @@ private theorem integral_nearest_arm_discrepancy [IsProbabilityMeasure μ]
       (Measurable.of_eval fun l => hW.comp ((measurable_pi_apply l).comp measurable_snd)))
   have hi : Integrable E (T.prod C) := by
     refine (integrable_const (1 : ℝ)).mono' hE.aestronglyMeasurable ?_
-    exact Filter.Eventually.of_forall fun p => by
-      obtain ⟨l, hl⟩ := exists_nearestSampleDistance_eq hM (W (p.1 i)) (fun l => W (p.2 l))
-      change ‖nearestSampleDistance hM (W (p.1 i)) (fun l => W (p.2 l))‖ ≤ 1
-      rw [hl, Real.norm_eq_abs, abs_of_nonneg dist_nonneg]
-      change |(W (p.1 i) : ℝ) - W (p.2 l)| ≤ 1
-      exact abs_le.mpr ⟨by linarith [(W (p.1 i)).2.1, (W (p.2 l)).2.2],
-        by linarith [(W (p.1 i)).2.2, (W (p.2 l)).2.1]⟩
+    exact Filter.Eventually.of_forall fun p =>
+      norm_nearestSampleDistance_interval_le hM (W (p.1 i)) (fun l => W (p.2 l))
   have hD : Measurable D := hE.comp (MeasurableEquiv.sumPiEquivProdPi
     (fun _ : Fin n ⊕ Fin M => Ω)).measurable
   have hsplit := measurePreserving_sumPiEquivProdPi_symm q
@@ -403,16 +419,8 @@ private theorem integral_nearest_arm_discrepancy [IsProbabilityMeasure μ]
     _ ≤ ∫ _ : Fin n → Ω, (1 / (c * (M + 1)) : ℝ) ∂T := by
       apply integral_mono hi.integral_prod_left (integrable_const _)
       intro u
-      let ν := (armLaw false).map W
-      let : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hW.aemeasurable).2
-        inferInstance
-      have hind : iIndepFun (fun l (v : Fin M → Ω) => W (v l)) C :=
-        iIndepFun_pi (X := fun _ => W) (fun _ => hW.aemeasurable)
-      have hlaw (l : Fin M) : HasLaw (fun v : Fin M → Ω => W (v l)) ν C :=
-        (⟨hW.aemeasurable, rfl⟩ : HasLaw W ν (armLaw false)).comp
-          (measurePreserving_eval (fun _ : Fin M => armLaw false) l).hasLaw
-      exact integral_nearestSampleDistance_interval_le hM hind hlaw hc hmass (W (u i))
-    _ = _ := by simp
+      exact integral_nearest_control_product_le hW hM hc hmass (W (u i))
+    _ = _ := by rw [integral_const, probReal_univ, one_smul]
 
 /-- With positive treated and control counts, the mean absolute conditional ATT bias on the
 unit interval is at most `L / (c * (M + 1))`. Conditioning is on all sample covariates under

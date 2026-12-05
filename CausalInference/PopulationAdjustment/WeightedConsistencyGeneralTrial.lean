@@ -316,10 +316,8 @@ theorem sampleBalancedArmMean_isConsistent_trial_general (hX : Measurable T.X)
     {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, m x = a0 + b ⬝ᵥ φ x) :
     IsConsistent (fun n ω => sampleBalancedArmMean φ (G n (W ω)) O a n ω) (a0 + b ⬝ᵥ t) P := by
   have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
+  have : IsProbabilityMeasure T.μ :=
+    isProbabilityMeasure_trial_of_map_eq_ipdLaw hf hlaw
   obtain ⟨hind, hres2', hreg', hvar'⟩ :=
     ipdLaw_arm_hypotheses hX hA hYo a hYa hrand hm hres2 hvar
   have hmapφ : (T.ipdLaw.map fun z : 𝒳 × Bool × ℝ => φ z.1) = T.covLaw.map φ := by

@@ -262,8 +262,132 @@ private theorem local_shifted_sampleMean_linear {f : S → ℝ} (hfm : Measurabl
   exact congrArg (fun a : ℝ ↦ √(n : ℝ) * a - (√(n : ℝ))⁻¹ * ∑ i ∈ range n, f (O i ω))
     ((sub_zero _).trans hshift.symm)
 
-set_option maxHeartbeats 1000000 in
--- Both the null and shifted limits use the scalar projections of the sample law.
+private theorem local_score_projection_null
+    (hO : IsIIDSample O μ) (hlaw : μ.map (O 0) = F.law θ₀)
+    (hreg : F.IsRegularAtVec θ₀) {r : ℝ} (hs : F.IsScoreRegularVec θ₀ r)
+    (hI : (F.fisherInfoMatrix θ₀).PosSemidef)
+    (t : EuclideanSpace ℝ (Fin p)) (g : BoundedContinuousFunction ℝ ℝ) :
+    let I := F.fisherInfoMatrix θ₀
+    let Q (n : ℕ) : Measure (Fin n → S) :=
+      F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) 0 n
+    Tendsto (fun n ↦ ∫ z, g ⟪z, t⟫ ∂(Q n).map (F.scoreSumLocal θ₀ n)) atTop
+      (𝓝 (∫ z, g z ∂gaussianReal 0 (quadForm I t).toNNReal)) := by
+  let I := F.fisherInfoMatrix θ₀
+  let Q (n : ℕ) : Measure (Fin n → S) :=
+    F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) 0 n
+  let Z := F.scoreSumLocal θ₀
+  let ν (n : ℕ) := (Q n).map (Z n)
+  have hZm n : Measurable (Z n) := measurable_scoreSumLocal hs.measurable_scoreVec n
+  have hQ := localAlternativeSampleLaw_eventually_eq hreg.mem_nhds 0
+  have hc : Continuous fun z : EuclideanSpace ℝ (Fin p) ↦ ⟪z, t⟫ :=
+    continuous_id.inner continuous_const
+  change Tendsto (fun n ↦ ∫ z, g ⟪z, t⟫ ∂ν n) atTop _
+  have hN := sum_scoreVecE_tendstoInDistribution hO hlaw hreg hs.measurable_scoreVec
+    (P' := multivariateGaussian 0 I) (Y := id) HasLaw.id
+  have hN' := (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
+    hN.forall_aemeasurable hN.aemeasurable_limit).1 hN (g.compContinuous ⟨_, hc⟩)
+  have hlim : (∫ z, g ⟪z, t⟫ ∂multivariateGaussian 0 I) =
+      ∫ z, g z ∂gaussianReal 0 (quadForm I t).toNNReal := by
+    rw [← integral_map hc.aemeasurable g.continuous.aestronglyMeasurable,
+      local_gaussian_inner I hI, inner_zero_left]
+  change Tendsto _ _ (𝓝 (∫ z, g ⟪z, t⟫ ∂multivariateGaussian 0 I)) at hN'
+  rw [hlim] at hN'
+  refine hN'.congr' ?_
+  filter_upwards [hQ] with n hn
+  have hmap : μ.map (fun ω (i : Fin n) ↦ O i ω) = (F.pi n).law θ₀ := by
+    rw [hO.map_fin_eq_pi n, hlaw, pi_law n (mem_of_mem_nhds hreg.mem_nhds)]
+  simp only [ν]
+  rw [integral_map (f := fun z ↦ g ⟪z, t⟫) (hZm n).aemeasurable
+      (g.continuous.comp hc).aestronglyMeasurable,
+    show Q n = _ from hn, smul_zero, add_zero, ← hmap]
+  rw [integral_map (f := fun x : Fin n → S ↦ g ⟪Z n x, t⟫)
+    (AEMeasurable.of_eval fun i : Fin n ↦ hO.aemeasurable i)
+    ((g.continuous.comp hc).measurable.comp (hZm n)).aestronglyMeasurable]
+  simp [Z, scoreSumLocal, scoreVecE, Finset.sum_range]
+
+private theorem local_score_projection_shift
+    (hO : IsIIDSample O μ) (hlaw : μ.map (O 0) = F.law θ₀)
+    (hreg : F.IsRegularAtVec θ₀) {r : ℝ} (hs : F.IsScoreRegularVec θ₀ r)
+    (hI : (F.fisherInfoMatrix θ₀).PosDef)
+    {h : Fin p → ℝ} (hh : h ≠ 0) (hm : F.LineMeasurable θ₀ h)
+    (t : EuclideanSpace ℝ (Fin p)) (g : BoundedContinuousFunction ℝ ℝ) :
+    let I := F.fisherInfoMatrix θ₀
+    let Q (n : ℕ) : Measure (Fin n → S) :=
+      F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) h n
+    Tendsto (fun n ↦ ∫ z, g ⟪z, t⟫ ∂(Q n).map (F.scoreSumLocal θ₀ n)) atTop
+      (𝓝 (∫ z, g z ∂gaussianReal ⟪WithLp.toLp 2 (I *ᵥ h), t⟫ (quadForm I t).toNNReal)) := by
+  let I := F.fisherInfoMatrix θ₀
+  let Q (n : ℕ) : Measure (Fin n → S) :=
+    F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) h n
+  let Z := F.scoreSumLocal θ₀
+  let ν (n : ℕ) := (Q n).map (Z n)
+  have hZm n : Measurable (Z n) := measurable_scoreSumLocal hs.measurable_scoreVec n
+  have hQ := localAlternativeSampleLaw_eventually_eq hreg.mem_nhds h
+  have hc : Continuous fun z : EuclideanSpace ℝ (Fin p) ↦ ⟪z, t⟫ :=
+    continuous_id.inner continuous_const
+  change Tendsto (fun n ↦ ∫ z, g ⟪z, t⟫ ∂ν n) atTop _
+  let T (n : ℕ) (x : Fin n → S) (j : Fin p) :=
+    θ₀ j + (n : ℝ)⁻¹ * ∑ i : Fin n, F.scoreVec θ₀ (x i) j
+  have hTm (n : ℕ) : Measurable (T n) := by
+    refine Measurable.of_eval fun j ↦ ?_
+    have hj : Measurable (fun z : S ↦ F.scoreVec θ₀ z j) :=
+      (measurable_pi_apply j).comp hs.measurable_scoreVec
+    have hsum : Measurable (fun x : Fin n → S ↦ ∑ i : Fin n, F.scoreVec θ₀ (x i) j) :=
+      Finset.measurable_fun_sum Finset.univ fun i _ ↦ hj.comp (measurable_pi_apply i)
+    exact measurable_const.add (hsum.const_mul (n : ℝ)⁻¹)
+  have hlin j : IsAsymptoticallyLinear (fun n ω ↦ T n (fun i ↦ O i ω) j)
+      (θ₀ j) (fun x ↦ F.scoreVec θ₀ x j) O μ := by
+    have hsm : Measurable (fun z : S ↦ F.scoreVec θ₀ z j) :=
+      (measurable_pi_apply j).comp hs.measurable_scoreVec
+    have hmem : MemLp (fun z ↦ F.scoreVec θ₀ z j) 2 (μ.map (O 0)) := by
+      rw [hlaw]
+      exact hreg.memLp_scoreVec j
+    have hLp := (memLp_map_measure_iff hsm.aestronglyMeasurable (hO.aemeasurable 0)).1 hmem
+    have hmean : (∫ x, F.scoreVec θ₀ x j ∂F.law θ₀) = 0 :=
+      integral_scoreVec_eq_zero hreg.mem_nhds hreg.interchange.1.self_of_nhds j
+    have hz : (∫ ω, F.scoreVec θ₀ (O 0 ω) j ∂μ) = 0 := by
+      rw [← integral_map (hO.aemeasurable 0) hsm.aestronglyMeasurable, hlaw]
+      exact hmean
+    exact local_shifted_sampleMean_linear hsm hLp hz (θ₀ j)
+  let t' := WithLp.ofLp t
+  let c := t' ⬝ᵥ h
+  let g' := g.compContinuous ⟨fun x ↦ x + c, continuous_id.add continuous_const⟩
+  have hN := tendsto_integral_pi_law_dotProduct hO hlaw hreg hs hI hh hm hTm hlin t' 1 g'
+  have hcross : crossMoment (F.law θ₀) (F.scoreVec θ₀) (F.scoreVec θ₀) = I := rfl
+  have hv : (∫ x, (t' ⬝ᵥ F.scoreVec θ₀ x) ^ 2 ∂F.law θ₀) = quadForm I t := by
+    simp_rw [sq]
+    rw [integral_dotProduct_mul_dotProduct hreg.memLp_scoreVec hreg.memLp_scoreVec, hcross]
+    rfl
+  rw [integral_dotProduct_mul_dotProduct hreg.memLp_scoreVec hreg.memLp_scoreVec, hcross,
+    hv, one_mul, one_smul] at hN
+  have hg' : (∫ x, g' x ∂gaussianReal (t' ⬝ᵥ I *ᵥ h - c) (quadForm I t).toNNReal) =
+      (∫ x, g x ∂gaussianReal ⟪WithLp.toLp 2 (I *ᵥ h), t⟫ (quadForm I t).toNNReal) := by
+    rw [show t = WithLp.toLp 2 t' from rfl, inner_toLp_toLp]
+    conv_lhs =>
+      change ∫ x, g (x + c) ∂gaussianReal (t' ⬝ᵥ I *ᵥ h - c) (quadForm I t).toNNReal
+      rw [← integral_map (by fun_prop) g.continuous.aestronglyMeasurable,
+        gaussianReal_map_add_const, sub_add_cancel]
+  rw [hg'] at hN
+  refine hN.congr' ?_
+  filter_upwards [hQ, eventually_gt_atTop 0] with n hn hn0
+  simp only [ν]
+  rw [integral_map (f := fun z ↦ g ⟪z, t⟫) (hZm n).aemeasurable
+      (g.continuous.comp hc).aestronglyMeasurable,
+    show Q n = _ from hn]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ congrArg g ?_)
+  change √(n : ℝ) * (t' ⬝ᵥ T n x - t' ⬝ᵥ (θ₀ + (√(n : ℝ))⁻¹ • h)) + c =
+    ⟪Z n x, t⟫
+  have hT : T n x = θ₀ + (n : ℝ)⁻¹ • ∑ i : Fin n, F.scoreVec θ₀ (x i) := by
+    ext j
+    simp [T]
+  have hsqrt : √(n : ℝ) ≠ 0 := (Real.sqrt_pos.2 (Nat.cast_pos.2 hn0)).ne'
+  simp only [hT, dotProduct_add, dotProduct_smul, smul_eq_mul, dotProduct_sum,
+    Z, scoreSumLocal, ← WithLp.toLp_sum, ← WithLp.toLp_smul,
+    show t = WithLp.toLp 2 t' from rfl, inner_toLp_toLp]
+  dsimp [c]
+  simp only [mul_sub, mul_add, ← mul_assoc, sqrt_mul_inv_self, mul_inv_cancel₀ hsqrt, one_mul]
+  ring
+
 /-- Under `θ₀ + h / √n` the normalized score at `θ₀` tends in distribution to a
 Gaussian with mean `I(θ₀) h` and covariance `I(θ₀)`. -/
 theorem scoreSumLocal_tendstoInDistribution (hO : IsIIDSample O μ)
@@ -281,7 +405,6 @@ theorem scoreSumLocal_tendstoInDistribution (hO : IsIIDSample O μ)
     (F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) h n).prop
   let Z := F.scoreSumLocal θ₀
   have hZm n : Measurable (Z n) := measurable_scoreSumLocal hs.measurable_scoreVec n
-  have hQ := localAlternativeSampleLaw_eventually_eq hreg.mem_nhds h
   change TendstoInDistribution Z atTop id Q _
   refine (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
     (fun n ↦ (hZm n).aemeasurable) aemeasurable_id).2 fun f ↦ ?_
@@ -298,90 +421,9 @@ theorem scoreSumLocal_tendstoInDistribution (hO : IsIIDSample O μ)
     local_gaussian_inner I hI.posSemidef]
   by_cases hh : h = 0
   · subst h
-    have hN := sum_scoreVecE_tendstoInDistribution hO hlaw hreg hs.measurable_scoreVec
-      (P' := multivariateGaussian 0 I) (Y := id) HasLaw.id
-    have hN' := (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
-      hN.forall_aemeasurable hN.aemeasurable_limit).1 hN (g.compContinuous ⟨_, hc⟩)
-    have hlim : (∫ z, g ⟪z, t⟫ ∂multivariateGaussian 0 I) =
-        ∫ z, g z ∂gaussianReal 0 (quadForm I t).toNNReal := by
-      rw [← integral_map hc.aemeasurable g.continuous.aestronglyMeasurable,
-        local_gaussian_inner I hI.posSemidef, inner_zero_left]
-    change Tendsto _ _ (𝓝 (∫ z, g ⟪z, t⟫ ∂multivariateGaussian 0 I)) at hN'
-    rw [hlim] at hN'
     simp only [mulVec_zero, WithLp.toLp_zero, inner_zero_left]
-    refine hN'.congr' ?_
-    filter_upwards [hQ] with n hn
-    have hmap : μ.map (fun ω (i : Fin n) ↦ O i ω) = (F.pi n).law θ₀ := by
-      rw [hO.map_fin_eq_pi n, hlaw, pi_law n (mem_of_mem_nhds hreg.mem_nhds)]
-    simp only [ν]
-    rw [integral_map (f := fun z ↦ g ⟪z, t⟫) (hZm n).aemeasurable
-        (g.continuous.comp hc).aestronglyMeasurable,
-      show Q n = _ from hn, smul_zero, add_zero, ← hmap]
-    rw [integral_map (f := fun x : Fin n → S ↦ g ⟪Z n x, t⟫)
-      (AEMeasurable.of_eval fun i : Fin n ↦ hO.aemeasurable i)
-      ((g.continuous.comp hc).measurable.comp (hZm n)).aestronglyMeasurable]
-    simp [Z, scoreSumLocal, scoreVecE, Finset.sum_range]
-  · let T (n : ℕ) (x : Fin n → S) (j : Fin p) :=
-      θ₀ j + (n : ℝ)⁻¹ * ∑ i : Fin n, F.scoreVec θ₀ (x i) j
-    have hTm (n : ℕ) : Measurable (T n) := by
-      refine Measurable.of_eval fun j ↦ ?_
-      have hj : Measurable (fun z : S ↦ F.scoreVec θ₀ z j) :=
-        (measurable_pi_apply j).comp hs.measurable_scoreVec
-      have hsum : Measurable (fun x : Fin n → S ↦ ∑ i : Fin n, F.scoreVec θ₀ (x i) j) :=
-        Finset.measurable_fun_sum Finset.univ fun i _ ↦ hj.comp (measurable_pi_apply i)
-      exact measurable_const.add (hsum.const_mul (n : ℝ)⁻¹)
-    have hlin j : IsAsymptoticallyLinear (fun n ω ↦ T n (fun i ↦ O i ω) j)
-        (θ₀ j) (fun x ↦ F.scoreVec θ₀ x j) O μ := by
-      have hsm : Measurable (fun z : S ↦ F.scoreVec θ₀ z j) :=
-        (measurable_pi_apply j).comp hs.measurable_scoreVec
-      have hmem : MemLp (fun z ↦ F.scoreVec θ₀ z j) 2 (μ.map (O 0)) := by
-        rw [hlaw]
-        exact hreg.memLp_scoreVec j
-      have hLp := (memLp_map_measure_iff hsm.aestronglyMeasurable (hO.aemeasurable 0)).1 hmem
-      have hmean : (∫ x, F.scoreVec θ₀ x j ∂F.law θ₀) = 0 :=
-        integral_scoreVec_eq_zero hreg.mem_nhds hreg.interchange.1.self_of_nhds j
-      have hz : (∫ ω, F.scoreVec θ₀ (O 0 ω) j ∂μ) = 0 := by
-        rw [← integral_map (hO.aemeasurable 0) hsm.aestronglyMeasurable, hlaw]
-        exact hmean
-      exact local_shifted_sampleMean_linear hsm hLp hz (θ₀ j)
-    let t' := WithLp.ofLp t
-    let c := t' ⬝ᵥ h
-    let g' := g.compContinuous ⟨fun x ↦ x + c, continuous_id.add continuous_const⟩
-    have hN := tendsto_integral_pi_law_dotProduct hO hlaw hreg hs hI hh hm hTm hlin t' 1 g'
-    have hcross : crossMoment (F.law θ₀) (F.scoreVec θ₀) (F.scoreVec θ₀) = I := rfl
-    have hv : (∫ x, (t' ⬝ᵥ F.scoreVec θ₀ x) ^ 2 ∂F.law θ₀) = quadForm I t := by
-      simp_rw [sq]
-      rw [integral_dotProduct_mul_dotProduct hreg.memLp_scoreVec hreg.memLp_scoreVec, hcross]
-      rfl
-    rw [integral_dotProduct_mul_dotProduct hreg.memLp_scoreVec hreg.memLp_scoreVec, hcross,
-      hv, one_mul, one_smul] at hN
-    have hg' : (∫ x, g' x ∂gaussianReal (t' ⬝ᵥ I *ᵥ h - c) (quadForm I t).toNNReal) =
-        (∫ x, g x ∂gaussianReal ⟪WithLp.toLp 2 (I *ᵥ h), t⟫ (quadForm I t).toNNReal) := by
-      rw [show t = WithLp.toLp 2 t' from rfl, inner_toLp_toLp]
-      conv_lhs =>
-        change ∫ x, g (x + c) ∂gaussianReal (t' ⬝ᵥ I *ᵥ h - c) (quadForm I t).toNNReal
-        rw [← integral_map (by fun_prop) g.continuous.aestronglyMeasurable,
-          gaussianReal_map_add_const, sub_add_cancel]
-    rw [hg'] at hN
-    refine hN.congr' ?_
-    filter_upwards [hQ, eventually_gt_atTop 0] with n hn hn0
-    simp only [ν]
-    rw [integral_map (f := fun z ↦ g ⟪z, t⟫) (hZm n).aemeasurable
-        (g.continuous.comp hc).aestronglyMeasurable,
-      show Q n = _ from hn]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ congrArg g ?_)
-    change √(n : ℝ) * (t' ⬝ᵥ T n x - t' ⬝ᵥ (θ₀ + (√(n : ℝ))⁻¹ • h)) + c =
-      ⟪Z n x, t⟫
-    have hT : T n x = θ₀ + (n : ℝ)⁻¹ • ∑ i : Fin n, F.scoreVec θ₀ (x i) := by
-      ext j
-      simp [T]
-    have hsqrt : √(n : ℝ) ≠ 0 := (Real.sqrt_pos.2 (Nat.cast_pos.2 hn0)).ne'
-    simp only [hT, dotProduct_add, dotProduct_smul, smul_eq_mul, dotProduct_sum,
-      Z, scoreSumLocal, ← WithLp.toLp_sum, ← WithLp.toLp_smul,
-      show t = WithLp.toLp 2 t' from rfl, inner_toLp_toLp]
-    dsimp [c]
-    simp only [mul_sub, mul_add, ← mul_assoc, sqrt_mul_inv_self, mul_inv_cancel₀ hsqrt, one_mul]
-    ring
+    exact local_score_projection_null hO hlaw hreg hs hI.posSemidef t g
+  · exact local_score_projection_shift hO hlaw hreg hs hI hh hm t g
 
 private theorem local_integral_eval {A : Type*} [TopologicalSpace A] [MeasurableSpace A]
     [BorelSpace A] {Q : ∀ n : ℕ, Measure (Fin n → S)} [∀ n, IsProbabilityMeasure (Q n)]
@@ -472,8 +514,6 @@ private theorem local_regularVec_nullCentered (hΘ : F.Θ ∈ 𝓝 θ₀)
 
 variable [NeZero p] {T : ∀ n : ℕ, (Fin n → S) → Fin p → ℝ}
 
-set_option maxHeartbeats 500000 in
--- The proof combines weak limits over dependent sample spaces with a random matrix.
 /-- The Wald statistic under a local alternative converges to the noncentral chi-squared
 law, with noncentrality `hᵀ I(θ₀) h`. The information estimate is allowed to be random
 and consistent at the null. -/
@@ -541,8 +581,6 @@ theorem waldStatVec_tendstoInDistribution_local (hO : IsIIDSample O μ)
   exact (waldStatVec_eq_quadForm (fun _ ↦ T n) θ₀
     (fun _ x ↦ Matrix.of (Ih n x)) n x).symm
 
-set_option maxHeartbeats 800000 in
--- The plug-in statement elaborates both the matrix and coordinate forms of the information.
 /-- The Wald limit with information evaluated at the estimator, when the information is
 measurable and continuous at the null parameter. -/
 theorem waldStatVec_fisherInfo_tendstoInDistribution_local (hO : IsIIDSample O μ)
@@ -560,9 +598,12 @@ theorem waldStatVec_fisherInfo_tendstoInDistribution_local (hO : IsIIDSample O �
       atTop id
       (fun n ↦ (F.localAlternativeSampleLaw (mem_of_mem_nhds hreg.mem_nhds) h n : Measure _))
       (noncentralChiSquared p (quadForm (F.fisherInfoMatrix θ₀) (WithLp.toLp 2 h)).toNNReal) := by
+  let info : (Fin p → ℝ) → Fin p → Fin p → ℝ := fun θ ↦ F.fisherInfoMatrix θ
+  have hIh : TendstoInMeasure μ (fun n ω ↦ info (T n fun i ↦ O i ω)) atTop
+      (fun _ ↦ info θ₀) :=
+    hθ.comp_continuousAt (show ContinuousAt info θ₀ from hIc)
   exact waldStatVec_tendstoInDistribution_local hO hlaw hreg hs hI hm hT hθ hroot h
-    (Ih := fun n x ↦ F.fisherInfoMatrix (T n x)) hIm
-    (hθ.comp_continuousAt hIc)
+    (Ih := fun n x ↦ F.fisherInfoMatrix (T n x)) hIm hIh
 
 /-- The score statistic on a finite sample is the squared length of the normalized score
 in the inverse information metric. -/

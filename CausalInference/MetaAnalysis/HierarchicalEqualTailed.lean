@@ -135,12 +135,6 @@ theorem measure_credibleInterval_dirac_ne :
   rw [Ne, eq_comm, ENNReal.ofReal_eq_one]
   norm_num
 
-/-- `Φ(0) = 1/2` for the standard normal distribution function. -/
-theorem cdf_stdNormal_zero : cdf (gaussianReal 0 1) 0 = 1 / 2 := by
-  have h := cdf_stdNormal_neg 0
-  rw [neg_zero] at h
-  linarith
-
 /-- **For a normal posterior the equal tailed interval is the highest density interval**: for
 `N(m, v)`, `v > 0`, `α < 1` and `Φ(z) = 1 - α/2`, the equal tailed interval is
 `[m - √v z, m + √v z]`, the highest density set `{x | φ(m + √v z) ≤ φ(x)}`. -/
@@ -155,7 +149,7 @@ theorem credibleInterval_gaussianReal_eq_hpdSet (m : ℝ) {v : ℝ≥0} (hv : v 
   have hz0 : 0 ≤ z := by
     by_contra h
     have := (cdf (gaussianReal 0 1)).mono (not_le.1 h).le
-    rw [hzα, cdf_stdNormal_zero] at this
+    rw [hzα, BiasAnalysis.Distributions.cdf_stdNormal_zero] at this
     linarith
   have hup : quantile (gaussianReal m v) (1 - α / 2) = m + √v * z := by
     rw [← hzα, ← cdf_gaussianReal_affine m hs hvv z, quantile_cdf_of_absolutelyContinuous hac]

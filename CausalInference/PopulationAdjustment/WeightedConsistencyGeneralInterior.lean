@@ -501,6 +501,15 @@ section Trial
 variable {Ω 𝒳 Ω₁ : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace Ω₁] {p : ℕ}
   {P : Measure Ω} [IsProbabilityMeasure P] {O : ℕ → Ω → 𝒳 × Bool × ℝ}
 
+/-- If a measurable trial record has the law of an observation under a probability measure,
+the trial measure is itself a probability measure. -/
+theorem isProbabilityMeasure_trial_of_map_eq_ipdLaw {T : Trial Ω₁ 𝒳 Bool}
+    (hrecord : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω))
+    (hlaw : P.map (O 0) = T.ipdLaw) : IsProbabilityMeasure T.μ := by
+  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) :=
+    show IsProbabilityMeasure T.ipdLaw from hlaw ▸ inferInstance
+  exact Measure.isProbabilityMeasure_of_map hrecord.aemeasurable
+
 /-- **Consistency of the weighted arm mean for the individual data of a randomized trial, under
 the interior condition.** The hypotheses of `sampleBalancedArmMean_isConsistent_trial` with the
 margin condition replaced by: `t` lies in the interior of the closed convex hull of the support
@@ -522,11 +531,8 @@ theorem sampleBalancedArmMean_isConsistent_trial_of_interior {T : Trial Ω₁ �
         ≤ᵐ[T.ipdLaw] fun _ => σ2)
     {a0 : ℝ} {b : Fin p → ℝ} (haff : ∀ x, mu a x = a0 + b ⬝ᵥ φ x) :
     IsConsistent (sampleBalancedArmMean φ t O a) (a0 + b ⬝ᵥ t) P := by
-  have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
+  have : IsProbabilityMeasure T.μ :=
+    isProbabilityMeasure_trial_of_map_eq_ipdLaw (hX.prodMk (hA.prodMk hYo)) hlaw
   have : IsProbabilityMeasure T.covLaw := T.isProbabilityMeasure_covLaw hX
   obtain ⟨δ, hδ, hm⟩ := exists_margin_of_mem_interior_map hφ hint
   exact sampleBalancedArmMean_isConsistent_trial hX hA hYo hrand hO hOm hlaw hφ hB hδ hm a hq

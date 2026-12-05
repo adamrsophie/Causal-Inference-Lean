@@ -365,10 +365,7 @@ theorem ipdLaw_hypotheses_of_isMinOn (hX : Measurable T.X) (hA : Measurable T.A)
       (fun z : 𝒳 × Bool × ℝ => (z.1, z.2.1)) inferInstance] ≤ᵐ[P.map (O 0)]
         fun _ => max σ2 0 := by
   have hf : Measurable fun ω => (T.X ω, T.A ω, T.obsOutcome ω) := hX.prodMk (hA.prodMk hYo)
-  have : IsProbabilityMeasure (T.μ.map fun ω => (T.X ω, T.A ω, T.obsOutcome ω)) := by
-    change IsProbabilityMeasure T.ipdLaw
-    rw [← hlaw]; infer_instance
-  have : IsProbabilityMeasure T.μ := Measure.isProbabilityMeasure_of_map hf.aemeasurable
+  have : IsProbabilityMeasure T.μ := isProbabilityMeasure_trial_of_map_eq_ipdLaw hf hlaw
   have : IsProbabilityMeasure (P.map (O 0)) :=
     (Measure.isProbabilityMeasure_map_iff (hO.aemeasurable 0)).2 inferInstance
   obtain ⟨hind, hres2', hreg', hvar'⟩ :=

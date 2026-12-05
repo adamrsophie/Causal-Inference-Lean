@@ -166,8 +166,29 @@ private theorem constraintLocal_slutsky {S : Type*} [MeasurableSpace S]
   refine ⟨fun n ↦ (hW n).aemeasurable, aemeasurable_id, ?_⟩
   exact hw.tendsto.congr fun n ↦ Subtype.ext (hmap n (W n) (hW n).aemeasurable)
 
-set_option maxHeartbeats 1000000 in
--- Elaboration combines dependent sample spaces with matrix and Euclidean coordinate forms.
+private theorem local_popScore_eq_zero
+    {p : ℕ} {S : Type*} [MeasurableSpace S] {F : ParametricFamily (Fin p → ℝ) S}
+    {θ₀ : Fin p → ℝ} (hreg : F.IsRegularAtVec θ₀)
+    {record : S → (Fin p → ℝ) × ℝ} (hrecord : Measurable record) {b : ℝ → ℝ} {φ : ℝ}
+    (hψ : ∀ x, glmEstFun b (record x) (WithLp.toLp 2 θ₀) =
+      φ • WithLp.toLp 2 (F.scoreVec θ₀ x)) :
+    popScore ((F.law θ₀).map record) b θ₀ = 0 := by
+  ext j
+  simp only [popScore, Pi.zero_apply]
+  have hg : Measurable (fun q : (Fin p → ℝ) × ℝ ↦
+      q.1 j * (q.2 - deriv b (q.1 ⬝ᵥ θ₀))) :=
+    ((measurable_pi_apply j).comp measurable_fst).mul
+      (measurable_snd.sub ((measurable_deriv b).comp
+        (continuous_fst.dotProduct continuous_const).measurable))
+  rw [integral_map hrecord.aemeasurable hg.aestronglyMeasurable]
+  have he x : (record x).1 j * ((record x).2 - deriv b ((record x).1 ⬝ᵥ θ₀)) =
+      φ * F.scoreVec θ₀ x j := by
+    simpa [glmEstFun, mul_comm] using
+      congrArg (fun v : EuclideanSpace ℝ (Fin p) ↦ v j) (hψ x)
+  simp_rw [he]
+  rw [integral_const_mul, integral_scoreVec_eq_zero hreg.mem_nhds
+    hreg.interchange.1.self_of_nhds, mul_zero]
+
 /-- Under `θ₀ + h / √n`, the constraint Wald statistic divided by the dispersion
 converges to a noncentral chi-squared law. The degrees of freedom count the independent
 rows of `C`, and the noncentrality is the inverse information Gram form at `C h`.
@@ -205,23 +226,8 @@ theorem tendstoInDistribution_constraintWaldAt_local
   have hy : MemLp Prod.snd 2 (μ.map (V 0)) := by
     rw [hVl]
     exact (memLp_map_measure_iff (by fun_prop) hrecord.aemeasurable).2 hY2
-  have hz : popScore (μ.map (V 0)) b θ₀ = 0 := by
-    rw [hVl]
-    ext j
-    simp only [popScore, Pi.zero_apply]
-    have hg : Measurable (fun q : (Fin p → ℝ) × ℝ ↦
-        q.1 j * (q.2 - deriv b (q.1 ⬝ᵥ θ₀))) :=
-      ((measurable_pi_apply j).comp measurable_fst).mul
-        (measurable_snd.sub ((measurable_deriv b).comp
-          (continuous_fst.dotProduct continuous_const).measurable))
-    rw [integral_map hrecord.aemeasurable hg.aestronglyMeasurable]
-    have he x : (record x).1 j * ((record x).2 - deriv b ((record x).1 ⬝ᵥ θ₀)) =
-        φ * F.scoreVec θ₀ x j := by
-      simpa [glmEstFun, mul_comm] using
-        congrArg (fun v : EuclideanSpace ℝ (Fin p) ↦ v j) (hψ x)
-    simp_rw [he]
-    rw [integral_const_mul, integral_scoreVec_eq_zero hreg.mem_nhds
-      hreg.interchange.1.self_of_nhds, mul_zero]
+  have hz : popScore (μ.map (V 0)) b θ₀ = 0 :=
+    hVl ▸ local_popScore_eq_zero hreg hrecord hψ
   let I := F.fisherInfoMatrix θ₀
   let A := glmBread (μ.map (V 0)) b θ₀
   let G := C * I⁻¹ * Cᵀ
@@ -251,15 +257,8 @@ theorem tendstoInDistribution_constraintWaldAt_local
       constraintLocal_inv_smul (posDef_mul_inv_mul_transpose hI hC) (inv_ne_zero hφ.ne'),
       inv_inv]
   have hZ n ω : Z n ω = φ • F.scoreSumLocal θ₀ n (fun i ↦ O i ω) := by
-    have hscale : √(n : ℝ) * (n : ℝ)⁻¹ = (√(n : ℝ))⁻¹ := by
-      by_cases hn : n = 0
-      · simp [hn]
-      · have hrs : √(n : ℝ) ≠ 0 :=
-          (Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hn))).ne'
-        field_simp [hrs]
-        nlinarith [Real.sq_sqrt (Nat.cast_nonneg n)]
     simp only [Z, V, hψ, scoreSumLocal, ← Finset.smul_sum, smul_smul, Finset.sum_range]
-    rw [← mul_assoc, hscale, mul_comm]
+    rw [← mul_assoc, sqrt_mul_inv_self, mul_comm]
   let J := matrixCLM (C * A⁻¹)
   have hJ n ω : J (Z n ω) = matrixCLM B (F.scoreSumLocal θ₀ n (fun i ↦ O i ω)) := by
     dsimp only [J, B]
