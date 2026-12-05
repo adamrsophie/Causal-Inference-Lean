@@ -65,7 +65,7 @@ theorem sampleCategoryCount_three_categories :
       (fun _ ↦ measurable_id), fun i ↦ ?_⟩
     exact ⟨(hlaw i).aemeasurable, (hlaw 0).aemeasurable,
       (hlaw i).map_eq.trans (hlaw 0).map_eq.symm⟩
-  have h := hasLaw_sampleCategoryCount (N := 4) hX isWeights_sampleThreeProb (hlaw 0).map_eq
+  have h := hasLaw_sampleCategoryCount (N := 4) hX (hlaw 0).map_eq
   refine ⟨h, hasLaw_sampleCategoryCount_of_marginal hX (hlaw 0).map_eq, ?_, ?_, ?_, ?_⟩
   · rw [integral_sampleCategoryCount hX isWeights_sampleThreeProb (hlaw 0).map_eq]
     norm_num [sampleThreeProb]
